@@ -31,7 +31,7 @@ Application statique (HTML/CSS/JS, un seul fichier par page), pensée pour être
 
 ## 3. Base de données Supabase
 
-Crée un projet sur [supabase.com](https://supabase.com), puis dans **SQL Editor → New query**, exécute **les 8 scripts ci-dessous, dans cet ordre exact** (un script à la fois, `Run`, attendre "Success" avant de passer au suivant) :
+Crée un projet sur [supabase.com](https://supabase.com), puis dans **SQL Editor → New query**, exécute **les 9 scripts ci-dessous, dans cet ordre exact** (un script à la fois, `Run`, attendre "Success" avant de passer au suivant) :
 
 1. `supabase-schema.sql` — tables de base (profils, offres, candidatures, paiements)
 2. `supabase-schema-2-contact.sql` — moyen de contact du candidat
@@ -41,6 +41,7 @@ Crée un projet sur [supabase.com](https://supabase.com), puis dans **SQL Editor
 6. `supabase-schema-6-verified-photos.sql` — photos de profil (Storage) + Candidax Verified
 7. `supabase-schema-7-founder-auth.sql` — authentification fondateur sécurisée
 8. `supabase-schema-8-language.sql` — langue préférée (choisie selon le pays à l'inscription, modifiable ensuite)
+9. `supabase-schema-9-dual-role.sql` — comptes candidat + entreprise fusionnés (même email, double rôle)
 
 ### Connecter l'app à ce projet
 

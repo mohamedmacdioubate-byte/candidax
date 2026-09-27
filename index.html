@@ -20,7 +20,8 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:20px 4
 @media(max-width:600px){nav{padding:16px 20px;}}
 .logo{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:#fff;text-decoration:none;letter-spacing:-.01em;}
 .logo em{font-style:normal;color:var(--gold);font-weight:800;}
-.logo-sq{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--amber),var(--amberD));color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;width:36px;height:36px;border-radius:9px;box-shadow:0 4px 14px -4px rgba(91,79,224,.6);}
+.logo-sq{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);width:36px;height:36px;border-radius:9px;box-shadow:0 4px 14px -4px rgba(91,79,224,.6);overflow:hidden;}
+.logo-sq svg{width:62%;height:62%;}
 .nav-links{display:flex;align-items:center;gap:20px;}
 .nav-links a{font-size:13.5px;color:#c8cdd6;text-decoration:none;cursor:pointer;}
 .nav-links a:hover{color:#fff;}
@@ -107,7 +108,7 @@ footer a{font-size:12px;color:#5a626e;text-decoration:underline;cursor:pointer;}
 
 <!-- NAV -->
 <nav>
-  <a class="logo" href="/"><span class="logo-sq">CX</span> CANDIDA<em>X</em></a>
+  <a class="logo" href="/"><span class="logo-sq"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><line x1="22" y1="22" x2="78" y2="78" stroke="#5b4fe0" stroke-width="16" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#d4af37" stroke-width="16" stroke-linecap="round"/></svg></span> CANDIDA<em>X</em></a>
   <div class="nav-links">
     <a href="#features">Fonctionnalités</a>
     <a href="#pricing">Tarifs</a>
