@@ -397,22 +397,22 @@ textarea.inp{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12
     </div>
     <div class="auth-card">
       <div id="authRoleStep">
-        <h3 style="font-family:'Fraunces',serif;font-size:17px;text-align:center;margin-bottom:16px;">Je suis…</h3>
+        <h3 style="font-family:'Fraunces',serif;font-size:17px;text-align:center;margin-bottom:16px;" id="authRoleTitle">Je suis…</h3>
         <div class="role-grid">
           <div class="role-card" onclick="selectRole('entreprise')">
-            <span class="ey">Recrutement</span>
-            <h3>Une entreprise</h3>
-            <p>Je publie des offres, reçois des CV et consulte le classement automatique des candidats.</p>
+            <span class="ey" id="roleEyEnt">Recrutement</span>
+            <h3 id="roleTitleEnt">Une entreprise</h3>
+            <p id="roleDescEnt">Je publie des offres, reçois des CV et consulte le classement automatique des candidats.</p>
           </div>
           <div class="role-card" onclick="selectRole('candidat')">
-            <span class="ey">Candidature</span>
-            <h3>Un candidat</h3>
-            <p>Je postule aux offres et suis classé selon mon profil et les critères de l'entreprise.</p>
+            <span class="ey" id="roleEyCand">Candidature</span>
+            <h3 id="roleTitleCand">Un candidat</h3>
+            <p id="roleDescCand">Je postule aux offres et suis classé selon mon profil et les critères de l'entreprise.</p>
           </div>
         </div>
       </div>
       <div id="authFormStep" class="hidden">
-        <a class="back-link" onclick="backToRole()">← Changer de rôle</a>
+        <a class="back-link" onclick="backToRole()" id="backToRoleLink">← Changer de rôle</a>
         <div id="authRoleTag"></div>
         <div class="tabs">
           <div class="tab active" id="tabLogin" onclick="setAuthMode('login')">Connexion</div>
@@ -424,22 +424,22 @@ textarea.inp{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12
           <input type="text" id="nameIn" placeholder="">
         </div>
         <div id="orgChoiceField" class="field hidden">
-          <label>Cette entreprise a-t-elle déjà un compte CANDIDAX ?</label>
+          <label id="orgChoiceQuestion">Cette entreprise a-t-elle déjà un compte CANDIDAX ?</label>
           <div class="role-grid" style="margin-top:6px;">
-            <div class="role-card small" id="orgChoiceNew" onclick="setOrgChoice('new')"><b>Non</b><p style="font-size:11.5px;margin:2px 0 0;color:var(--muted);">Créer l'entreprise</p></div>
-            <div class="role-card small" id="orgChoiceJoin" onclick="setOrgChoice('join')"><b>Oui</b><p style="font-size:11.5px;margin:2px 0 0;color:var(--muted);">Rejoindre avec un code</p></div>
+            <div class="role-card small" id="orgChoiceNew" onclick="setOrgChoice('new')"><b id="orgChoiceNoLbl">Non</b><p style="font-size:11.5px;margin:2px 0 0;color:var(--muted);" id="orgChoiceNoDesc">Créer l'entreprise</p></div>
+            <div class="role-card small" id="orgChoiceJoin" onclick="setOrgChoice('join')"><b id="orgChoiceYesLbl">Oui</b><p style="font-size:11.5px;margin:2px 0 0;color:var(--muted);" id="orgChoiceYesDesc">Rejoindre avec un code</p></div>
           </div>
         </div>
         <div id="inviteCodeField" class="field hidden">
-          <label>Code d'invitation de l'entreprise</label>
+          <label id="inviteCodeLbl">Code d'invitation de l'entreprise</label>
           <input type="text" id="inviteCodeIn" placeholder="Ex: CDX-A1B2C3" style="text-transform:uppercase;">
-          <p style="font-size:11px;color:var(--muted);margin-top:4px;">Demande ce code au responsable de ton entreprise sur CANDIDAX (page Équipe).</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:4px;" id="inviteCodeHint">Demande ce code au responsable de ton entreprise sur CANDIDAX (page Équipe).</p>
         </div>
         <div id="locFields" class="hidden">
           <div class="field">
             <label id="countryLabel">Pays</label>
-            <select id="countryIn">
-              <option value="">Sélectionner...</option>
+            <select id="countryIn" onchange="onCountryChange()">
+              <option value="" id="countryOptSelect">Sélectionner...</option>
               <option value="Guinée">Guinée</option>
               <option value="France">France</option>
               <option value="Allemagne">Allemagne</option>
@@ -453,7 +453,7 @@ textarea.inp{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12
             </select>
           </div>
           <div class="field">
-            <label>Ville</label>
+            <label id="cityLabel">Ville</label>
             <input type="text" id="cityIn" placeholder="Ex: Conakry">
           </div>
           <div class="field">
@@ -462,11 +462,11 @@ textarea.inp{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12
           </div>
         </div>
         <div class="field">
-          <label>Email</label>
+          <label id="emailLabel">Email</label>
           <input type="email" id="emailIn" placeholder="votre@email.com">
         </div>
         <div class="field">
-          <label>Mot de passe</label>
+          <label id="passLabel">Mot de passe</label>
           <input type="password" id="passIn" placeholder="Minimum 6 caractères" onkeydown="if(event.key==='Enter')handleAuth()">
         </div>
         <button class="btn full" id="authSubmit" onclick="handleAuth()">Se connecter</button>
@@ -721,13 +721,83 @@ var COUNTRY_LANG_MAP={
 };
 var LANG_NAMES={fr:'Français',en:'English',zh:'中文',it:'Italiano',de:'Deutsch',ja:'日本語',ko:'한국어'};
 var I18N={
-  fr:{nav_dashboard:'📊 Tableau de bord',nav_offers:'📋 Mes offres',nav_pool:'🧲 Vivier de talents',nav_analytics:'📈 Analytics',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Équipe',nav_sub:'💳 Abonnement',nav_search:'🔍 Offres disponibles',nav_apps:'📁 Mes candidatures',nav_profile:'👤 Mon profil & contact',logout:'⬅ Se déconnecter'},
-  en:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 My job offers',nav_pool:'🧲 Talent pool',nav_analytics:'📈 Analytics',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Subscription',nav_search:'🔍 Available offers',nav_apps:'📁 My applications',nav_profile:'👤 My profile & contact',logout:'⬅ Log out'},
-  zh:{nav_dashboard:'📊 仪表盘',nav_offers:'📋 我的招聘信息',nav_pool:'🧲 人才库',nav_analytics:'📈 数据分析',nav_ask:'🤖 Ask Candidax',nav_team:'👥 团队',nav_sub:'💳 订阅',nav_search:'🔍 可用职位',nav_apps:'📁 我的申请',nav_profile:'👤 我的资料与联系方式',logout:'⬅ 退出登录'},
-  it:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 Le mie offerte',nav_pool:'🧲 Bacino di talenti',nav_analytics:'📈 Analisi',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Abbonamento',nav_search:'🔍 Offerte disponibili',nav_apps:'📁 Le mie candidature',nav_profile:'👤 Il mio profilo e contatto',logout:'⬅ Disconnettersi'},
-  de:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 Meine Stellenangebote',nav_pool:'🧲 Talentpool',nav_analytics:'📈 Analytik',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Abonnement',nav_search:'🔍 Verfügbare Stellen',nav_apps:'📁 Meine Bewerbungen',nav_profile:'👤 Mein Profil & Kontakt',logout:'⬅ Abmelden'},
-  ja:{nav_dashboard:'📊 ダッシュボード',nav_offers:'📋 求人一覧',nav_pool:'🧲 人材プール',nav_analytics:'📈 分析',nav_ask:'🤖 Ask Candidax',nav_team:'👥 チーム',nav_sub:'💳 サブスクリプション',nav_search:'🔍 応募可能な求人',nav_apps:'📁 応募履歴',nav_profile:'👤 プロフィールと連絡先',logout:'⬅ ログアウト'},
-  ko:{nav_dashboard:'📊 대시보드',nav_offers:'📋 내 채용공고',nav_pool:'🧲 인재풀',nav_analytics:'📈 분석',nav_ask:'🤖 Ask Candidax',nav_team:'👥 팀',nav_sub:'💳 구독',nav_search:'🔍 지원 가능한 공고',nav_apps:'📁 내 지원 내역',nav_profile:'👤 내 프로필 및 연락처',logout:'⬅ 로그아웃'}
+  fr:{nav_dashboard:'📊 Tableau de bord',nav_offers:'📋 Mes offres',nav_pool:'🧲 Vivier de talents',nav_analytics:'📈 Analytics',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Équipe',nav_sub:'💳 Abonnement',nav_search:'🔍 Offres disponibles',nav_apps:'📁 Mes candidatures',nav_profile:'👤 Mon profil & contact',logout:'⬅ Se déconnecter',
+    auth_title:'Je suis…',role_ey_ent:'Recrutement',role_title_ent:'Une entreprise',role_desc_ent:"Je publie des offres, reçois des CV et consulte le classement automatique des candidats.",role_ey_cand:'Candidature',role_title_cand:'Un candidat',role_desc_cand:"Je postule aux offres et suis classé selon mon profil et les critères de l'entreprise.",
+    back_to_role:'← Changer de rôle',tab_login:'Connexion',tab_signup:'Inscription',
+    name_label_ent:"Nom de l'entreprise",name_label_cand:'Nom complet',name_ph_ent:'Ex: Recrutement Alpha',name_ph_cand:'Ex: Fatoumata Bah',
+    org_choice_q:'Cette entreprise a-t-elle déjà un compte CANDIDAX ?',org_no:'Non',org_no_desc:"Créer l'entreprise",org_yes:'Oui',org_yes_desc:'Rejoindre avec un code',
+    invite_lbl:"Code d'invitation de l'entreprise",invite_hint:"Demande ce code au responsable de ton entreprise sur CANDIDAX (page Équipe).",
+    country_lbl_ent:"Pays de l'entreprise",country_lbl_cand:'Ton pays',country_select:'Sélectionner...',city_lbl:'Ville',city_ph:'Ex: Conakry',
+    phone_lbl_ent:"Téléphone de l'entreprise",phone_lbl_cand:'Ton téléphone',
+    email_lbl:'Email',pass_lbl:'Mot de passe',pass_ph:'Minimum 6 caractères',
+    submit_login:'Se connecter',submit_signup:'Créer mon compte',
+    switch_login_prefix:"Déjà un compte ?",switch_login_link:"Se connecter",switch_signup_prefix:"Pas encore de compte ?",switch_signup_link:"Créer un compte"},
+  en:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 My job offers',nav_pool:'🧲 Talent pool',nav_analytics:'📈 Analytics',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Subscription',nav_search:'🔍 Available offers',nav_apps:'📁 My applications',nav_profile:'👤 My profile & contact',logout:'⬅ Log out',
+    auth_title:'I am…',role_ey_ent:'Recruiting',role_title_ent:'A company',role_desc_ent:'I post jobs, receive CVs and view the automatic candidate ranking.',role_ey_cand:'Applying',role_title_cand:'A candidate',role_desc_cand:"I apply to job offers and get ranked based on my profile and the company's criteria.",
+    back_to_role:'← Change role',tab_login:'Log in',tab_signup:'Sign up',
+    name_label_ent:'Company name',name_label_cand:'Full name',name_ph_ent:'E.g. Alpha Recruiting',name_ph_cand:'E.g. Fatoumata Bah',
+    org_choice_q:'Does this company already have a CANDIDAX account?',org_no:'No',org_no_desc:'Create the company',org_yes:'Yes',org_yes_desc:'Join with a code',
+    invite_lbl:'Company invite code',invite_hint:"Ask your company's manager for this code on CANDIDAX (Team page).",
+    country_lbl_ent:'Company country',country_lbl_cand:'Your country',country_select:'Select...',city_lbl:'City',city_ph:'E.g. Conakry',
+    phone_lbl_ent:'Company phone number',phone_lbl_cand:'Your phone number',
+    email_lbl:'Email',pass_lbl:'Password',pass_ph:'Minimum 6 characters',
+    submit_login:'Log in',submit_signup:'Create my account',
+    switch_login_prefix:'Already have an account?',switch_login_link:'Log in',switch_signup_prefix:"Don't have an account yet?",switch_signup_link:'Create one'},
+  zh:{nav_dashboard:'📊 仪表盘',nav_offers:'📋 我的招聘信息',nav_pool:'🧲 人才库',nav_analytics:'📈 数据分析',nav_ask:'🤖 Ask Candidax',nav_team:'👥 团队',nav_sub:'💳 订阅',nav_search:'🔍 可用职位',nav_apps:'📁 我的申请',nav_profile:'👤 我的资料与联系方式',logout:'⬅ 退出登录',
+    auth_title:'我是…',role_ey_ent:'招聘',role_title_ent:'企业',role_desc_ent:'我发布职位、接收简历并查看候选人自动排名。',role_ey_cand:'求职',role_title_cand:'求职者',role_desc_cand:'我申请职位，并根据我的资料和企业的标准进行排名。',
+    back_to_role:'← 更改角色',tab_login:'登录',tab_signup:'注册',
+    name_label_ent:'公司名称',name_label_cand:'姓名',name_ph_ent:'例：Alpha招聘公司',name_ph_cand:'例：Fatoumata Bah',
+    org_choice_q:'该企业是否已有CANDIDAX账户？',org_no:'没有',org_no_desc:'创建企业',org_yes:'有',org_yes_desc:'使用邀请码加入',
+    invite_lbl:'企业邀请码',invite_hint:'请向你企业的负责人索取CANDIDAX（团队页面）的邀请码。',
+    country_lbl_ent:'企业所在国家',country_lbl_cand:'你的国家',country_select:'请选择...',city_lbl:'城市',city_ph:'例：Conakry',
+    phone_lbl_ent:'企业电话',phone_lbl_cand:'你的电话',
+    email_lbl:'邮箱',pass_lbl:'密码',pass_ph:'最少6个字符',
+    submit_login:'登录',submit_signup:'创建账户',
+    switch_login_prefix:'已有账户？',switch_login_link:'登录',switch_signup_prefix:'还没有账户？',switch_signup_link:'创建一个'},
+  it:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 Le mie offerte',nav_pool:'🧲 Bacino di talenti',nav_analytics:'📈 Analisi',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Abbonamento',nav_search:'🔍 Offerte disponibili',nav_apps:'📁 Le mie candidature',nav_profile:'👤 Il mio profilo e contatto',logout:'⬅ Disconnettersi',
+    auth_title:'Sono…',role_ey_ent:'Reclutamento',role_title_ent:'Un\'azienda',role_desc_ent:'Pubblico offerte, ricevo CV e consulto la classifica automatica dei candidati.',role_ey_cand:'Candidatura',role_title_cand:'Un candidato',role_desc_cand:"Mi candido alle offerte e vengo classificato in base al mio profilo e ai criteri dell'azienda.",
+    back_to_role:'← Cambia ruolo',tab_login:'Accedi',tab_signup:'Registrati',
+    name_label_ent:"Nome dell'azienda",name_label_cand:'Nome completo',name_ph_ent:'Es: Recrutement Alpha',name_ph_cand:'Es: Fatoumata Bah',
+    org_choice_q:'Questa azienda ha già un account CANDIDAX?',org_no:'No',org_no_desc:"Crea l'azienda",org_yes:'Sì',org_yes_desc:'Unisciti con un codice',
+    invite_lbl:"Codice d'invito dell'azienda",invite_hint:"Chiedi questo codice al responsabile della tua azienda su CANDIDAX (pagina Team).",
+    country_lbl_ent:"Paese dell'azienda",country_lbl_cand:'Il tuo paese',country_select:'Seleziona...',city_lbl:'Città',city_ph:'Es: Conakry',
+    phone_lbl_ent:"Telefono dell'azienda",phone_lbl_cand:'Il tuo telefono',
+    email_lbl:'Email',pass_lbl:'Password',pass_ph:'Minimo 6 caratteri',
+    submit_login:'Accedi',submit_signup:'Crea il mio account',
+    switch_login_prefix:'Hai già un account?',switch_login_link:'Accedi',switch_signup_prefix:'Non hai ancora un account?',switch_signup_link:'Creane uno'},
+  de:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 Meine Stellenangebote',nav_pool:'🧲 Talentpool',nav_analytics:'📈 Analytik',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Abonnement',nav_search:'🔍 Verfügbare Stellen',nav_apps:'📁 Meine Bewerbungen',nav_profile:'👤 Mein Profil & Kontakt',logout:'⬅ Abmelden',
+    auth_title:'Ich bin…',role_ey_ent:'Rekrutierung',role_title_ent:'Ein Unternehmen',role_desc_ent:'Ich veröffentliche Stellenangebote, erhalte Lebensläufe und sehe das automatische Kandidaten-Ranking.',role_ey_cand:'Bewerbung',role_title_cand:'Ein Kandidat',role_desc_cand:'Ich bewerbe mich auf Stellen und werde anhand meines Profils und der Kriterien des Unternehmens eingestuft.',
+    back_to_role:'← Rolle ändern',tab_login:'Anmelden',tab_signup:'Registrieren',
+    name_label_ent:'Firmenname',name_label_cand:'Vollständiger Name',name_ph_ent:'z.B. Recrutement Alpha',name_ph_cand:'z.B. Fatoumata Bah',
+    org_choice_q:'Hat dieses Unternehmen bereits ein CANDIDAX-Konto?',org_no:'Nein',org_no_desc:'Unternehmen erstellen',org_yes:'Ja',org_yes_desc:'Mit einem Code beitreten',
+    invite_lbl:'Einladungscode des Unternehmens',invite_hint:'Frage deinen Unternehmensverantwortlichen nach diesem Code auf CANDIDAX (Team-Seite).',
+    country_lbl_ent:'Land des Unternehmens',country_lbl_cand:'Dein Land',country_select:'Auswählen...',city_lbl:'Stadt',city_ph:'z.B. Conakry',
+    phone_lbl_ent:'Telefon des Unternehmens',phone_lbl_cand:'Deine Telefonnummer',
+    email_lbl:'E-Mail',pass_lbl:'Passwort',pass_ph:'Mindestens 6 Zeichen',
+    submit_login:'Anmelden',submit_signup:'Konto erstellen',
+    switch_login_prefix:'Schon ein Konto?',switch_login_link:'Anmelden',switch_signup_prefix:'Noch kein Konto?',switch_signup_link:'Konto erstellen'},
+  ja:{nav_dashboard:'📊 ダッシュボード',nav_offers:'📋 求人一覧',nav_pool:'🧲 人材プール',nav_analytics:'📈 分析',nav_ask:'🤖 Ask Candidax',nav_team:'👥 チーム',nav_sub:'💳 サブスクリプション',nav_search:'🔍 応募可能な求人',nav_apps:'📁 応募履歴',nav_profile:'👤 プロフィールと連絡先',logout:'⬅ ログアウト',
+    auth_title:'私は…',role_ey_ent:'採用',role_title_ent:'企業',role_desc_ent:'求人を掲載し、履歴書を受け取り、候補者の自動ランキングを確認します。',role_ey_cand:'応募',role_title_cand:'candidat',role_desc_cand:'求人に応募し、プロフィールと企業の基準に基づいてランク付けされます。',
+    back_to_role:'← 役割を変更',tab_login:'ログイン',tab_signup:'新規登録',
+    name_label_ent:'会社名',name_label_cand:'氏名',name_ph_ent:'例：Alphaリクルート',name_ph_cand:'例：Fatoumata Bah',
+    org_choice_q:'この企業はすでにCANDIDAXアカウントを持っていますか？',org_no:'いいえ',org_no_desc:'企業を作成する',org_yes:'はい',org_yes_desc:'コードで参加する',
+    invite_lbl:'企業の招待コード',invite_hint:'CANDIDAX（チームページ）であなたの企業の担当者にこのコードを尋ねてください。',
+    country_lbl_ent:'企業の所在国',country_lbl_cand:'あなたの国',country_select:'選択してください...',city_lbl:'市区町村',city_ph:'例：Conakry',
+    phone_lbl_ent:'企業の電話番号',phone_lbl_cand:'あなたの電話番号',
+    email_lbl:'メール',pass_lbl:'パスワード',pass_ph:'6文字以上',
+    submit_login:'ログイン',submit_signup:'アカウントを作成',
+    switch_login_prefix:'すでにアカウントをお持ちですか？',switch_login_link:'ログイン',switch_signup_prefix:'アカウントをお持ちでないですか？',switch_signup_link:'作成する'},
+  ko:{nav_dashboard:'📊 대시보드',nav_offers:'📋 내 채용공고',nav_pool:'🧲 인재풀',nav_analytics:'📈 분석',nav_ask:'🤖 Ask Candidax',nav_team:'👥 팀',nav_sub:'💳 구독',nav_search:'🔍 지원 가능한 공고',nav_apps:'📁 내 지원 내역',nav_profile:'👤 내 프로필 및 연락처',logout:'⬅ 로그아웃',
+    auth_title:'나는…',role_ey_ent:'채용',role_title_ent:'기업',role_desc_ent:'채용 공고를 게시하고 이력서를 받으며 후보자 자동 순위를 확인합니다.',role_ey_cand:'지원',role_title_cand:'지원자',role_desc_cand:'채용 공고에 지원하고 내 프로필과 기업 기준에 따라 순위가 매겨집니다.',
+    back_to_role:'← 역할 변경',tab_login:'로그인',tab_signup:'회원가입',
+    name_label_ent:'회사명',name_label_cand:'이름',name_ph_ent:'예: Alpha 리크루팅',name_ph_cand:'예: Fatoumata Bah',
+    org_choice_q:'이 기업이 이미 CANDIDAX 계정을 가지고 있나요?',org_no:'아니요',org_no_desc:'기업 생성하기',org_yes:'네',org_yes_desc:'코드로 참여하기',
+    invite_lbl:'기업 초대 코드',invite_hint:'CANDIDAX(팀 페이지)에서 담당자에게 이 코드를 요청하세요.',
+    country_lbl_ent:'기업 소재 국가',country_lbl_cand:'당신의 국가',country_select:'선택하세요...',city_lbl:'도시',city_ph:'예: Conakry',
+    phone_lbl_ent:'기업 전화번호',phone_lbl_cand:'당신의 전화번호',
+    email_lbl:'이메일',pass_lbl:'비밀번호',pass_ph:'최소 6자',
+    submit_login:'로그인',submit_signup:'계정 만들기',
+    switch_login_prefix:'이미 계정이 있으신가요?',switch_login_link:'로그인',switch_signup_prefix:'아직 계정이 없으신가요?',switch_signup_link:'계정 만들기'}
 };
 var currentLang='fr';
 function t(key){return (I18N[currentLang]&&I18N[currentLang][key])||I18N.fr[key]||key;}
@@ -977,17 +1047,59 @@ function callAI(systemPrompt, userMessage, onSuccess, onError){
 // ============================================================
 // AUTH
 // ============================================================
+function applyAuthStaticTranslations(){
+  G('authRoleTitle').textContent=t('auth_title');
+  if(authRole){
+    G('authRoleTag').innerHTML='<span class="role-tag">'+(authRole==='entreprise'?t('role_title_ent'):t('role_title_cand'))+' <button onclick="backToRole()">×</button></span>';
+  }
+  G('roleEyEnt').textContent=t('role_ey_ent');
+  G('roleTitleEnt').textContent=t('role_title_ent');
+  G('roleDescEnt').textContent=t('role_desc_ent');
+  G('roleEyCand').textContent=t('role_ey_cand');
+  G('roleTitleCand').textContent=t('role_title_cand');
+  G('roleDescCand').textContent=t('role_desc_cand');
+  G('backToRoleLink').textContent=t('back_to_role');
+  G('tabLogin').textContent=t('tab_login');
+  G('tabSignup').textContent=t('tab_signup');
+  G('orgChoiceQuestion').textContent=t('org_choice_q');
+  G('orgChoiceNoLbl').textContent=t('org_no');
+  G('orgChoiceNoDesc').textContent=t('org_no_desc');
+  G('orgChoiceYesLbl').textContent=t('org_yes');
+  G('orgChoiceYesDesc').textContent=t('org_yes_desc');
+  G('inviteCodeLbl').textContent=t('invite_lbl');
+  G('inviteCodeHint').textContent=t('invite_hint');
+  G('cityLabel').textContent=t('city_lbl');
+  G('cityIn').placeholder=t('city_ph');
+  G('countryOptSelect').textContent=t('country_select');
+  G('emailLabel').textContent=t('email_lbl');
+  G('passLabel').textContent=t('pass_lbl');
+  G('passIn').placeholder=t('pass_ph');
+  if(authRole){
+    G('nameLabel').textContent=(authRole==='entreprise'&&orgChoice!=='join')?t('name_label_ent'):t('name_label_cand');
+    G('nameIn').placeholder=(authRole==='entreprise'&&orgChoice!=='join')?t('name_ph_ent'):t('name_ph_cand');
+    G('countryLabel').textContent=authRole==='entreprise'?t('country_lbl_ent'):t('country_lbl_cand');
+    G('phoneLabel').textContent=authRole==='entreprise'?t('phone_lbl_ent'):t('phone_lbl_cand');
+  }
+  G('authSubmit').textContent=authMode==='signup'?t('submit_signup'):t('submit_login');
+  G('switchLine').innerHTML=authMode==='signup'
+    ?esc(t('switch_login_prefix'))+' <a onclick="setAuthMode(\'login\')">'+esc(t('switch_login_link'))+'</a>'
+    :esc(t('switch_signup_prefix'))+' <a onclick="setAuthMode(\'signup\')">'+esc(t('switch_signup_link'))+'</a>';
+}
+// Traduit tout l'écran de connexion/inscription en direct dès que la
+// personne choisit son pays — avant même la création du compte.
+function onCountryChange(){
+  var country=G('countryIn').value;
+  var lang=COUNTRY_LANG_MAP[country];
+  if(lang){setCurrentLang(lang);applyAuthStaticTranslations();}
+}
 function selectRole(role){
   authRole=role;
   hide('authRoleStep');show('authFormStep');
-  G('authRoleTag').innerHTML='<span class="role-tag">'+(role==='entreprise'?'Entreprise':'Candidat')+' <button onclick="backToRole()">×</button></span>';
-  G('nameLabel').textContent=role==='entreprise'?"Nom de l'entreprise":"Nom complet";
-  G('nameIn').placeholder=role==='entreprise'?'Ex: Recrutement Alpha':'Ex: Fatoumata Bah';
-  G('countryLabel').textContent=role==='entreprise'?"Pays de l'entreprise":'Ton pays';
-  G('phoneLabel').textContent=role==='entreprise'?"Téléphone de l'entreprise":'Ton téléphone';
+  G('authRoleTag').innerHTML='<span class="role-tag">'+(role==='entreprise'?t('role_title_ent'):t('role_title_cand'))+' <button onclick="backToRole()">×</button></span>';
   G('orgChoiceField').classList.toggle('hidden',role!=='entreprise');
   setOrgChoice('new');
   setAuthMode('signup');
+  applyAuthStaticTranslations();
 }
 var orgChoice='new';
 function setOrgChoice(c){
@@ -995,10 +1107,7 @@ function setOrgChoice(c){
   G('orgChoiceNew').classList.toggle('selected',c==='new');
   G('orgChoiceJoin').classList.toggle('selected',c==='join');
   G('inviteCodeField').classList.toggle('hidden',c!=='join');
-  if(authRole==='entreprise'){
-    G('nameLabel').textContent=c==='join'?'Ton nom (le membre, pas l\'entreprise)':"Nom de l'entreprise";
-    G('nameIn').placeholder=c==='join'?'Ex: Jean Dupont':'Ex: Recrutement Alpha';
-  }
+  applyAuthStaticTranslations();
 }
 function backToRole(){authRole=null;hide('authFormStep');show('authRoleStep');G('authErr').style.display='none';}
 function setAuthMode(mode){
@@ -1009,10 +1118,7 @@ function setAuthMode(mode){
   G('locFields').classList.toggle('hidden',mode==='login');
   G('orgChoiceField').classList.toggle('hidden',mode==='login'||authRole!=='entreprise');
   G('inviteCodeField').classList.toggle('hidden',mode==='login'||orgChoice!=='join');
-  G('authSubmit').textContent=mode==='signup'?'Créer mon compte':'Se connecter';
-  G('switchLine').innerHTML=mode==='signup'
-    ?'Déjà un compte ? <a onclick="setAuthMode(\'login\')">Se connecter</a>'
-    :'Pas encore de compte ? <a onclick="setAuthMode(\'signup\')">Créer un compte</a>';
+  applyAuthStaticTranslations();
 }
 function handleAuth(){
   var email=G('emailIn').value.trim().toLowerCase();
