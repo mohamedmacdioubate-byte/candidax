@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CANDIDAX — Charte de marque & design system</title><meta name="theme-color" content="#5b4fe0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0d14;--paper:#f5f4f9;--line:#dcdbe8;--ind:#5b4fe0;--gold:#d4af37;--muted:#5b6472;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{background:#0b0d14;color:#fff;padding:clamp(40px,8vw,90px) 20px;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+header::before{content:"";position:absolute;width:60vmax;height:60vmax;background:#5b4fe0;filter:blur(100px);opacity:.4;top:-35vmax;left:-10vmax;z-index:-1}
+.mark{width:88px;height:88px;margin:0 auto 20px;border-radius:22px;background:#14122e;display:grid;place-items:center;box-shadow:0 20px 40px -10px rgba(91,79,224,.7);animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px) rotateY(18deg)}}
+h1{font-family:Fraunces,serif;font-size:clamp(32px,6vw,60px);letter-spacing:-.02em}h1 em{font-style:normal;background:linear-gradient(100deg,#5b4fe0,#d4af37);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:#9aa0ab;margin-top:8px}
+main{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
+section{margin-bottom:48px}h2{font-family:Fraunces,serif;font-size:24px;margin-bottom:6px}.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(11,13,20,.08);transition:transform .3s var(--ease)}.sw:hover{transform:translateY(-4px)}
+.sw i{display:block;height:80px}.sw div{padding:10px 12px;font-size:12px}.sw b{display:block;font-size:13px}.sw code{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:11px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(11,13,20,.06)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+.b{font:600 14px Inter;padding:11px 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s}.b:hover{transform:translateY(-2px);box-shadow:0 10px 24px -8px rgba(11,13,20,.4)}
+.b.p{background:linear-gradient(135deg,#5b4fe0,#7c5cf0 60%,#a77bf5);border-color:transparent;box-shadow:0 8px 20px -6px rgba(91,79,224,.7)}.b.g{background:transparent;color:var(--ink)}
+.t{display:grid;gap:10px}.t .f{font-family:Fraunces,serif;font-weight:700}
+.tilt{perspective:800px}.tilt .card{transition:transform .3s var(--ease)}.tilt:hover .card{transform:rotateX(6deg) rotateY(-8deg)}
+ul.r{padding-left:18px;font-size:14px;color:var(--muted)}ul.r li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="mark"><svg viewBox="0 0 100 100" width="52" height="52"><line x1="22" y1="22" x2="78" y2="78" stroke="#5b4fe0" stroke-width="16" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#d4af37" stroke-width="16" stroke-linecap="round"/></svg></div>
+<h1>CANDIDA<em>X</em></h1><p>Charte de marque &amp; design system — v1</p></header>
+<main>
+<section><h2>Logo</h2><p class="sub">Un « X » formé de deux traits qui se croisent : indigo (technologie, IA) et or (talent, valeur). Zone de protection : la moitié de la largeur du X. Taille minimale : 16 px.</p>
+<div class="grid"><div class="sw"><i style="background:#0b0d14;display:grid;place-items:center"><svg viewBox="0 0 100 100" width="46"><line x1="22" y1="22" x2="78" y2="78" stroke="#5b4fe0" stroke-width="16" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#d4af37" stroke-width="16" stroke-linecap="round"/></svg></i><div><b>Sur fond sombre</b><code>version principale</code></div></div>
+<div class="sw"><i style="background:#fff;display:grid;place-items:center"><svg viewBox="0 0 100 100" width="46"><line x1="22" y1="22" x2="78" y2="78" stroke="#5b4fe0" stroke-width="16" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#d4af37" stroke-width="16" stroke-linecap="round"/></svg></i><div><b>Sur fond clair</b><code>même tracé</code></div></div>
+<div class="sw"><i style="background:linear-gradient(135deg,#5b4fe0,#a77bf5);display:grid;place-items:center"><svg viewBox="0 0 100 100" width="46"><line x1="22" y1="22" x2="78" y2="78" stroke="#fff" stroke-width="16" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#fff" stroke-width="16" stroke-linecap="round"/></svg></i><div><b>Monochrome</b><code>blanc sur dégradé</code></div></div></div></section>
+<section><h2>Couleurs</h2><p class="sub">Variables CSS dans <code>:root</code> de l'application.</p><div class="grid">
+<div class="sw"><i style="background:#5b4fe0"></i><div><b>Indigo</b><code>--amber #5b4fe0</code></div></div>
+<div class="sw"><i style="background:#d4af37"></i><div><b>Or</b><code>--gold #d4af37</code></div></div>
+<div class="sw"><i style="background:#0b0d14"></i><div><b>Encre</b><code>--ink #0b0d14</code></div></div>
+<div class="sw"><i style="background:#f5f4f9"></i><div><b>Papier</b><code>--paper #f5f4f9</code></div></div>
+<div class="sw"><i style="background:#0f9d63"></i><div><b>Succès</b><code>--green #0f9d63</code></div></div>
+<div class="sw"><i style="background:#e6473a"></i><div><b>Erreur</b><code>--red #e6473a</code></div></div>
+<div class="sw"><i style="background:linear-gradient(135deg,#5b4fe0,#7c5cf0 55%,#a77bf5)"></i><div><b>Dégradé marque</b><code>--grad</code></div></div></div></section>
+<section><h2>Typographie</h2><p class="sub">Fraunces (titres, caractère), Inter (interface), JetBrains Mono (données, étiquettes).</p>
+<div class="card t"><div class="f" style="font-size:40px">Recrutez mieux, plus vite</div><div style="font-size:16px">Inter 400/500/600 — texte d'interface lisible sur tous les écrans.</div><div style="font-family:'JetBrains Mono';font-size:13px;color:#5b6472">JETBRAINS MONO — score 92 · match 78%</div></div></section>
+<section><h2>Boutons &amp; profondeur</h2><p class="sub">Rayon 10 px, ombre douce au survol, retour tactile à l'appui.</p><div class="btnrow"><button class="b p">Principal</button><button class="b">Sombre</button><button class="b g">Contour</button></div></section>
+<section><h2>Cartes &amp; 3D</h2><p class="sub">Les cartes s'inclinent légèrement au passage de la souris (désactivé sur mobile et si « réduire les animations » est actif).</p><div class="tilt" style="max-width:340px"><div class="card"><b>Carte en relief</b><p style="color:#5b6472;font-size:14px">Perspective 900 px, inclinaison max 7°, reflet lumineux.</p></div></div></section>
+<section><h2>Mouvement</h2><ul class="r"><li>Courbe principale : <code>cubic-bezier(.22,1,.36,1)</code> — entrées 0,5 à 0,9 s.</li><li>Ressort : <code>cubic-bezier(.34,1.56,.64,1)</code> — fenêtres, pastilles.</li><li>Cascade de 45 ms entre éléments d'une grille.</li><li>Toute animation respecte <code>prefers-reduced-motion</code>.</li></ul></section>
+<section><h2>Responsive</h2><ul class="r"><li>≤ 860 px (Android, tablette portrait) : menu en tiroir, barre d'onglets en bas, fenêtres en « feuille du bas », kanban à défilement accroché, champs 16 px (pas de zoom).</li><li>861–1100 px : barre latérale compacte, grilles à 2 colonnes.</li><li>≥ 1500 px : contenu centré, largeur max 1320 px.</li><li>Zones sûres (encoches) via <code>env(safe-area-inset-*)</code>.</li></ul></section>
+</main></body></html>

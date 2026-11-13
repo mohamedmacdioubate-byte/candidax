@@ -2,12 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CANDIDAX — Plateforme intelligente de recrutement</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#5b4fe0">
 <meta name="description" content="Triez vos CV à la vitesse de l'IA. CANDIDAX classe automatiquement vos candidats par points.">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="CANDIDAX — Recrutement intelligent">
+<meta property="og:description" content="Triez vos CV par IA, recevez des candidatures par lien et QR code, menez des entretiens vidéo.">
+<meta property="og:image" content="/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -102,6 +107,77 @@ footer a{font-size:12px;color:#5a626e;text-decoration:underline;cursor:pointer;}
 .cgu-box p,.cgu-box li{font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:6px;}
 .cgu-box ul{padding-left:18px;}
 .cgu-close{float:right;background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:5px;cursor:pointer;font-size:13px;}
+/*CDX-LAND-START*/
+html{scroll-behavior:smooth;}
+body{overflow-x:hidden;min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);}
+.btn-primary{background:linear-gradient(135deg,#5b4fe0,#7c5cf0 60%,#a77bf5);color:#fff;border-radius:12px;box-shadow:0 10px 30px -8px rgba(91,79,224,.8);position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s;text-decoration:none;display:inline-block;}
+.btn-primary:hover{opacity:1;transform:translateY(-2px);box-shadow:0 16px 38px -8px rgba(91,79,224,.95);}
+.btn-secondary{border-radius:12px;text-decoration:none;display:inline-block;position:relative;overflow:hidden;}
+.plan-btn.amber{background:linear-gradient(135deg,#5b4fe0,#7c5cf0);color:#fff;}
+.btn-login,.install-btn{border-radius:10px;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rip .6s cubic-bezier(.22,1,.36,1) forwards;pointer-events:none;}
+@keyframes rip{to{transform:scale(1);opacity:0;}}
+/* héros : aurore + scène 3D */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-bottom:30px;}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(90px);animation:drift 20s ease-in-out infinite alternate;}
+.hero::before{width:55vmax;height:55vmax;background:#5b4fe0;opacity:.38;top:-30vmax;left:-15vmax;}
+.hero::after{width:40vmax;height:40vmax;background:#d4af37;opacity:.16;top:10vmax;right:-14vmax;animation-duration:26s;animation-direction:alternate-reverse;}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(5vmax,4vmax,0) scale(1.15);}}
+.hero h1,.hero .badge,.hero p,.hero .cta-group{animation:rise .9s cubic-bezier(.22,1,.36,1) both;}
+.hero h1{animation-delay:.08s}.hero p{animation-delay:.16s}.hero .cta-group{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.scene{perspective:1100px;width:min(100%,760px);height:clamp(260px,46vw,400px);margin:96px auto 0;position:relative;animation:rise 1.1s .35s cubic-bezier(.22,1,.36,1) both;}
+.stage{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,10deg)) rotateY(var(--ry,-16deg));transition:transform .25s ease-out;}
+.stage.idle{animation:sway 9s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotateX(10deg) rotateY(-16deg);}50%{transform:rotateX(5deg) rotateY(14deg);}}
+.pane{position:absolute;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 60px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3);padding:16px;color:#fff;transform-style:preserve-3d;}
+.pane.a{left:4%;top:12%;width:46%;transform:translateZ(60px);}
+.pane.b{right:2%;top:2%;width:38%;transform:translateZ(130px);}
+.pane.c{left:30%;bottom:0;width:42%;transform:translateZ(190px);}
+.pane .row{display:flex;align-items:center;gap:10px;}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5b4fe0,#d4af37);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;}
+.ln{height:7px;border-radius:4px;background:rgba(255,255,255,.18);}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(#34d399 calc(var(--p)*1%),rgba(255,255,255,.12) 0);display:grid;place-items:center;flex:none;}
+.ring b{width:44px;height:44px;border-radius:50%;background:#14122e;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:13px;}
+.vid{height:78px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#7c5cf0,#14122e 70%);position:relative;margin-bottom:10px;overflow:hidden;}
+.vid::after{content:"";position:absolute;right:8px;bottom:8px;width:34px;height:26px;border-radius:7px;background:linear-gradient(135deg,#d4af37,#5b4fe0);}
+.ctl{display:flex;gap:8px;justify-content:center;}
+.ctl i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);}
+.ctl i:last-child{background:#e6473a;}
+.live{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#34d399;margin-bottom:8px;}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#34d399;animation:pulse 1.4s infinite;}
+@keyframes pulse{50%{opacity:.3;transform:scale(.7);}}
+.pane{animation:bob 6s ease-in-out infinite;}.pane.b{animation-delay:-2s}.pane.c{animation-delay:-4s}
+@keyframes bob{50%{translate:0 -10px;}}
+/* cartes en relief */
+.feat,.plan{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .3s,background .3s;position:relative;}
+.feat:hover{background:rgba(255,255,255,.07);border-color:rgba(124,92,240,.5);box-shadow:0 24px 50px -20px rgba(91,79,224,.55);}
+.plan:hover{box-shadow:0 24px 50px -20px rgba(91,79,224,.55);}
+.tilt{transform-style:preserve-3d;will-change:transform;}
+.tilt.is-tilting{transition:transform .08s linear;}
+.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.16),transparent 55%);}
+.is-tilting .glare{opacity:1;}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0ms);}
+.reveal.in{opacity:1;transform:none;}
+.overlay.show .cgu-box{animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96);}to{opacity:1;transform:none;}}
+@media(max-width:720px){
+  .nav-links a[href^="#"]{display:none;}
+  .nav-links{gap:10px;}
+  nav{padding:12px 14px;}.logo{font-size:17px;}
+  .hero{padding:48px 18px 20px;}
+  .cta-group{width:100%;flex-direction:column;}.cta-group a{width:100%;text-align:center;}
+  .scene{height:300px;margin-top:90px;}
+  .pane{padding:11px;border-radius:14px;}.pane.a{left:0;top:16%;width:54%;}.pane.b{right:0;width:46%;top:0;}.pane.c{left:22%;width:56%;}
+  .stats{gap:26px;}footer{padding:20px 16px;}
+  .cgu-box{padding:22px 18px;max-height:88dvh;}
+}
+@media(max-width:380px){.btn-login{display:none;}}
+@media(hover:none){.tilt{transform:none !important;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}.reveal{opacity:1;transform:none;}.stage.idle{animation:none;}}
+/*CDX-LAND-END*/
+
 </style>
 </head>
 <body>
@@ -130,6 +206,12 @@ footer a{font-size:12px;color:#5a626e;text-decoration:underline;cursor:pointer;}
     <a class="btn-primary" id="btnTrial" href="/app.html?action=signup">🎁 Commencer l'essai gratuit</a>
     <a class="btn-secondary" id="btnLogin" href="/app.html">Se connecter</a>
   </div>
+  <div class="scene" aria-hidden="true"><div class="stage idle" id="stage">
+    <div class="pane a"><div class="row"><div class="av">AB</div><div style="flex:1"><div class="ln" style="width:70%;margin-bottom:7px"></div><div class="ln" style="width:45%"></div></div><div class="ring" style="--p:92"><b>92</b></div></div>
+      <div class="ln" style="width:90%;margin-top:14px"></div><div class="ln" style="width:75%;margin-top:7px"></div><div class="ln" style="width:60%;margin-top:7px"></div></div>
+    <div class="pane b"><div class="live">LIVE</div><div class="vid"></div><div class="ctl"><i></i><i></i><i></i></div></div>
+    <div class="pane c"><div class="row"><div class="av" style="background:linear-gradient(135deg,#0f9d63,#5b4fe0)">KD</div><div style="flex:1"><div class="ln" style="width:80%;margin-bottom:7px"></div><div class="ln" style="width:50%"></div></div><div class="ring" style="--p:78"><b>78</b></div></div></div>
+  </div></div>
 </div>
 
 <!-- FEATURES -->
@@ -475,6 +557,141 @@ window.addEventListener('appinstalled', function(){
   var b1=document.getElementById('installBtnNav'); if(b1) b1.classList.add('hidden');
   var b2=document.getElementById('installBtnFeat'); if(b2) b2.classList.add('hidden');
 });
+</script>
+<script>/*CDX-LANDJS-START*/
+(function(){
+ document.querySelectorAll('.feat,.plan,.stat,.pricing h2,.pricing .sub,.cta-final>*,#candGrid').forEach(function(e,k){e.classList.add('reveal');e.style.setProperty('--d',(k%3)*90+'ms');});
+ var st=document.getElementById('stage');if(!st||matchMedia('(hover:none)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var sc=st.parentNode,raf=0,x=0,y=0;
+ sc.parentNode.addEventListener('pointermove',function(e){var r=sc.getBoundingClientRect();x=(e.clientX-r.left)/r.width-.5;y=(e.clientY-r.top)/r.height-.5;st.classList.remove('idle');
+  if(!raf)raf=requestAnimationFrame(function(){raf=0;st.style.setProperty('--ry',(x*34).toFixed(1)+'deg');st.style.setProperty('--rx',(10-y*22).toFixed(1)+'deg');});},{passive:true});
+ sc.parentNode.addEventListener('pointerleave',function(){st.style.removeProperty('--ry');st.style.removeProperty('--rx');st.classList.add('idle');});
+})();
+/*CDX-LANDJS-END*/</script>
+<script>/*CDX-UIJS-START — interactions : tiroir mobile, barre d'onglets, tilt 3D, ripple, reveal, compteurs*/
+(function(){
+'use strict';
+var coarse=matchMedia('(hover:none)').matches, reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var ICONS={
+ snEDash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ snEOff:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ snEPool:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6M18 14c2 .7 3 2.6 3 5"/>',
+ snEAnalytics:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ snEAsk:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+ snETeam:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ snEAbo:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
+ snCOff:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+ snCApp:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/>',
+ snCPro:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'
+};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+
+/* ---------- Toast ---------- */
+window.cdxToast=function(msg){var t=$('#cdxToast');if(!t){t=document.createElement('div');t.id='cdxToast';t.setAttribute('role','status');document.body.appendChild(t);}
+ t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);};
+
+/* ---------- Ripple (délégation) ---------- */
+document.addEventListener('pointerdown',function(e){
+ var b=e.target.closest&&e.target.closest('.btn,.btn-primary,.btn-secondary,.plan-btn,.install-btn');
+ if(!b||reduce)return; var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2;
+ var s=document.createElement('span');s.className='ripple';
+ s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+ if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';
+ b.appendChild(s);setTimeout(function(){s.remove();},650);
+},{passive:true});
+
+/* ---------- Tilt 3D (délégation, une seule rAF) ---------- */
+var TILT='.offer-card,.dash-card,.stat-card,.rank-card,.feat-plan,.role-card,.feat,.plan,.tilt-me';
+var cur=null,raf=0,px=0,py=0;
+function applyTilt(){raf=0;if(!cur)return;var r=cur.getBoundingClientRect();
+ var x=(px-r.left)/r.width,y=(py-r.top)/r.height,max=7;
+ cur.style.transform='perspective(900px) rotateX('+((.5-y)*max).toFixed(2)+'deg) rotateY('+((x-.5)*max).toFixed(2)+'deg) translateZ(0) scale(1.012)';
+ cur.style.setProperty('--gx',(x*100)+'%');cur.style.setProperty('--gy',(y*100)+'%');}
+function prep(el){if(el._t)return;el._t=1;el.classList.add('tilt');if(getComputedStyle(el).position==='static')el.style.position='relative';
+ if(!el.querySelector(':scope>.glare')){var g=document.createElement('i');g.className='glare';el.appendChild(g);}}
+function reset(el){if(!el)return;el.classList.remove('is-tilting');el.style.transform='';}
+if(!coarse&&!reduce){
+ document.addEventListener('pointermove',function(e){
+  if(e.pointerType==='touch')return;
+  var el=e.target.closest&&e.target.closest(TILT);
+  if(el!==cur){reset(cur);cur=el;if(cur){prep(cur);cur.classList.add('is-tilting');}}
+  if(cur){px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(applyTilt);}
+ },{passive:true});
+ document.addEventListener('pointerleave',function(){reset(cur);cur=null;},true);
+}
+
+/* ---------- Scroll reveal (pages publiques) ---------- */
+function initReveal(){
+ var els=$$('.reveal');if(!els.length)return;
+ if(!('IntersectionObserver' in window)||reduce){els.forEach(function(e){e.classList.add('in');});return;}
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+ els.forEach(function(e){io.observe(e);});
+}
+
+/* ---------- Compteurs animés ---------- */
+function countUp(el){
+ var txt=el.textContent.trim();var m=txt.match(/^(\D*)(\d[\d\s.,]*)(.*)$/);if(!m||el._c)return;
+ var raw=m[2].replace(/[\s,]/g,'');if(!/^\d+$/.test(raw))return;var end=parseInt(raw,10);if(end<2||end>1e7)return;
+ el._c=1;if(reduce){return;}var t0=performance.now(),dur=900;
+ (function f(n){var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=m[1]+Math.round(end*e).toLocaleString('fr-FR').replace(/ /g,' ')+m[3];if(p<1)requestAnimationFrame(f);else el.textContent=txt;})(t0);
+}
+
+/* ---------- Application : tiroir + barre haute + onglets ---------- */
+function setupApp(){
+ var layout=$('#pageApp');if(!layout||layout._ui)return;layout._ui=1;
+ var scrim=document.createElement('div');scrim.className='nav-scrim';scrim.onclick=closeNav;document.body.appendChild(scrim);
+ var top=document.createElement('div');top.className='mtopbar';
+ top.innerHTML='<button type="button" aria-label="Menu" id="mtMenu">☰</button><div class="mt-title" id="mtTitle">CANDIDAX</div>';
+ var mc=$('#mainContent');layout.insertBefore(top,mc);
+ var bar=document.createElement('nav');bar.className='mbar';bar.id='mbar';bar.setAttribute('aria-label','Navigation');document.body.appendChild(bar);
+ $('#mtMenu').onclick=function(){document.body.classList.toggle('nav-open');};
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav();});
+ function visible(){return layout&&!layout.classList.contains('hidden');}
+ bar.style.display='none';
+ function sync(){
+  if(!visible()){bar.style.display='none';return;} bar.style.display='';
+  var items=$$('#sbNav .sb-nav');var h='';var shown=items.slice(0,4);var act=$('#sbNav .sb-nav.active');
+  if(act&&shown.indexOf(act)<0)shown[3]=act;
+  shown.forEach(function(el){
+   var raw=el.textContent.trim();var em=raw.match(/^(\p{Extended_Pictographic}️?)\s*/u);
+   var label=raw.replace(/^\p{Extended_Pictographic}️?\s*/u,'');var ic=ICONS[el.id];
+   var glyph=ic?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg>':'<span class="em">'+(em?em[1]:'•')+'</span>';
+   h+='<a data-id="'+el.id+'" class="'+(el.classList.contains('active')?'on':'')+'">'+glyph+'<span class="lb">'+label.replace(/</g,'&lt;')+'</span></a>';
+  });
+  h+='<a data-id="__more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lb">Menu</span></a>';
+  bar.innerHTML=h;
+  var t=act?act.textContent.replace(/^\p{Extended_Pictographic}️?\s*/u,'').trim():'CANDIDAX';$('#mtTitle').textContent=t||'CANDIDAX';
+ }
+ bar.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var id=a.getAttribute('data-id');
+  if(id==='__more'){document.body.classList.add('nav-open');return;}var t=document.getElementById(id);if(t)t.click();});
+ $('#sbNav').addEventListener('click',function(e){if(e.target.closest('.sb-nav'))closeNav();});
+ new MutationObserver(sync).observe($('#sbNav'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ new MutationObserver(function(){navAt=Date.now();sync();}).observe(layout,{attributes:true,attributeFilter:['class']});
+ /* chaque rendu de vue : entrée animée, tableaux défilants, compteurs */
+ var busy=0,navAt=Date.now();
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sb-nav,#mbar a'))navAt=Date.now();},true);
+ new MutationObserver(function(){
+  if(busy)return;busy=1;requestAnimationFrame(function(){
+   var fresh=Date.now()-navAt<1200;
+   if(fresh){mc.classList.remove('view-in');void mc.offsetWidth;mc.classList.add('view-in');window.scrollTo(0,0);mc.scrollTop=0;}
+   $$('.offers-grid>*,.stats-grid>*,.dash-cards>*,.feat-grid>*',mc).forEach(function(el,i){el.style.setProperty('--i',i%12);});
+   $$('.dtbl',mc).forEach(function(t){if(!t.parentElement.classList.contains('tbl-scroll')){var w=document.createElement('div');w.className='tbl-scroll';t.parentNode.insertBefore(w,t);w.appendChild(t);}});
+   if(fresh)$$('.stat-card .val,.dash-val',mc).forEach(countUp);
+   setTimeout(function(){busy=0;},60);
+  });
+ }).observe(mc,{childList:true});
+ sync();
+}
+function closeNav(){document.body.classList.remove('nav-open');}
+
+/* ---------- Sélection de pays/langue : rien à faire ici (déjà géré par l'app) ---------- */
+function boot(){setupApp();initReveal();
+ // l'app devient visible après connexion : on réessaie quand pageApp change
+ var pa=$('#pageApp');if(pa&&!pa._ui)setupApp();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+/*CDX-UIJS-END*/
 </script>
 </body>
 </html>

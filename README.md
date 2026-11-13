@@ -12,6 +12,7 @@ Application statique (HTML/CSS/JS, un seul fichier par page), pensée pour être
 |---|---|
 | `index.html` | Page d'accueil publique (présentation, tarifs) |
 | `app.html` | L'application entière (connexion, espace candidat, espace entreprise, espace fondateur) |
+| `supabase-schema-10-apply.sql` | Offres, candidatures et CV partagés (Candidax Apply) — **à exécuter**, voir §Candidax Apply |
 | `api/ai.js` | Fonction serverless Vercel — relaie les appels vers Anthropic/OpenAI sans exposer la clé API au navigateur |
 | `sw.js` | Service Worker — permet l'installation en PWA et l'usage hors ligne |
 | `manifest.json` | Métadonnées de l'application installable |
@@ -109,7 +110,43 @@ Le site est installable comme une application (bouton "Installer" visible sur la
 
 ---
 
-## 8. Limites connues de cette version
+## Design system, responsive et animations
+
+Un design system commun (variables CSS, boutons, cartes, modales, mouvements) est intégré à `app.html` et `index.html` (blocs `CDX-UI`). La page `/brand.html` documente la charte (logo, couleurs, typographies, mouvement, points de rupture).
+
+- **Mobile/Android (≤ 860 px)** : menu en tiroir, barre d'onglets en bas, modales en feuille du bas, kanban à défilement accroché, champs en 16 px (pas de zoom automatique).
+- **PC** : barre latérale, cartes en relief avec inclinaison 3D au survol, scène 3D sur la page d'accueil.
+- Les animations respectent « réduire les animations » du système, et les effets 3D sont coupés sur écrans tactiles.
+- **Mode sombre** : bouton ☀️/🌙 (connexion, barre du haut sur mobile, barre latérale sur PC). Suit le thème du téléphone par défaut ; le choix est mémorisé.
+- Fichiers ajoutés à déployer : `favicon.svg`, `og-image.png`, `brand.html`. Le cache hors ligne passe en `candidax-v4`.
+
+---
+
+## Candidax Apply (liens, QR codes, candidatures partagées)
+
+1. Exécutez `supabase-schema-10-apply.sql` dans Supabase > SQL Editor (crée `job_offers`, `offer_data`, `job_applications`, le bucket privé `cvs` et toutes les règles RLS).
+2. Entreprise → **Mes offres** → **🔗 Lien & QR** : lien unique, QR code (téléchargeable), partage, statut de campagne (active / suspendue / fermée), date limite, couleur de la page.
+3. Le candidat ouvre le lien (sans compte) : nom, e-mail, téléphone, formation, expérience, compétences, **CV PDF (5 Mo max, vérifié)**, lettre facultative, consentement. Il reçoit un numéro de dossier `CDX-…`.
+4. La candidature arrive chez l'entreprise (récupération à la connexion puis toutes les 45 s), avec la source (🔗 lien / 📱 QR / 🌐 plateforme), le numéro et le bouton **📄 CV PDF** (lien signé de 5 min).
+
+Sécurité : une entreprise ne lit que les candidatures de ses offres (RLS) ; un même e-mail ne peut postuler qu'une fois par offre ; le dépôt est refusé si la campagne est suspendue, fermée ou expirée ; les CV ne sont lisibles que par l'organisation propriétaire.
+
+Limites actuelles : pas d'e-mail de confirmation automatique (le numéro est affiché à l'écran) ; en cas de modification de la même offre sur deux appareils, la dernière sauvegarde l'emporte ; la page publique est en français.
+
+---
+
+## 8. Appels audio / vidéo et partage par lien / QR code
+
+Depuis le pipeline, une entreprise peut lancer un **entretien vidéo** ou un **appel vocal** avec un candidat (bouton sur sa carte). Un lien (`/app.html?call=...`) et un **QR code** sont générés : l'entreprise les copie ou les partage, et le candidat rejoint **sans créer de compte**. Pendant l'appel : micro, caméra, raccrocher.
+
+- Technique : WebRTC (pair à pair) ; la mise en relation passe par Supabase Realtime (à garder activé — par défaut oui). Aucun SQL à exécuter.
+- Fonctionnalité pilotée par le fondateur : interrupteur « Entretiens audio/vidéo » dans Fondateur → Fonctionnalités par forfait.
+- **Limite** : seul un serveur STUN public est utilisé (pas de TURN). Sur certains réseaux d'entreprise ou 4G très restrictifs, l'appel peut ne pas se connecter. Pour une fiabilité maximale, ajoute un service TURN (Twilio, Metered, coturn) dans `joinCallRoom`.
+- Pas d'enregistrement ni de chat vidéo de groupe (appels à 2).
+
+---
+
+## 9. Limites connues de cette version
 
 - **Emails automatiques et calendrier** (confirmation de candidature, relances, Google Calendar/Zoom) ne sont pas branchés : ça demande un service externe (SMTP/Resend, OAuth Google/Microsoft) que tu n'as pas encore configuré.
 - **Retirer un membre d'une équipe** n'est pas encore possible (seulement inviter/lister).
