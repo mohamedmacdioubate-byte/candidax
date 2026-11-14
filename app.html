@@ -565,6 +565,30 @@ html[data-theme=dark] .btn.amber,html[data-theme=dark] .sb-chat{--amber:#5b4fe0;
 #scene3d .layer{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;}
 .main-content,.mtopbar,.mbar{position:relative;z-index:1;}.mtopbar{position:sticky;}.mbar{position:fixed;}
 .sidebar{z-index:5;}
+@media(max-width:860px){.sidebar{z-index:1200;}.mtopbar,.mbar{z-index:1000;}}
+.set-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
+.set-av{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:#fff;background:var(--grad);box-shadow:0 10px 26px -10px rgba(91,79,224,.7);flex:none;}
+.set-head b{font-size:17px;display:block;}.set-head span{font-size:12.5px;color:var(--muted);word-break:break-all;}
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;max-width:900px;}
+.set-grid .panel{margin:0 !important;max-width:none !important;}
+.set-grid h3{font-family:'Fraunces',serif;font-size:16px;margin-bottom:6px;}
+.set-grid p.hint{font-size:12.5px;color:var(--muted);margin-bottom:12px;}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(128,128,150,.14);}
+.seg button{flex:1;border:0;background:transparent;padding:10px 8px;border-radius:11px;font-weight:600;font-size:13px;cursor:pointer;color:inherit;transition:background .25s,color .25s,box-shadow .25s;min-height:44px;}
+.seg button.on{background:#fff;color:#1a1a2e;box-shadow:0 4px 14px -4px rgba(0,0,0,.35);}
+.set-out{border:1px solid rgba(220,60,60,.35);}
+.btn-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:14px;border:1px solid rgba(220,60,60,.5);background:rgba(220,60,60,.08);color:#d63b3b;font-weight:700;font-size:14px;cursor:pointer;transition:transform .25s var(--ease-spring,ease),background .25s,color .25s;}
+.btn-out:hover{background:#d63b3b;color:#fff;transform:translateY(-1px);}
+.btn-out.soft{border-color:var(--line);background:transparent;color:var(--muted);margin-top:8px;font-weight:600;}
+.btn-out.soft:hover{background:rgba(128,128,150,.15);color:inherit;}
+.sidebar .sb-logout{display:none !important;}
+html[data-theme=dark] .seg button.on{background:#2a2d4a;color:#fff;}
+
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:28px;border-radius:var(--r,12px);}
+.tbl-wrap .dtbl{margin-bottom:0;min-width:720px;}
+.acc-act{white-space:nowrap;}.acc-act .act-btn{margin-right:6px;}
+.row-susp td{opacity:.6;}
+html[data-theme=dark] .row-susp td{opacity:.55;}
 .app-layout{background:transparent;}
 .auth-wrap,.pay-gate{background:radial-gradient(1200px 600px at 10% -10%,rgba(91,79,224,.14),transparent 60%),radial-gradient(900px 500px at 100% 110%,rgba(212,175,55,.12),transparent 60%) !important;}
 html[data-theme=dark] #scene3d{--bd:hsla(255,90%,74%,.5);}
@@ -587,7 +611,7 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
   <div class="pwd-box">
     <div class="lock">🔒</div>
     <h2>Accès administrateur</h2>
-    <p>Connexion avec ton compte fondateur CANDIDAX</p>
+    <p>Connexion avec votre compte fondateur CANDIDAX</p>
     <input type="email" id="pwdEmailInput" placeholder="Email du fondateur" style="margin-bottom:10px;">
     <input type="password" id="pwdInput" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')checkPwd()">
     <p class="pwd-err" id="pwdErr">Identifiants incorrects ou compte non autorisé.</p>
@@ -607,7 +631,7 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
       <input type="text" id="shareCallLink" class="inp" readonly style="font-size:11px;">
       <button class="btn ghost small" onclick="copyCallLink()" id="copyCallBtn">📋 Copier</button>
     </div>
-    <p style="font-size:11.5px;color:var(--muted);margin-bottom:16px;">Envoie ce lien (ou fais scanner ce QR code) au candidat par email ou WhatsApp. Il n'a besoin d'aucun compte CANDIDAX pour rejoindre l'entretien.</p>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:16px;">Envoyez ce lien (ou faites scanner ce QR code) au candidat par email ou WhatsApp. Il n'a besoin d'aucun compte CANDIDAX pour rejoindre l'entretien.</p>
     <div style="display:flex;gap:8px;">
       <button class="btn small" style="flex:1;" onclick="joinOwnCallRoom()">Rejoindre maintenant</button>
       <button class="btn ghost small" onclick="G('shareCallOverlay').classList.remove('show')">Fermer</button>
@@ -620,9 +644,9 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
   <div class="pwd-box">
     <div style="font-size:40px;margin-bottom:6px;">🎥</div>
     <h2>Entretien CANDIDAX</h2>
-    <p style="margin-bottom:16px;">Tu es sur le point de rejoindre un entretien à distance.</p>
+    <p style="margin-bottom:16px;">Vous êtes sur le point de rejoindre un entretien à distance.</p>
     <div class="field" id="joinNameField">
-      <label>Ton nom</label>
+      <label>Votre nom</label>
       <input type="text" id="joinNameIn" placeholder="Ex: Fatoumata Bah">
     </div>
     <button class="btn full" onclick="joinCallFromLink()">Rejoindre l'entretien</button>
@@ -672,13 +696,13 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
     <h3 id="applyTitle"></h3>
     <p class="modal-sub" id="applyComp"></p>
     <div style="margin-bottom:13px;">
-      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Importer ton CV (PDF ou Word)</label>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Importer votre CV (PDF ou Word)</label>
       <input type="file" id="cvFileIn" accept=".pdf,.docx" onchange="handleCvFile(event)" style="font-size:12.5px;">
       <div id="cvFileStatus" style="font-size:11.5px;color:var(--muted);margin-top:5px;"></div>
     </div>
     <div style="margin-bottom:13px;">
-      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Texte de ton CV</label>
-      <textarea id="applyText" class="inp" style="min-height:140px;" placeholder="Ou colle directement ici le contenu de ton CV..."></textarea>
+      <label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Texte de votre CV</label>
+      <textarea id="applyText" class="inp" style="min-height:140px;" placeholder="Ou collez directement ici le contenu de votre CV..."></textarea>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button class="btn ghost small" onclick="G('applyOverlay').classList.remove('show')">Annuler</button>
@@ -691,7 +715,7 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
 <div class="overlay" id="testOverlay">
   <div class="modal-box" style="max-width:560px;">
     <h3 id="testModalTitle">Test de sélection</h3>
-    <p class="modal-sub">Réponds à toutes les questions puis valide. Une seule tentative possible.</p>
+    <p class="modal-sub">Répondez à toutes les questions puis valide. Une seule tentative possible.</p>
     <div id="testQuestionsBox"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
       <button class="btn ghost small" onclick="G('testOverlay').classList.remove('show')">Annuler</button>
@@ -746,7 +770,7 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
         <div id="inviteCodeField" class="field hidden">
           <label id="inviteCodeLbl">Code d'invitation de l'entreprise</label>
           <input type="text" id="inviteCodeIn" placeholder="Ex: CDX-A1B2C3" style="text-transform:uppercase;">
-          <p style="font-size:11px;color:var(--muted);margin-top:4px;" id="inviteCodeHint">Demande ce code au responsable de ton entreprise sur CANDIDAX (page Équipe).</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:4px;" id="inviteCodeHint">Demandez ce code au responsable de votre entreprise sur CANDIDAX (page Équipe).</p>
         </div>
         <div id="locFields" class="hidden">
           <div class="field">
@@ -794,7 +818,7 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
 <div class="overlay" id="roleChooserOverlay">
   <div class="pwd-box">
     <h2 style="margin-bottom:6px;">Bonjour <span id="roleChooserName"></span> 👋</h2>
-    <p style="margin-bottom:18px;">Tu as un compte Candidat ET Entreprise avec cet email. Continuer comme :</p>
+    <p style="margin-bottom:18px;">Vous avez un compte Candidat ET Entreprise avec cet email. Continuer comme :</p>
     <button class="btn full" id="roleChooserBtn1" style="margin-bottom:10px;"></button>
     <button class="btn ghost full" id="roleChooserBtn2"></button>
   </div>
@@ -1064,9 +1088,9 @@ var I18N={
     back_to_role:'← Changer de rôle',tab_login:'Connexion',tab_signup:'Inscription',
     name_label_ent:"Nom de l'entreprise",name_label_cand:'Nom complet',name_ph_ent:'Ex: Recrutement Alpha',name_ph_cand:'Ex: Fatoumata Bah',
     org_choice_q:'Cette entreprise a-t-elle déjà un compte CANDIDAX ?',org_no:'Non',org_no_desc:"Créer l'entreprise",org_yes:'Oui',org_yes_desc:'Rejoindre avec un code',
-    invite_lbl:"Code d'invitation de l'entreprise",invite_hint:"Demande ce code au responsable de ton entreprise sur CANDIDAX (page Équipe).",
-    country_lbl_ent:"Pays de l'entreprise",country_lbl_cand:'Ton pays',country_select:'Sélectionner...',city_lbl:'Ville',city_ph:'Ex: Conakry',
-    phone_lbl_ent:"Téléphone de l'entreprise",phone_lbl_cand:'Ton téléphone',
+    invite_lbl:"Code d'invitation de l'entreprise",invite_hint:"Demandez ce code au responsable de votre entreprise sur CANDIDAX (page Équipe).",
+    country_lbl_ent:"Pays de l'entreprise",country_lbl_cand:'Votre pays',country_select:'Sélectionner...',city_lbl:'Ville',city_ph:'Ex: Conakry',
+    phone_lbl_ent:"Téléphone de l'entreprise",phone_lbl_cand:'Votre téléphone',
     email_lbl:'Email',pass_lbl:'Mot de passe',pass_ph:'8 caractères min., lettres et chiffres',
     submit_login:'Se connecter',submit_signup:'Créer mon compte',
     switch_login_prefix:"Déjà un compte ?",switch_login_link:"Se connecter",switch_signup_prefix:"Pas encore de compte ?",switch_signup_link:"Créer un compte"},
@@ -1175,7 +1199,7 @@ function uploadAvatar(ev,statusElId,previewWrapId){
       canvas.toBlob(function(blob){
         sb.auth.getUser().then(function(res){
           var uid=res.data&&res.data.user&&res.data.user.id;
-          if(!uid){statusEl.textContent='❌ Session introuvable, reconnecte-toi.';statusEl.style.color='var(--red)';return;}
+          if(!uid){statusEl.textContent='❌ Session introuvable, reconnectez-vous.';statusEl.style.color='var(--red)';return;}
           var path=uid+'/avatar.jpg';
           sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg'}).then(function(upRes){
             if(upRes.error){statusEl.textContent='❌ '+upRes.error.message;statusEl.style.color='var(--red)';return;}
@@ -1217,7 +1241,7 @@ function verifiedBadge(status){
 function renderVerifiedPanel(){
   var html='<div class="panel" style="max-width:480px;margin-top:16px;" id="verifPanel">';
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:6px;">🛡️ Candidax Verified</h3>';
-  html+='<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Une revue humaine par l\'équipe CANDIDAX (pas une vérification automatique) pour renforcer la confiance dans ton profil.</p>';
+  html+='<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Une revue humaine par l\'équipe CANDIDAX (pas une vérification automatique) pour renforcer la confiance dans votre profil.</p>';
   html+='<div id="verifStatusBox">Chargement...</div>';
   html+='</div>';
   sb.auth.getUser().then(function(res){
@@ -1228,12 +1252,12 @@ function renderVerifiedPanel(){
       var st=r.data.verified_status||'none';
       var h='<div style="margin-bottom:10px;">'+verifiedBadge(st)+'</div>';
       if(st==='none'){
-        h+='<div class="field"><label>Que veux-tu faire vérifier ?</label><textarea id="verifNoteIn" class="inp" style="min-height:60px;" placeholder="Ex: Licence en informatique, Université de Conakry, 2020"></textarea></div>';
+        h+='<div class="field"><label>Que souhaitez-vous faire vérifier ?</label><textarea id="verifNoteIn" class="inp" style="min-height:60px;" placeholder="Ex: Licence en informatique, Université de Conakry, 2020"></textarea></div>';
         h+='<button class="btn small" onclick="requestVerification()">Demander la vérification</button>';
       }else if(st==='pending'){
         h+='<p style="font-size:12.5px;color:var(--muted);">Demande envoyée'+(r.data.verification_note?' : « '+esc(r.data.verification_note)+' »':'')+'. En attente de revue par l\'équipe CANDIDAX.</p>';
       }else{
-        h+='<p style="font-size:12.5px;color:var(--green);">Ton profil est vérifié'+(r.data.verification_note?' : « '+esc(r.data.verification_note)+' »':'')+'.</p>';
+        h+='<p style="font-size:12.5px;color:var(--green);">Votre profil est vérifié'+(r.data.verification_note?' : « '+esc(r.data.verification_note)+' »':'')+'.</p>';
       }
       box.innerHTML=h;
     });
@@ -1242,7 +1266,7 @@ function renderVerifiedPanel(){
 }
 function requestVerification(){
   var note=G('verifNoteIn').value.trim();
-  if(!note){alert('Décris ce que tu veux faire vérifier.');return;}
+  if(!note){alert('Décrivez ce que vous souhaitez faire vérifier.');return;}
   sb.auth.getUser().then(function(res){
     var uid=res.data&&res.data.user&&res.data.user.id;
     if(!uid)return;
@@ -1259,6 +1283,7 @@ function fmtDate(iso){if(!iso)return '—';return new Date(iso).toLocaleDateStri
 function daysLeft(iso){if(!iso)return null;return Math.ceil((new Date(iso)-new Date())/(86400000));}
 
 function scoreCV(text,kws){
+  text=String(text==null?'':text);kws=Array.isArray(kws)?kws:[];
   var lower=text.toLowerCase();var total=0;var matched=[];
   for(var i=0;i<kws.length;i++){
     var w=(kws[i].word||'').trim().toLowerCase();if(!w)continue;
@@ -1489,7 +1514,7 @@ function handleAuth(){
     if(!country||!city||!phone){errEl.textContent='Indiquez le pays, la ville et le téléphone.';errEl.style.display='block';btn.disabled=false;btn.textContent=oldTxt;return;}
     var joiningOrg=(authRole==='entreprise'&&orgChoice==='join');
     var inviteCode=joiningOrg?G('inviteCodeIn').value.trim().toUpperCase():'';
-    if(joiningOrg&&!inviteCode){errEl.textContent='Entrez le code d\'invitation de ton entreprise.';errEl.style.display='block';btn.disabled=false;btn.textContent=oldTxt;return;}
+    if(joiningOrg&&!inviteCode){errEl.textContent='Entrez le code d\'invitation de votre entreprise.';errEl.style.display='block';btn.disabled=false;btn.textContent=oldTxt;return;}
 
     var proceedSignup=function(orgId,orgRole){
       var lang=COUNTRY_LANG_MAP[country]||'fr';
@@ -1528,7 +1553,7 @@ function handleAuth(){
       sb.rpc('check_invite',{c:inviteCode}).then(function(res){
         if(res.error||res.data!==true){
           btn.disabled=false;btn.textContent=oldTxt;
-          errEl.textContent='Code d\'invitation invalide. Vérifie-le auprès de ton entreprise.';errEl.style.display='block';
+          errEl.textContent='Code d\'invitation invalide. Vérifiez-le auprès de votre entreprise.';errEl.style.display='block';
           return;
         }
         proceedSignup(null,'recruteur');
@@ -1540,7 +1565,7 @@ function handleAuth(){
     sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
       if(res.error){
         btn.disabled=false;btn.textContent=oldTxt;
-        errEl.textContent='Email ou mot de passe incorrect.';errEl.style.display='block';return;
+        errEl.textContent=/ban|suspend/i.test(res.error.message||'')?'Ce compte est suspendu. Contactez l\'administrateur.':'Email ou mot de passe incorrect.';errEl.style.display='block';return;
       }
       sb.from('profiles').select('*').eq('id',res.data.user.id).single().then(function(profRes){
         btn.disabled=false;btn.textContent=oldTxt;
@@ -1569,12 +1594,12 @@ function offerRoleMerge(email,pass,wantedRole,btn,oldTxt,errEl){
     }
     var existingRole=res.data.role;
     if(existingRole===wantedRole||res.data.secondary_role===wantedRole){
-      errEl.textContent='Un compte '+roleLabel(wantedRole)+' existe déjà avec cet email. Connecte-toi plutôt.';
+      errEl.textContent='Un compte '+roleLabel(wantedRole)+' existe déjà avec cet email. Connectez-vous plutôt.';
       errEl.style.display='block';return;
     }
     errEl.style.display='none';
     var box=G('roleMergeBox');
-    box.innerHTML='<p style="font-size:13px;margin-bottom:10px;">Cet email a déjà un compte <b>'+roleLabel(existingRole)+'</b>. Veux-tu utiliser ce même compte pour créer ton profil <b>'+roleLabel(wantedRole)+'</b> ?</p>'+
+    box.innerHTML='<p style="font-size:13px;margin-bottom:10px;">Cet email a déjà un compte <b>'+roleLabel(existingRole)+'</b>. Souhaitez-vous utiliser ce même compte pour créer votre profil <b>'+roleLabel(wantedRole)+'</b> ?</p>'+
       '<div style="display:flex;gap:8px;"><button class="btn small" id="mergeYesBtn">Oui, utiliser ce compte</button><button class="btn ghost small" onclick="G(\'roleMergeBox\').innerHTML=\'\'">Annuler</button></div>';
     G('mergeYesBtn').onclick=function(){confirmRoleMerge(email,pass,wantedRole,existingRole);};
     box.classList.remove('hidden');
@@ -1586,7 +1611,7 @@ function confirmRoleMerge(email,pass,wantedRole,existingRole){
   box.innerHTML='<p style="font-size:12.5px;color:var(--muted);">Vérification...</p>';
   sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
     if(res.error){
-      box.innerHTML='<p style="font-size:12.5px;color:var(--red);">Le mot de passe que tu as saisi ne correspond pas à ce compte. Connecte-toi d\'abord avec le bon mot de passe (onglet Connexion), tu pourras ajouter ce rôle ensuite.</p>';
+      box.innerHTML='<p style="font-size:12.5px;color:var(--red);">Le mot de passe que vous avez saisi ne correspond pas à ce compte. Connectez-vous d\'abord avec le bon mot de passe (onglet Connexion), vous pourrez ajouter ce rôle ensuite.</p>';
       return;
     }
     var uid=res.data.user.id;
@@ -1636,7 +1661,24 @@ function showRoleChooser(p,forceRole){
   G('roleChooserBtn2').onclick=function(){localStorage.setItem('cdx_active_role_'+p.email,p.secondary_role);G('roleChooserOverlay').classList.remove('show');loginAs(profileToAcc(p,p.secondary_role));};
   G('roleChooserOverlay').classList.add('show');
 }
+// Normalise les données (localStorage ancien ou corrompu, données distantes incomplètes)
+function normalizeData(){
+  function arr(x){return Array.isArray(x)?x:[];}
+  accounts=arr(accounts).filter(function(x){return x&&typeof x==='object';});
+  appsDB=arr(appsDB).filter(function(x){return x&&typeof x==='object';});
+  subscriptions=arr(subscriptions).filter(function(x){return x&&typeof x==='object';});
+  premPayments=arr(premPayments).filter(function(x){return x&&typeof x==='object';});
+  offersDB=arr(offersDB).filter(function(o){return o&&typeof o==='object';});
+  offersDB.forEach(function(o){
+    o.candidates=arr(o.candidates).filter(function(c){return c&&typeof c==='object';});
+    o.candidates.forEach(function(c){c.stageHistory=arr(c.stageHistory);});
+    o.keywords=arr(o.keywords).filter(function(k){return k&&typeof k==='object';});
+    o.automationRules=arr(o.automationRules);
+    if(o.title==null)o.title='';
+  });
+}
 function loginAs(acc){
+  try{normalizeData();}catch(e){}
   currentUser=acc;
   hide('pageAuth');hide('pagePayment');hide('pageApp');
   if(acc.role==='fondateur'){show('pageApp');G('founderTrigger').style.display='none';renderFndLayout();}
@@ -1749,8 +1791,9 @@ function handlePayment(plan){
   setTimeout(function(){
     var pname=provider==='paypal'?'PayPal':'Stripe';
     if(confirm('✅ Informations bancaires enregistrées sur '+pname+' ?\n\nCliquez OK pour démarrer votre essai gratuit de '+founderCfg.trialDays+' jours. Votre carte sera débitée uniquement à la fin de la période.')){
-      startTrial(currentUser.email,plan);
+      Promise.resolve(startTrial(currentUser.email,plan)).then(function(){
       hide('pagePayment');show('pageApp');renderEntLayout();
+      },function(){});
     }
   },3000);
 }
@@ -1823,6 +1866,7 @@ function renderEntLayout(){
   entView('dash');
 }
 
+function stageLabel(id){var s=PIPELINE_STAGES.find(function(x){return x.id===id;});return s?s.label:String(id==null?'?':id);}
 function entView(v){
   navActive(v==='dash'?'snEDash':(v==='offers'?'snEOff':(v==='pool'?'snEPool':(v==='analytics'?'snEAnalytics':(v==='ask'?'snEAsk':(v==='team'?'snETeam':'snEAbo'))))));
   if(v==='dash')renderEntDashboard();
@@ -1869,14 +1913,14 @@ function buildAskContext(){
   return JSON.stringify(data);
 }
 function renderAskCandidax(){
-  var html='<h1 class="page-title">🤖 Ask Candidax</h1><p class="page-sub">Pose une question en langage naturel sur tes offres et tes candidats. L\'assistant ne voit que les données de ton organisation.</p>';
+  var html='<h1 class="page-title">🤖 Ask Candidax</h1><p class="page-sub">Posez une question en langage naturel sur vos offres et vos candidats. L\'assistant ne voit que les données de votre organisation.</p>';
   html+='<div class="panel" style="max-width:700px;">';
   html+='<div id="askMsgs" class="chat-msgs" style="border:1px solid var(--line);border-radius:8px;background:var(--paper2);"></div>';
   html+='<div style="display:flex;gap:8px;margin-top:10px;">';
   html+='<input type="text" id="askIn" class="inp" placeholder="Ex: Combien de candidats ont un score IA supérieur à 5 ?" onkeydown="if(event.key===\'Enter\')sendAsk()" style="flex:1;">';
   html+='<button class="btn small" onclick="sendAsk()">Envoyer</button>';
   html+='</div>';
-  html+='<p style="font-size:11px;color:var(--muted);margin-top:8px;">Astuce : les candidats sont numérotés, tu peux dire "compare le candidat 2 et le candidat 5".</p>';
+  html+='<p style="font-size:11px;color:var(--muted);margin-top:8px;">Astuce : les candidats sont numérotés, vous pouvez dire "compare le candidat 2 et le candidat 5".</p>';
   html+='</div>';
   G('mainContent').innerHTML=html;
   askHistory.forEach(function(m){addAskMsg(m.content,m.role==='user'?'user':'bot');});
@@ -1890,7 +1934,7 @@ function sendAsk(){
   var inp=G('askIn');var msg=inp.value.trim();if(!msg)return;
   inp.value='';addAskMsg(msg,'user');askHistory.push({role:'user',content:msg});
   var t=addAskMsg('…','bot');
-  var sys='Tu es Ask Candidax, un assistant qui aide un recruteur à explorer SA base de candidats. '+
+  var sys='Vouvoie toujours l\'utilisateur ("vous", jamais "tu"). Tu es Ask Candidax, un assistant qui aide un recruteur à explorer SA base de candidats. '+
     'Réponds UNIQUEMENT à partir des données JSON fournies ci-dessous — n\'invente jamais une information absente. '+
     'Si une donnée demandée n\'est pas dans le JSON (ex: langues parlées, diplômes précis si non listés), dis clairement que tu ne l\'as pas plutôt que de deviner. '+
     'Sois concis, réponds en français, chiffres à l\'appui quand c\'est pertinent.\n\nDonnées (JSON) :\n'+buildAskContext();
@@ -2321,7 +2365,7 @@ function renderOfferDetail(){
   html+='<div style="margin-bottom:8px;"><label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px;color:var(--muted);">Importer le CV reçu (PDF ou Word)</label>';
   html+='<input type="file" id="entCvFileIn" accept=".pdf,.docx" onchange="handleCvFile(event,\'candTextIn\',\'entCvFileStatus\')" style="font-size:12px;">';
   html+='<div id="entCvFileStatus" style="font-size:11px;color:var(--muted);margin-top:4px;"></div></div>';
-  html+='<textarea id="candTextIn" class="inp" style="min-height:90px;margin-bottom:8px;" placeholder="Ou colle directement le texte du CV..."></textarea>';
+  html+='<textarea id="candTextIn" class="inp" style="min-height:90px;margin-bottom:8px;" placeholder="Ou collez directement le texte du CV..."></textarea>';
   html+='<button class="btn small" onclick="addCandidateToOffer()">Ajouter au pipeline</button>';
   html+='</div>';
   html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">';
@@ -2363,7 +2407,7 @@ function addTestQuestion(){
   var qText=G('newQText').value.trim();
   var options=[];
   for(var i=0;i<4;i++){var v=G('newQOpt'+i).value.trim();if(v)options.push(v);}
-  if(!qText||options.length<2){alert('Entre une question et au moins 2 options.');return;}
+  if(!qText||options.length<2){alert('Entrez une question et au moins 2 options.');return;}
   var correctChecked=document.querySelector('input[name="newQCorrect"]:checked');
   var correctIdx=correctChecked?parseInt(correctChecked.value):0;
   if(correctIdx>=options.length)correctIdx=0;
@@ -2392,7 +2436,7 @@ function applyAutomationRules(offer,cand){
   if(matched){
     cand.stage=matched.targetStage;
     cand.stageHistory.push({stage:matched.targetStage,at:new Date().toISOString()});
-    cand.autoRuleApplied=matched.minScore+' pts → '+PIPELINE_STAGES.find(function(st){return st.id===matched.targetStage;}).label;
+    cand.autoRuleApplied=matched.minScore+' pts → '+stageLabel(matched.targetStage);
   }
 }
 function renderAutoEditor(){
@@ -2400,7 +2444,7 @@ function renderAutoEditor(){
   if(!offer.automationRules) offer.automationRules=[];
   var html='<p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Ces règles s\'appliquent automatiquement à chaque nouvelle candidature sur cette offre — jamais une décision finale (embauche/refus), seulement un tri automatique dans le pipeline.</p>';
   offer.automationRules.forEach(function(r,ri){
-    html+='<div class="test-edit-row"><div><b style="font-size:12.5px;">SI score ≥ '+r.minScore+' pts</b><div style="font-size:11px;color:var(--muted);margin-top:3px;">ALORS déplacer vers "'+esc(PIPELINE_STAGES.find(function(s){return s.id===r.targetStage;}).label)+'"</div></div>';
+    html+='<div class="test-edit-row"><div><b style="font-size:12.5px;">SI score ≥ '+r.minScore+' pts</b><div style="font-size:11px;color:var(--muted);margin-top:3px;">ALORS déplacer vers "'+esc(stageLabel(r.targetStage))+'"</div></div>';
     html+='<button class="act-btn danger" onclick="deleteAutomationRule('+ri+')">Supprimer</button></div>';
   });
   html+='<div class="inline-form" style="margin-top:12px;">';
@@ -2416,7 +2460,7 @@ function addAutomationRule(){
   var offer=offersDB.find(function(o){return o.id===currentOfferId;});
   var minScore=parseInt(G('autoMinScore').value);
   var targetStage=G('autoTargetStage').value;
-  if(!minScore||minScore<1){alert('Entre un score minimum valide.');return;}
+  if(!minScore||minScore<1){alert('Entrez un score minimum valide.');return;}
   offer.automationRules.push({minScore:minScore,targetStage:targetStage});
   saveAll();renderAutoEditor();
   G('autoSummary').textContent='🤖 Automatisations (SI/ALORS) — '+offer.automationRules.length+' règle(s) active(s)';
@@ -2603,7 +2647,7 @@ function saveInterview(idx){
   var offer=offersDB.find(function(o){return o.id===currentOfferId;});
   var dateIso=G('ivDate_'+idx).value;
   var time=G('ivTime_'+idx).value;
-  if(!dateIso||!time){alert('Indique une date et une heure.');return;}
+  if(!dateIso||!time){alert('Indiquez une date et une heure.');return;}
   var dateObj=new Date(dateIso+'T00:00:00');
   offer.candidates[idx].interview={date:fmtDate(dateObj.toISOString()),date_iso:dateIso,time:time,notes:G('ivNotes_'+idx).value.trim(),offerTitle:offer.title,candName:offer.candidates[idx].name};
   saveAll();renderRanking();
@@ -2704,7 +2748,7 @@ function addCandidateToOffer(){
   var offer=offersDB.find(function(o){return o.id===currentOfferId;});
   var name=G('candNameIn').value.trim();
   var text=G('candTextIn').value.trim();
-  if(!text){alert('Colle le texte du CV.');return;}
+  if(!text){alert('Collez le texte du CV.');return;}
   var cand={name:name||'Candidat '+(offer.candidates.length+1),text:text,submittedAt:new Date().toISOString(),stageHistory:[{stage:'nouveau',at:new Date().toISOString()}]};
   offer.candidates.push(cand);
   applyAutomationRules(offer,cand);
@@ -2807,7 +2851,7 @@ function candView(v){
 
 function renderCandOffers(){
   var myCountry=currentUser.country||'';
-  var html='<h1 class="page-title">Offres disponibles</h1><p class="page-sub">'+(myCountry?'Offres publiées par des entreprises en '+esc(myCountry)+'. ':'')+'Postule en collant le texte de ton CV. Ton classement est calculé automatiquement.</p>';
+  var html='<h1 class="page-title">Offres disponibles</h1><p class="page-sub">'+(myCountry?'Offres publiées par des entreprises en '+esc(myCountry)+'. ':'')+'Postulez en collant le texte de votre CV. Votre classement est calculé automatiquement.</p>';
   var activeOffers=offersDB.filter(function(o){return o.active!==false&&(!myCountry||!o.companyCountry||o.companyCountry===myCountry);});
 
   // Recommandations (§34/§67) : on compare aux offres le dernier CV que
@@ -2832,7 +2876,7 @@ function renderCandOffers(){
 
   if(!activeOffers.length){html+='<div class="empty-state">Aucune offre disponible pour l\'instant'+(myCountry?' en '+esc(myCountry):'')+'.</div>';}
   else{
-    if(refText) html+='<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">🎯 Classées selon leur compatibilité avec ton dernier CV envoyé.</p>';
+    if(refText) html+='<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">🎯 Classées selon leur compatibilité avec votre dernier CV envoyé.</p>';
     withMatch.forEach(function(item){
       var o=item.o;
       var applied=appsDB.find(function(a){return a.offerId===o.id&&a.candidateEmail===currentUser.email;});
@@ -2972,7 +3016,7 @@ function openApply(id){
   G('applyOverlay').classList.add('show');
 }
 function submitApplication(){
-  var text=G('applyText').value.trim();if(!text){alert('Colle le texte de ton CV.');return;}
+  var text=G('applyText').value.trim();if(!text){alert('Collez le texte de votre CV.');return;}
   var offer=offersDB.find(function(o){return o.id===applyOfferId;});
   if(!offer.candidates.find(function(c){return c.email===currentUser.email;})){
     var now=new Date().toISOString();
@@ -3012,7 +3056,7 @@ function submitCandTest(){
   var answers=[];
   for(var qi=0;qi<offer.test.questions.length;qi++){
     var checked=document.querySelector('input[name="tq_'+qi+'"]:checked');
-    if(!checked){alert('Réponds à toutes les questions.');return;}
+    if(!checked){alert('Répondez à toutes les questions.');return;}
     answers.push(parseInt(checked.value));
   }
   var score=0;
@@ -3035,7 +3079,7 @@ function renderCandApplications(){
   }else{
     contactHtml='<a onclick="candView(\'profile\')" style="font-size:11.5px;color:var(--amberD);cursor:pointer;">+ Ajouter mon contact (visible par les entreprises)</a>';
   }
-  var html='<h1 class="page-title">Mes candidatures</h1><p class="page-sub">Ton classement parmi tous les candidats, mis à jour en temps réel.</p>';
+  var html='<h1 class="page-title">Mes candidatures</h1><p class="page-sub">Votre classement parmi tous les candidats, mis à jour en temps réel.</p>';
   for(var i=0;i<myApps.length;i++){
     var app=myApps[i];
     var offer=offersDB.find(function(o){return o.id===app.offerId;});if(!offer)continue;
@@ -3076,7 +3120,7 @@ function deleteApplication(offerId){
 function renderCandProfile(){
   var acc=accounts.find(function(a){return a.email===currentUser.email;});
   var contact=acc&&acc.contact?acc.contact:{type:'whatsapp',value:''};
-  var html='<h1 class="page-title">Mon profil & contact</h1><p class="page-sub">Ces informations sont visibles des entreprises qui consultent ta candidature.</p>';
+  var html='<h1 class="page-title">Mon profil & contact</h1><p class="page-sub">Ces informations sont visibles des entreprises qui consultent votre candidature.</p>';
   html+='<div class="panel" style="max-width:480px;margin-bottom:16px;">';
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:10px;">🌐 Langue</h3>';
   html+='<select id="langSelect" class="inp" onchange="saveLangPref(this.value)">';
@@ -3086,11 +3130,11 @@ function renderCandProfile(){
   html+='</div>';
   html+='<div class="panel" style="max-width:480px;">';
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:14px;">Moyen de contact</h3>';
-  html+='<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">L\'entreprise pourra te contacter directement si ta candidature est retenue.</p>';
+  html+='<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">L\'entreprise pourra vous contacter directement si votre candidature est retenue.</p>';
   html+='<div class="radio-row"><label><input type="radio" name="cct" value="whatsapp" '+(contact.type==='whatsapp'?'checked':'')+' onchange="updCctLbl()"> 📱 WhatsApp</label><label><input type="radio" name="cct" value="email" '+(contact.type==='email'?'checked':'')+' onchange="updCctLbl()"> ✉️ Email</label></div>';
-  html+='<div class="field"><label id="cctLbl">'+(contact.type==='whatsapp'?'Ton numéro WhatsApp':'Ton adresse email')+'</label><input type="text" id="cctIn" class="inp" value="'+esc(contact.value)+'" placeholder="'+(contact.type==='whatsapp'?'+224 6XX XXX XXX':'ton@email.com')+'"></div>';
+  html+='<div class="field"><label id="cctLbl">'+(contact.type==='whatsapp'?'Votre numéro WhatsApp':'Votre adresse email')+'</label><input type="text" id="cctIn" class="inp" value="'+esc(contact.value)+'" placeholder="'+(contact.type==='whatsapp'?'+224 6XX XXX XXX':'votre@email.com')+'"></div>';
   html+='<button class="btn" onclick="saveCandContact()">Enregistrer mon contact</button>';
-  html+='<p class="ok-msg" id="cctOk">✓ Contact enregistré. Il sera visible sur tes candidatures.</p>';
+  html+='<p class="ok-msg" id="cctOk">✓ Contact enregistré. Il sera visible sur vos candidatures.</p>';
   html+='</div>';
   html+='<div class="panel" style="max-width:480px;margin-top:16px;"><h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:10px;">Mes informations</h3>';
   html+='<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">';
@@ -3105,9 +3149,9 @@ function renderCandProfile(){
 
   html+='<div class="panel" style="max-width:480px;margin-top:16px;">';
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:6px;">🪪 Candidate Passport</h3>';
-  html+='<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Un profil public que tu peux partager (LinkedIn, CV papier, email) — consultable par n\'importe qui, sans compte CANDIDAX. Désactivé par défaut : rien n\'est public tant que tu ne l\'actives pas.</p>';
+  html+='<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Un profil public que vous pouvez partager (LinkedIn, CV papier, email) — consultable par n\'importe qui, sans compte CANDIDAX. Désactivé par défaut : rien n\'est public tant que vous ne l\'activez pas.</p>';
   html+='<div class="field"><label>Titre professionnel</label><input type="text" id="cpHeadline" class="inp" placeholder="Ex: Développeuse Python & Data"></div>';
-  html+='<div class="field"><label>Résumé</label><textarea id="cpBio" class="inp" style="min-height:80px;" placeholder="Quelques phrases sur ton parcours..."></textarea></div>';
+  html+='<div class="field"><label>Résumé</label><textarea id="cpBio" class="inp" style="min-height:80px;" placeholder="Quelques phrases sur votre parcours..."></textarea></div>';
   html+='<div class="field"><label>Compétences (séparées par des virgules)</label><input type="text" id="cpSkills" class="inp" placeholder="Python, SQL, Django, Anglais courant"></div>';
   html+='<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;margin:10px 0 12px;">';
   html+='<input type="checkbox" id="cpPublic"> Rendre mon profil public';
@@ -3144,7 +3188,7 @@ function saveCandidatePassport(){
   var isPublic=G('cpPublic').checked;
   sb.auth.getUser().then(function(res){
     var uid=res.data&&res.data.user&&res.data.user.id;
-    if(!uid){alert('Erreur : session introuvable, reconnecte-toi.');return;}
+    if(!uid){alert('Erreur : session introuvable, reconnectez-vous.');return;}
     sb.from('profiles').update({headline:headline,bio:bio,skills:skills,is_public:isPublic}).eq('id',uid).then(function(r){
       if(r.error){alert('Erreur : '+r.error.message);return;}
       G('cpOk').style.display='block';setTimeout(function(){G('cpOk').style.display='none';},3000);
@@ -3154,8 +3198,8 @@ function saveCandidatePassport(){
 }
 function updCctLbl(){
   var t=document.querySelector('input[name="cct"]:checked').value;
-  G('cctLbl').textContent=t==='whatsapp'?'Ton numéro WhatsApp':'Ton adresse email';
-  G('cctIn').placeholder=t==='whatsapp'?'+224 6XX XXX XXX':'ton@email.com';
+  G('cctLbl').textContent=t==='whatsapp'?'Votre numéro WhatsApp':'Votre adresse email';
+  G('cctIn').placeholder=t==='whatsapp'?'+224 6XX XXX XXX':'votre@email.com';
 }
 function saveLangPref(lang){
   setCurrentLang(lang);
@@ -3228,9 +3272,10 @@ function renderFndStats(){
   var paid=actSubs.filter(function(s){return !isTrial(s.email);});
   var rev=paid.reduce(function(s,sub){return s+({starter:50,pro:150,premium:0}[sub.plan]||0);},0);
   var html='<h1 class="page-title">Tableau de bord CANDIDAX</h1><p class="page-sub">Vue d\'ensemble complète de votre plateforme.</p>';
-  html+='<div class="stats-grid"><div class="stat-card"><div class="lbl">Entreprises</div><div class="val">'+ents.length+'</div><div class="sub">comptes créés</div></div><div class="stat-card green"><div class="lbl">Candidats</div><div class="val">'+cands.length+'</div><div class="sub">profils créés</div></div><div class="stat-card amber"><div class="lbl">CV traités</div><div class="val">'+totalCV+'</div><div class="sub">toutes offres</div></div><div class="stat-card dark"><div class="lbl">Revenus/mois</div><div class="val">'+rev+'€</div><div class="sub">abonnements payants</div></div></div>';
-  html+='<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);"><div class="stat-card green"><div class="lbl">Essais gratuits</div><div class="val">'+trials.length+'</div><div class="sub">en cours</div></div><div class="stat-card amber"><div class="lbl">Abonnements actifs</div><div class="val">'+paid.length+'</div><div class="sub">payants</div></div><div class="stat-card"><div class="lbl">Offres publiées</div><div class="val">'+offersDB.length+'</div><div class="sub">au total</div></div></div>';
+  html+='<div class="stats-grid"><div class="stat-card"><div class="lbl">Entreprises</div><div class="val" id="fsE">'+ents.length+'</div><div class="sub">comptes créés</div></div><div class="stat-card green"><div class="lbl">Candidats</div><div class="val" id="fsC">'+cands.length+'</div><div class="sub">profils créés</div></div><div class="stat-card amber"><div class="lbl">CV traités</div><div class="val" id="fsA">'+totalCV+'</div><div class="sub">toutes offres</div></div><div class="stat-card dark"><div class="lbl">Revenus/mois</div><div class="val">'+rev+'€</div><div class="sub">abonnements payants</div></div></div>';
+  html+='<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);"><div class="stat-card green"><div class="lbl">Essais gratuits</div><div class="val">'+trials.length+'</div><div class="sub">en cours</div></div><div class="stat-card amber"><div class="lbl">Abonnements actifs</div><div class="val">'+paid.length+'</div><div class="sub">payants</div></div><div class="stat-card"><div class="lbl">Offres publiées</div><div class="val" id="fsO">'+offersDB.length+'</div><div class="sub">au total</div></div></div>';
   G('mainContent').innerHTML=html;
+  if(typeof cdxFndStatsRemote==='function')cdxFndStatsRemote();
 }
 
 function renderFndSubs(){
@@ -3347,6 +3392,7 @@ function delAcc(email){
   if(!confirm('Supprimer ce compte ? Action irréversible.'))return;
   accounts=accounts.filter(function(a){return a.email!==email;});
   subscriptions=subscriptions.filter(function(s){return s.email!==email;});
+  if(window.__cdxSubsRemote&&cdxSbOk())sb.rpc('founder_delete_subscription',{p_org:email}).then(function(){},function(){});
   saveAll();renderFndEnts();
 }
 
@@ -3407,7 +3453,7 @@ function saveFeatCfg(){
 
 function renderFndVerif(){
   var html='<h1 class="page-title">🛡️ Vérifications Candidax Verified</h1>';
-  html+='<p class="page-sub">Revue humaine des demandes — vérifie ce que la personne a déclaré avant d\'approuver. Aucune vérification automatique.</p>';
+  html+='<p class="page-sub">Revue humaine des demandes — vérifiez ce que la personne a déclaré avant d\'approuver. Aucune vérification automatique.</p>';
   html+='<div id="verifQueue" class="panel"><p style="color:var(--muted);font-size:13px;">Chargement...</p></div>';
   G('mainContent').innerHTML=html;
   sb.from('profiles').select('id,name,email,role,avatar_url,verification_note,verified_status').eq('verified_status','pending').then(function(res){
@@ -3569,7 +3615,7 @@ function renderFndSettings(){
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:10px;">🔐 Accès administrateur</h3>';
   html+='<p style="font-size:13px;color:var(--muted);margin-bottom:10px;">L\'accès fondateur utilise maintenant un vrai compte CANDIDAX (email + mot de passe), plus sécurisé qu\'un simple mot de passe partagé.</p>';
   html+='<p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Connecté en tant que : <b>'+esc(currentUser.email)+'</b></p>';
-  html+='<p style="font-size:12.5px;color:var(--muted);">Pour changer ton mot de passe ou ajouter un autre administrateur, utilise le SQL Editor de Supabase (voir GUIDE-IA.md pour la marche à suivre).</p>';
+  html+='<p style="font-size:12.5px;color:var(--muted);">Pour changer votre mot de passe ou ajouter un autre administrateur, utilisez le SQL Editor de Supabase (voir GUIDE-IA.md pour la marche à suivre).</p>';
   html+='</div>';
   html+='<div class="panel" style="max-width:480px;margin-bottom:20px;">';
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:6px;">🤖 Configuration IA</h3>';
@@ -3660,7 +3706,7 @@ function closePwd(){G('pwdOverlay').classList.remove('show');G('pwdInput').value
 function checkPwd(){
   var email=G('pwdEmailInput').value.trim();
   var pass=G('pwdInput').value;
-  if(!email||!pass){G('pwdErr').textContent='Entre ton email et ton mot de passe.';G('pwdErr').style.display='block';return;}
+  if(!email||!pass){G('pwdErr').textContent='Entrez votre email et votre mot de passe.';G('pwdErr').style.display='block';return;}
   var btn=G('pwdSubmitBtn');var oldTxt=btn.textContent;btn.disabled=true;btn.textContent='Connexion...';
   G('pwdErr').style.display='none';
   sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
@@ -3690,7 +3736,7 @@ function checkPwd(){
 // ============================================================
 // CHATBOT IA
 // ============================================================
-var CHATBOT_SYSTEM_PROMPT = `Tu es l'assistant officiel de CANDIDAX, la plateforme intelligente de recrutement.
+var CHATBOT_SYSTEM_PROMPT = `Vouvoie toujours l'utilisateur ("vous", jamais "tu"). Tu es l'assistant officiel de CANDIDAX, la plateforme intelligente de recrutement.
 # IDENTITÉ
 Tu représentes exclusivement CANDIDAX. Tu n'es pas un assistant généraliste, et tu ne dois jamais te présenter sous un autre nom que "l'assistant CANDIDAX".
 Ta mission est d'aider les candidats, les recruteurs et les entreprises à utiliser CANDIDAX.
@@ -4090,12 +4136,12 @@ function renderQrCode(text,target){
     try{
       new QRCode(G(target),{text:text,width:180,height:180,colorDark:'#0b0d14',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
     }catch(e){
-      G(target).innerHTML='<span style="color:var(--muted);font-size:12px;">QR code indisponible — utilise le lien ci-dessous.</span>';
+      G(target).innerHTML='<span style="color:var(--muted);font-size:12px;">QR code indisponible — utilisez le lien ci-dessous.</span>';
     }
   };
   if(_qrLoaded&&window.QRCode){draw();return;}
   loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(function(){_qrLoaded=true;draw();}).catch(function(){
-    G(target).innerHTML='<span style="color:var(--muted);font-size:12px;">QR code indisponible (réseau) — utilise le lien ci-dessous.</span>';
+    G(target).innerHTML='<span style="color:var(--muted);font-size:12px;">QR code indisponible (réseau) — utilisez le lien ci-dessous.</span>';
   });
 }
 function copyCallLink(){
@@ -4117,13 +4163,13 @@ function showJoinCallScreen(roomId,video){
 }
 function joinCallFromLink(){
   var name=(currentUser&&currentUser.name)||G('joinNameIn').value.trim();
-  if(!name){alert('Entre ton nom pour rejoindre.');return;}
+  if(!name){alert('Entrez votre nom pour rejoindre.');return;}
   G('joinCallOverlay').classList.remove('show');
   joinCallRoom(pendingCall.roomId,pendingCall.video,name);
 }
 function joinCallRoom(roomId,withVideo,displayName){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    alert("Ton navigateur ne permet pas les appels audio/vidéo (ou la page n'est pas en HTTPS).");return;
+    alert("Votre navigateur ne permet pas les appels audio/vidéo (ou la page n'est pas en HTTPS).");return;
   }
   G('callOtherName').textContent=withVideo?'Entretien vidéo':'Appel vocal';
   G('callStatus').textContent='Accès à la caméra/micro...';
@@ -4895,13 +4941,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     return h+'</div>';
   }
+  window.cdxPrivacyHtml=card;
   function append(founder){
     var m=document.getElementById('mainContent'); if(m&&!m.querySelector('[data-cdx-priv]')){
       var d=document.createElement('div'); d.setAttribute('data-cdx-priv','1'); d.innerHTML=card(founder); m.appendChild(d);
     }
   }
-  wrap('renderEntTeam',function(){ append(false); });
-  wrap('renderCandProfile',function(){ append(false); });
   wrap('renderFndSettings',function(){ append(true); });
 
   window.renderFndAudit=function(){
@@ -4930,5 +4975,325 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 /*CDX-SEC-END*/</script>
 
+<script>/*CDX-SUBS-START*/
+(function(){
+  window.__cdxSubsRemote=false;
+  function live(){ try{ return typeof cdxSbOk==='function'&&cdxSbOk(); }catch(e){ return false; } }
+  function fromRow(r){
+    return {email:r.org,plan:r.plan,status:r.status,expiresAt:r.expires_at,
+      trialStartedAt:r.status==='trial'?r.started_at:undefined,activatedAt:r.status==='active'?r.started_at:undefined,trialDays:r.trial_days};
+  }
+  // Récupère les abonnements faisant foi depuis le serveur (remplace l'état local)
+  window.cdxPullSubs=function(){
+    if(!live()) return Promise.resolve(false);
+    return sb.auth.getSession().then(function(s){
+      if(!(s&&s.data&&s.data.session)) return false;
+      return sb.from('subscriptions').select('*').then(function(r){
+        if(r.error){ return false; }   // script 12 pas encore lancé : on reste en mode local
+        subscriptions=(r.data||[]).map(fromRow);
+        window.__cdxSubsRemote=true;
+        try{ DB.set('subscriptions',subscriptions); }catch(e){}
+        return true;
+      });
+    }).catch(function(){ return false; });
+  };
+  function done(){ return window.cdxPullSubs(); }
+  function fail(e){ alert('Opération refusée : '+(e&&e.message?e.message:e)); throw e; }
+
+  var _start=window.startTrial, _act=window.activateSub;
+  window.startTrial=function(email,plan){
+    if(!window.__cdxSubsRemote) return Promise.resolve(_start(email,plan));
+    var mine=currentUser&&currentUser.role==='entreprise'&&String(email).toLowerCase()===String(myOrgId()).toLowerCase();
+    var p=mine?sb.rpc('start_my_trial',{p_plan:plan}):sb.rpc('founder_set_subscription',{p_org:email,p_plan:plan,p_status:'trial',p_days:(founderCfg.trialDays||7)});
+    return p.then(function(r){ if(r.error) fail(r.error); return done(); });
+  };
+  window.activateSub=function(email,plan,days){
+    if(!window.__cdxSubsRemote) return Promise.resolve(_act(email,plan,days));
+    var d=days||(founderCfg.planDurations&&founderCfg.planDurations[plan])||30;
+    return sb.rpc('founder_set_subscription',{p_org:email,p_plan:plan,p_status:'active',p_days:d}).then(function(r){ if(r.error) fail(r.error); return done(); });
+  };
+  window.revokeSub=function(email){
+    if(!confirm('Révoquer l\'abonnement de '+email+' ?')) return;
+    if(!window.__cdxSubsRemote){
+      var s=getSub(email); if(s){ s.status='revoked'; s.expiresAt=new Date().toISOString(); }
+      saveAll(); renderFndSubs(); return;
+    }
+    sb.rpc('founder_revoke_subscription',{p_org:email}).then(function(r){ if(r.error) return alert(r.error.message); return done(); }).then(function(){ renderFndSubs(); });
+  };
+  // Les actions fondateur re-affichent la liste une fois le serveur confirmé
+  var _man=window.manualActivate;
+  window.manualActivate=function(){
+    var email=G('subEmail').value.trim().toLowerCase(), plan=G('subPlan').value, type=G('subType').value, days=parseInt(G('subDays').value)||30;
+    if(!email){ alert('Entrez un email.'); return; }
+    var p=type==='trial'?window.startTrial(email,plan):window.activateSub(email,plan,days);
+    Promise.resolve(p).then(function(){ G('subOk').style.display='block'; setTimeout(function(){ G('subOk').style.display='none'; renderFndSubs(); },1500); },function(){});
+  };
+  window.renewSub=function(email){
+    var sub=getSub(email); if(!sub) return;
+    var days=prompt('Durée du renouvellement en jours :','30'); if(!days||isNaN(days)) return;
+    Promise.resolve(window.activateSub(email,sub.plan,parseInt(days))).then(function(){ renderFndSubs(); },function(){});
+  };
+  window.convertTrial=function(email){
+    var sub=getSub(email); if(!sub) return;
+    if(!confirm('Convertir l\'essai de '+email+' en abonnement actif payé ?')) return;
+    Promise.resolve(window.activateSub(email,sub.plan,(founderCfg.planDurations&&founderCfg.planDurations[sub.plan])||30)).then(function(){ renderFndSubs(); },function(){});
+  };
+  // Connexion : charger l'abonnement faisant foi AVANT de décider entre app et page de paiement
+  var _login=window.loginAs;
+  window.loginAs=function(acc){
+    if(!live()||!acc||(acc.role!=='entreprise'&&acc.role!=='fondateur')) return _login(acc);
+    var called=false; function go(){ if(called) return; called=true; _login(acc); }
+    var t=setTimeout(go,4000);
+    window.cdxPullSubs().then(function(){ clearTimeout(t); go(); },function(){ clearTimeout(t); go(); });
+  };
+  var _pp=window.renderPaymentPage;
+  window.renderPaymentPage=function(){
+    var keep=founderCfg.trialDays; if(window.__cdxSubsRemote) founderCfg.trialDays=7;
+    try{ return _pp.apply(this,arguments); } finally { founderCfg.trialDays=keep; }
+  };
+})();
+/*CDX-SUBS-END*/</script>
+
+<script>/*CDX-SOURCING-START*/
+(function(){
+  var last=[]; // derniers résultats affichés
+  function G2(i){return document.getElementById(i);}
+  function org(){ try{return String(myOrgId()||'').toLowerCase();}catch(e){return '';} }
+  function saved(){ var all=DB.get('sourced',[]); return (Array.isArray(all)?all:[]).filter(function(x){return x&&x.org===org();}); }
+  function putSaved(list){
+    var all=DB.get('sourced',[]); all=(Array.isArray(all)?all:[]).filter(function(x){return x&&x.org!==org();});
+    DB.set('sourced',all.concat(list));
+  }
+  function safeLink(u){ return /^https:\/\//.test(u||'')?u:''; }
+  function card(x,i,isSaved){
+    var l=safeLink(x.link);
+    var h='<div class="panel src-card" style="margin-bottom:10px;padding:14px;">';
+    h+='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;">';
+    h+='<div style="min-width:0;flex:1 1 260px;"><b style="font-size:14px;">'+esc(x.title)+'</b>';
+    h+='<div style="font-size:12.5px;color:var(--muted);margin:4px 0;">'+esc(x.snippet)+'</div>';
+    h+='<div style="font-size:11.5px;color:var(--muted);word-break:break-all;">'+esc(l)+'</div></div>';
+    h+='<div style="display:flex;gap:6px;flex-wrap:wrap;">';
+    if(l) h+='<a class="btn small" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a>';
+    h+=isSaved?'<button class="btn red small" data-act="del" data-i="'+i+'">Retirer</button>':'<button class="btn small" data-act="save" data-i="'+i+'">⭐ Garder</button>';
+    return h+'</div></div></div>';
+  }
+  function view(msg){
+    var s=saved();
+    var h='<h1 class="page-title">🔎 Talent Sourcing</h1><p class="page-sub">Trouvez des profils publics sur le web à partir de mots-clés, puis gardez les plus intéressants.</p>';
+    h+='<div class="panel" style="max-width:720px;margin-bottom:16px;"><div style="display:flex;gap:8px;flex-wrap:wrap;">';
+    h+='<input id="srcKw" class="inp" maxlength="100" placeholder="Poste ou compétences (ex : comptable SYSCOHADA)" style="flex:2 1 220px;">';
+    h+='<input id="srcLoc" class="inp" maxlength="60" placeholder="Ville ou pays" style="flex:1 1 140px;">';
+    h+='<select id="srcSite" class="inp" style="flex:1 1 130px;"><option value="web">Tout le web</option><option value="linkedin">LinkedIn</option><option value="github">GitHub</option><option value="behance">Behance</option><option value="malt">Malt</option></select>';
+    h+='<button class="btn" id="srcGo">Rechercher</button></div>';
+    h+='<p style="font-size:11.5px;color:var(--muted);margin-top:10px;">⚖️ Ces profils sont des pages publiques. Si vous les contactez, informez la personne de l\'origine de ses données et de la finalité (RGPD, art. 14) ; ne conservez que ce qui est utile.</p></div>';
+    h+='<div id="srcMsg" style="font-size:13px;margin-bottom:10px;">'+(msg?esc(msg):'')+'</div><div id="srcRes"></div>';
+    h+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin:20px 0 10px;">⭐ Profils gardés ('+s.length+')</h3><div id="srcSaved">';
+    h+=s.length?s.map(function(x,i){return card(x,i,true);}).join(''):'<div class="empty-state">Aucun profil gardé pour l\'instant.</div>';
+    G('mainContent').innerHTML=h+'</div>';
+    last=[];
+  }
+  function fail(m){ var e=G2('srcMsg'); if(e){ e.style.color='#c0392b'; e.textContent=m; } }
+  function search(){
+    var kw=G2('srcKw').value.trim(); if(kw.length<2){ fail('Entrez au moins un mot-clé.'); return; }
+    var btn=G2('srcGo'); btn.disabled=true; btn.textContent='⏳';
+    var e=G2('srcMsg'); e.style.color=''; e.textContent='';
+    cdxAuthHeaders().then(function(hd){
+      return fetch('/api/source',{method:'POST',headers:hd,body:JSON.stringify({keywords:kw,location:G2('srcLoc').value.trim(),site:G2('srcSite').value})});
+    }).then(function(r){return r.json();}).then(function(d){
+      btn.disabled=false; btn.textContent='Rechercher';
+      if(d.error){ fail(d.error.message||'Erreur'); return; }
+      last=d.results||[];
+      G2('srcRes').innerHTML=last.length?last.map(function(x,i){return card(x,i,false);}).join(''):'<div class="empty-state">Aucun résultat. Essayez d\'autres mots-clés.</div>';
+    }).catch(function(){ btn.disabled=false; btn.textContent='Rechercher'; fail('Service injoignable.'); });
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target; if(!t||!t.closest) return;
+    if(t.id==='srcGo'){ search(); return; }
+    var b=t.closest('[data-act][data-i]'); if(!b||!G2('srcRes')) return;
+    var i=+b.getAttribute('data-i'), act=b.getAttribute('data-act');
+    if(act==='save'&&last[i]){
+      var s=saved(); if(s.some(function(x){return x.link===last[i].link;})) return;
+      var x=last[i]; s.push({org:org(),title:x.title,link:safeLink(x.link),snippet:x.snippet,source:x.source,savedAt:new Date().toISOString()});
+      putSaved(s); if(typeof cdxLog==='function') cdxLog('sourcing.save',x.link); view('Profil gardé.');
+    } else if(act==='del'){
+      var s2=saved(); s2.splice(i,1); putSaved(s2); view('Profil retiré.');
+    }
+  });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target&&(ev.target.id==='srcKw'||ev.target.id==='srcLoc')) search(); });
+
+  var _lay=window.renderEntLayout;
+  window.renderEntLayout=function(){
+    var r=_lay.apply(this,arguments);
+    try{
+      var nav=G2('sbNav');
+      if(nav&&!G2('snESrc')&&hasFeature('talentPool')){
+        var d=document.createElement('div'); d.className='sb-nav'; d.id='snESrc'; d.textContent='🔎 Sourcing'; d.onclick=function(){ entView('sourcing'); };
+        var pool=G2('snEPool'); if(pool&&pool.nextSibling) nav.insertBefore(d,pool.nextSibling); else nav.appendChild(d);
+      }
+    }catch(e){}
+    return r;
+  };
+  var _ev=window.entView;
+  window.entView=function(v){
+    if(v==='sourcing'){
+      navActive('snESrc');
+      if(!hasFeature('talentPool')){ G('mainContent').innerHTML='<h1 class="page-title">Talent Sourcing</h1><div class="empty-state">Cette fonctionnalité n\'est pas incluse dans votre forfait actuel.</div>'; return; }
+      return view();
+    }
+    return _ev.apply(this,arguments);
+  };
+})();
+/*CDX-SOURCING-END*/</script>
+
+<script>/*CDX-ADMIN-START*/
+(function(){
+  function live(){ try{return typeof cdxSbOk==='function'&&cdxSbOk();}catch(e){return false;} }
+  function setT(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+  // Compteurs exacts depuis le serveur
+  window.cdxFndStatsRemote=function(){
+    if(!live()||typeof sb.rpc!=='function') return;
+    Promise.resolve(sb.rpc('founder_stats')).then(function(r){
+      if(!r||r.error||!r.data) return;
+      var d=r.data; setT('fsE',d.entreprises); setT('fsC',d.candidats); setT('fsA',d.candidatures); setT('fsO',d.offres);
+    }).catch(function(){});
+  };
+  function statusMap(ids){
+    return sb.from('account_status').select('uid,suspended').then(function(r){
+      var m={}; ((r&&r.data)||[]).forEach(function(x){ m[x.uid]=!!x.suspended; }); return m;
+    },function(){ return {}; });
+  }
+  function actions(p,susp){
+    return '<td class="acc-act"><button class="act-btn" data-acc="'+(susp?'unsuspend':'suspend')+'" data-id="'+esc(p.id)+'" data-e="'+esc(p.email)+'">'+(susp?'▶ Réactiver':'⏸ Suspendre')+'</button>'+
+      '<button class="act-btn danger" data-acc="delete" data-id="'+esc(p.id)+'" data-e="'+esc(p.email)+'">🗑 Supprimer</button></td>';
+  }
+  function dash(v){ return v?esc(v):'<span style="color:var(--muted);">—</span>'; }
+  function render(role,title,boxId){
+    var label=role==='entreprise'?'Entreprises':'Candidats';
+    G('mainContent').innerHTML='<h1 class="page-title">'+label+'</h1><div id="'+boxId+'" class="empty-state">Chargement...</div>';
+    var cols='id,name,email,country,city,phone,avatar_url,verified_status,contact,created_at';
+    Promise.all([sb.from('profiles').select(cols).eq('role',role),statusMap()]).then(function(out){
+      var res=out[0], st=out[1], box=G(boxId); if(!box) return;
+      if(res.error){ box.innerHTML='<p style="color:var(--red);">Erreur : '+esc(res.error.message)+'</p>'; return; }
+      var rows=(res.data||[]).filter(function(p){ return p.email!==(currentUser&&currentUser.email); });
+      var t=G('mainContent').querySelector('.page-title'); if(t) t.textContent=label+' ('+rows.length+')';
+      if(!rows.length){ box.outerHTML='<div class="empty-state">Aucun compte.</div>'; return; }
+      var h='<div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Nom</th><th>Email</th><th>Pays</th><th>Ville</th><th>Téléphone</th><th>Vérification</th>'+(role==='entreprise'?'<th>Abonnement</th><th>Offres</th>':'<th>Contact</th><th>Candidatures</th>')+'<th>Statut</th><th>Inscrit le</th><th>Actions</th></tr></thead><tbody>';
+      rows.forEach(function(p){
+        var susp=!!st[p.id];
+        h+='<tr'+(susp?' class="row-susp"':'')+'><td data-l="Nom" style="display:flex;align-items:center;gap:8px;">'+avatarHtml(p.avatar_url,p.name,26)+'<b>'+esc(p.name)+'</b></td>';
+        h+='<td data-l="Email" style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:var(--muted);">'+esc(p.email)+'</td>';
+        h+='<td data-l="Pays">'+dash(p.country)+'</td><td data-l="Ville">'+dash(p.city)+'</td><td data-l="Téléphone">'+dash(p.phone)+'</td><td data-l="Vérification">'+verifiedBadge(p.verified_status)+'</td>';
+        if(role==='entreprise'){
+          var sub=getSub(p.email),act=isActive(p.email),tr=isTrial(p.email);
+          h+='<td data-l="Abonnement">'+(sub?'<span class="ptag '+esc(['starter','pro','premium'].indexOf(sub.plan)>=0?sub.plan:'starter')+'">'+planLabel(sub.plan)+'</span> <span class="sbadge '+(tr?'trial':(act?'active':'expired'))+'">'+(tr?'Essai':(act?'Actif':'Expiré'))+'</span>':'<span style="color:var(--muted);font-size:12px;">Aucun</span>')+'</td>';
+          h+='<td data-l="Offres">'+offersDB.filter(function(o){return o.companyEmail===p.email;}).length+'</td>';
+        } else {
+          var c=p.contact;
+          h+='<td data-l="Contact" style="font-size:12px;">'+(c&&c.value?esc((c.type==='whatsapp'?'📱 ':'✉️ ')+c.value):'<span style="color:var(--muted);">Non renseigné</span>')+'</td>';
+          h+='<td data-l="Candidatures">'+appsDB.filter(function(a){return a.candidateEmail===p.email;}).length+'</td>';
+        }
+        h+='<td data-l="Statut">'+(susp?'<span class="sbadge expired">Suspendu</span>':'<span class="sbadge active">Actif</span>')+'</td><td data-l="Inscrit le" style="font-size:12px;">'+fmtDate(p.created_at)+'</td>'+actions(p,susp)+'</tr>';
+      });
+      box.outerHTML=h+'</tbody></table></div>';
+    });
+  }
+  window.renderFndEnts=function(){ render('entreprise','Entreprises','entsTableBox'); };
+  window.renderFndCands=function(){ render('candidat','Candidats','candsTableBox'); };
+
+  function refresh(){ var a=document.querySelector('#sbNav .sb-nav.active'); if(a&&a.click) a.click(); }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('[data-acc]'):null; if(!b) return;
+    var act=b.getAttribute('data-acc'), id=b.getAttribute('data-id'), em=b.getAttribute('data-e');
+    if(act==='suspend'){
+      var why=prompt('Suspendre '+em+' ?\nLa personne ne pourra plus se connecter. Motif (facultatif) :','');
+      if(why===null) return;
+      sb.rpc('founder_set_suspended',{target:id,flag:true,why:why}).then(function(r){ if(r.error) alert('Impossible : '+r.error.message); else refresh(); });
+    } else if(act==='unsuspend'){
+      if(!confirm('Réactiver le compte '+em+' ?')) return;
+      sb.rpc('founder_set_suspended',{target:id,flag:false,why:null}).then(function(r){ if(r.error) alert('Impossible : '+r.error.message); else refresh(); });
+    } else if(act==='delete'){
+      var w=prompt('Suppression DÉFINITIVE de '+em+' : profil, offres, candidatures et CV.\nTapez SUPPRIMER pour confirmer :');
+      if(w!=='SUPPRIMER') return;
+      sb.rpc('founder_delete_account',{target:id}).then(function(r){
+        if(r.error){ alert('Impossible : '+r.error.message); return; }
+        var paths=r.data||[];
+        var p=paths.length?sb.storage.from('cvs').remove(paths):Promise.resolve();
+        Promise.resolve(p).then(function(){
+          accounts=accounts.filter(function(a){return a.email!==em;});
+          subscriptions=subscriptions.filter(function(s){return s.email!==em;});
+          try{saveAll();}catch(e){}
+          refresh();
+        });
+      });
+    }
+  });
+})();
+/*CDX-ADMIN-END*/</script>
+<script>/*CDX-SETTINGS-START*/
+(function(){
+  function curTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+  function setTheme(n){
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('cdx_theme',n);}catch(e){}
+    var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',n==='dark'?'#0d0e18':'#5b4fe0');
+    document.querySelectorAll('.theme-btn').forEach(function(b){ if(!b._t) b.textContent=n==='dark'?'☀️':'🌙'; else b.textContent=(n==='dark'?'☀️':'🌙')+(n==='dark'?' Mode clair':' Mode sombre'); });
+  }
+  function roleName(){ var r=currentUser&&currentUser.role; return r==='fondateur'?'Fondateur':(r==='entreprise'?'Entreprise':'Candidat'); }
+  function accountCard(){
+    var n=(currentUser&&currentUser.name)||'?', ini=esc(String(n).trim().charAt(0).toUpperCase()||'?');
+    var h='<div class="set-head"><div class="set-av">'+ini+'</div><div><b>'+esc(n)+'</b><span>'+esc(currentUser.email||'')+' · '+roleName()+'</span></div></div>';
+    h+='<div class="set-grid">';
+    h+='<div class="panel"><h3>🎨 Apparence</h3><p class="hint">Choisissez le thème qui vous convient.</p><div class="seg" id="setTheme"><button data-th="light" class="'+(curTheme()==='light'?'on':'')+'">☀️ Clair</button><button data-th="dark" class="'+(curTheme()==='dark'?'on':'')+'">🌙 Sombre</button></div></div>';
+    if(typeof LANG_NAMES!=='undefined'&&currentUser.role!=='fondateur'){
+      h+='<div class="panel"><h3>🌐 Langue</h3><p class="hint">Langue de l\'interface.</p><select id="setLang" class="inp">';
+      Object.keys(LANG_NAMES).forEach(function(l){ h+='<option value="'+esc(l)+'" '+(currentLang===l?'selected':'')+'>'+esc(LANG_NAMES[l])+'</option>'; });
+      h+='</select></div>';
+    }
+    if(currentUser.secondaryRole){
+      h+='<div class="panel"><h3>🔀 Changer de rôle</h3><p class="hint">Votre compte a deux rôles.</p><button class="btn small" id="setSwitch">Passer en '+esc(roleLabel(currentUser.role===currentUser.primaryRole?currentUser.secondaryRole:currentUser.primaryRole))+'</button></div>';
+    }
+    h+='<div class="panel set-out"><h3>🚪 Session</h3><p class="hint">Fermez votre session sur cet appareil, ou sur tous vos appareils en cas de doute.</p><button class="btn-out" id="setLogout">⬅ Se déconnecter</button><button class="btn-out soft" id="setLogoutAll">Se déconnecter de tous les appareils</button></div>';
+    return h+'</div>';
+  }
+  function page(){
+    var h='<h1 class="page-title">⚙️ Paramètres</h1><p class="page-sub">Gérez votre compte, votre apparence et votre session.</p>'+accountCard();
+    if(typeof cdxPrivacyHtml==='function') h+='<div style="max-width:900px;margin-top:16px;">'+cdxPrivacyHtml(false).replace('max-width:480px;','max-width:none;')+'</div>';
+    G('mainContent').innerHTML=h;
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target; if(!t||!t.closest) return;
+    var th=t.closest('#setTheme [data-th]'); if(th){ setTheme(th.getAttribute('data-th')); document.querySelectorAll('#setTheme button').forEach(function(b){ b.classList.toggle('on',b===th); }); return; }
+    if(t.closest('#setLogout')){ logoutUser(); return; }
+    if(t.closest('#setLogoutAll')){
+      if(!confirm('Fermer votre session sur tous vos appareils ?')) return;
+      Promise.resolve(sb.auth.signOut({scope:'global'})).catch(function(){}).then(function(){ logoutUser(); }); return;
+    }
+    if(t.closest('#setSwitch')){ switchAccountRole(); }
+  });
+  document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.id==='setLang') saveLangPref(t.value); });
+
+  function strip(){ document.querySelectorAll('.sb-logout').forEach(function(b){ b.remove(); }); }
+  function addNav(id,view){
+    var nav=document.getElementById('sbNav'); if(!nav||document.getElementById(id)) return;
+    var d=document.createElement('div'); d.className='sb-nav'; d.id=id; d.textContent='⚙️ Paramètres'; d.onclick=function(){ view(); };
+    nav.appendChild(d);
+  }
+  function setActive(on){
+    document.querySelectorAll('#sbNav .sb-nav').forEach(function(e){ e.classList.remove('active'); });
+    var e=document.getElementById('snXSet'); if(e&&on) e.classList.add('active');
+  }
+  var _e=window.renderEntLayout; window.renderEntLayout=function(){ var r=_e.apply(this,arguments); try{ strip(); addNav('snXSet',function(){ entView('settings'); }); }catch(e){} return r; };
+  var _c=window.renderCandLayout; window.renderCandLayout=function(){ var r=_c.apply(this,arguments); try{ strip(); addNav('snXSet',function(){ candView('settings'); }); }catch(e){} return r; };
+  var _f=window.renderFndLayout; window.renderFndLayout=function(){ var r=_f.apply(this,arguments); try{ strip(); }catch(e){} return r; };
+  var _ev=window.entView; window.entView=function(v){ if(v==='settings'){ setActive(true); return page(); } var e=document.getElementById('snXSet'); if(e) e.classList.remove('active'); return _ev.apply(this,arguments); };
+  var _cv=window.candView; window.candView=function(v){ if(v==='settings'){ setActive(true); return page(); } var e=document.getElementById('snXSet'); if(e) e.classList.remove('active'); return _cv.apply(this,arguments); };
+  var _fs=window.renderFndSettings;
+  window.renderFndSettings=function(){
+    var r=_fs.apply(this,arguments);
+    try{ var m=document.getElementById('mainContent'); var d=document.createElement('div'); d.style.marginBottom='18px'; d.innerHTML=accountCard(); var t=m.querySelector('.page-title'); if(t&&t.nextSibling) m.insertBefore(d,t.nextSibling); else m.insertBefore(d,m.firstChild); }catch(e){}
+    return r;
+  };
+})();
+/*CDX-SETTINGS-END*/</script>
 </body>
 </html>

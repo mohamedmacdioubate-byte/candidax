@@ -24,15 +24,15 @@ Application statique (HTML/CSS/JS, un seul fichier par page), pensée pour être
 
 ## 2. Déploiement sur Vercel
 
-1. Dépose l'ensemble des fichiers de ce dossier à la racine de ton projet Vercel (pas de sous-dossier autour — `index.html` et `app.html` doivent être directement à la racine).
+1. Dépose l'ensemble des fichiers de ce dossier à la racine de votre projet Vercel (pas de sous-dossier autour — `index.html` et `app.html` doivent être directement à la racine).
 2. Déploie (import GitHub ou glisser-déposer).
-3. Vérifie que `https://ton-domaine.vercel.app/` et `.../app.html` s'ouvrent correctement.
+3. Vérifiez que `https://votre-domaine.vercel.app/` et `.../app.html` s'ouvrent correctement.
 
 ---
 
 ## 3. Base de données Supabase
 
-Crée un projet sur [supabase.com](https://supabase.com), puis dans **SQL Editor → New query**, exécute **les 9 scripts ci-dessous, dans cet ordre exact** (un script à la fois, `Run`, attendre "Success" avant de passer au suivant) :
+Créez un projet sur [supabase.com](https://supabase.com), puis dans **SQL Editor → New query**, exécute **les 9 scripts ci-dessous, dans cet ordre exact** (un script à la fois, `Run`, attendre "Success" avant de passer au suivant) :
 
 1. `supabase-schema.sql` — tables de base (profils, offres, candidatures, paiements)
 2. `supabase-schema-2-contact.sql` — moyen de contact du candidat
@@ -53,14 +53,14 @@ var SUPABASE_URL = 'https://xxxxxxxxxxxx.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJ...';
 ```
 
-Remplace-les par les valeurs de **Project Settings → API** de ton projet Supabase (**Project URL** et clé **anon public**).
+Remplace-les par les valeurs de **Project Settings → API** de votre projet Supabase (**Project URL** et clé **anon public**).
 
 ### Authentification
 
-Dans **Authentication → URL Configuration**, mets ton vrai domaine (pas `localhost`) :
+Dans **Authentication → URL Configuration**, mettez votre vrai domaine (pas `localhost`) :
 
-- **Site URL** : `https://ton-domaine.vercel.app`
-- **Redirect URLs** : `https://ton-domaine.vercel.app/**`
+- **Site URL** : `https://votre-domaine.vercel.app`
+- **Redirect URLs** : `https://votre-domaine.vercel.app/**`
 
 Sinon les liens de confirmation d'inscription par email pointeront vers `localhost` et ne fonctionneront pas.
 
@@ -70,12 +70,12 @@ Sinon les liens de confirmation d'inscription par email pointeront vers `localho
 
 Le mot de passe fondateur n'est plus un simple mot de passe local : c'est un vrai compte CANDIDAX, marqué comme fondateur en base.
 
-1. Inscris-toi normalement sur le site (rôle Entreprise ou Candidat, peu importe) avec l'email que tu veux utiliser comme fondateur.
+1. Inscrivez-vous normalement sur le site (rôle Entreprise ou Candidat, peu importe) avec l'email que vous voulez utiliser comme fondateur.
 2. Dans Supabase → SQL Editor, exécute (en remplaçant l'email) :
    ```sql
-   update profiles set is_founder = true where email = 'ton-email@exemple.com';
+   update profiles set is_founder = true where email = 'votre-email@exemple.com';
    ```
-3. Sur le site, clique le point discret en bas à droite de la page de connexion, entre cet email et son mot de passe.
+3. Sur le site, cliquez sur le point discret en bas à droite de la page de connexion, entrez cet email et son mot de passe.
 
 ---
 
@@ -83,9 +83,9 @@ Le mot de passe fondateur n'est plus un simple mot de passe local : c'est un vra
 
 Dans l'espace fondateur → **⚙️ Paramètres → Configuration IA** :
 
-1. Choisis un fournisseur (Anthropic ou OpenAI).
-2. Colle ta clé API (`console.anthropic.com` ou `platform.openai.com/api-keys`).
-3. Clique **🧪 Tester la connexion**, puis **💾 Enregistrer**.
+1. Choisissez un fournisseur (Anthropic ou OpenAI).
+2. Collez votre clé API (`console.anthropic.com` ou `platform.openai.com/api-keys`).
+3. Cliquez sur **🧪 Tester la connexion**, puis **💾 Enregistrer**.
 4. Dans **🧩 Forfaits & Fonctionnalités**, coche les fonctionnalités IA (Suggestions, Analyse CV, Chatbot, Ask Candidax) pour les forfaits qui doivent en bénéficier.
 
 Sans clé API valide et sans crédit sur le compte Anthropic/OpenAI, les fonctionnalités IA restent invisibles pour les entreprises (pas d'erreur affichée, juste masquées).
@@ -98,8 +98,8 @@ Voir `GUIDE-IA.md` pour plus de détails.
 
 Dans l'espace fondateur → **💰 Paiement (Stripe/PayPal)** :
 
-- Choisis Stripe ou PayPal comme moyen actif.
-- Colle les liens de paiement pour chaque forfait (Starter, Pro, Premium).
+- Choisissez Stripe ou PayPal comme moyen actif.
+- Collez les liens de paiement pour chaque forfait (Starter, Pro, Premium).
 - Règle la durée de l'essai gratuit et la durée des abonnements.
 
 ---
@@ -157,14 +157,14 @@ Depuis le pipeline, une entreprise peut lancer un **entretien vidéo** ou un **a
 
 - Technique : WebRTC (pair à pair) ; la mise en relation passe par Supabase Realtime (à garder activé — par défaut oui). Aucun SQL à exécuter.
 - Fonctionnalité pilotée par le fondateur : interrupteur « Entretiens audio/vidéo » dans Fondateur → Fonctionnalités par forfait.
-- **Limite** : seul un serveur STUN public est utilisé (pas de TURN). Sur certains réseaux d'entreprise ou 4G très restrictifs, l'appel peut ne pas se connecter. Pour une fiabilité maximale, ajoute un service TURN (Twilio, Metered, coturn) dans `joinCallRoom`.
+- **Limite** : seul un serveur STUN public est utilisé (pas de TURN). Sur certains réseaux d'entreprise ou 4G très restrictifs, l'appel peut ne pas se connecter. Pour une fiabilité maximale, ajoutez un service TURN (Twilio, Metered, coturn) dans `joinCallRoom`.
 - Pas d'enregistrement ni de chat vidéo de groupe (appels à 2).
 
 ---
 
 ## 9. Limites connues de cette version
 
-- **Emails automatiques et calendrier** (confirmation de candidature, relances, Google Calendar/Zoom) ne sont pas branchés : ça demande un service externe (SMTP/Resend, OAuth Google/Microsoft) que tu n'as pas encore configuré.
+- **Emails automatiques et calendrier** (confirmation de candidature, relances, Google Calendar/Zoom) ne sont pas branchés : ça demande un service externe (SMTP/Resend, OAuth Google/Microsoft) que vous n'avez pas encore configuré.
 - **Retirer un membre d'une équipe** n'est pas encore possible (seulement inviter/lister).
 - Le modèle de confiance de l'espace fondateur reste volontairement simple à ce stade (voir les commentaires dans `supabase-schema-7-founder-auth.sql`).
 
@@ -177,3 +177,22 @@ Depuis le pipeline, une entreprise peut lancer un **entretien vidéo** ou un **a
 5. Dans l'app : Journal d'audit (fondateur), « Confidentialité & données » (export, suppression de compte, purge de rétention).
 
 Limite connue : l'état des abonnements est encore stocké côté navigateur ; il ne sera inviolable qu'avec des paiements vérifiés côté serveur.
+
+## 💳 Abonnements côté serveur (script 12)
+
+Lancez **`supabase-schema-12-subscriptions.sql`** après le script 11. Les abonnements sont alors stockés dans Supabase : seul le fondateur peut activer, renouveler ou révoquer (page Abonnements), et une entreprise ne peut démarrer qu'**un seul essai de 7 jours** (durée fixée côté serveur).
+
+⚠️ Après le script 12, les anciens abonnements (stockés dans le navigateur) ne comptent plus : réactivez vos clients payants depuis Fondateur → Abonnements.
+Limite restante : le paiement Stripe/PayPal reste confirmé à la main par le fondateur ; les fonctions réservées à un forfait sont bloquées dans l'interface, mais pas encore par la base de données.
+
+## 🛠️ Administration fondateur (script 13)
+
+Lancez **`supabase-schema-13-founder-admin.sql`** après le script 12. Dans Fondateur → Entreprises / Candidats, chaque compte a des boutons **Suspendre / Réactiver** (connexion réellement bloquée côté Supabase Auth) et **Supprimer** (profil, offres, candidatures et CV effacés après saisie de « SUPPRIMER »). Le tableau de bord affiche désormais les chiffres exacts du serveur. Un compte suspendu reste connecté jusqu'à l'expiration de son jeton (au plus environ 1 heure), puis ne peut plus se reconnecter.
+
+## 🔎 Talent Sourcing
+
+Menu **Sourcing** (forfaits avec vivier de talents) : recherche de profils publics via SerpAPI (LinkedIn, GitHub, Behance, Malt ou tout le web). Dans Vercel → Environment Variables, ajoutez `SERPAPI_KEY` (clé gratuite sur serpapi.com), puis redéployez. La recherche exige une session entreprise, est limitée à 10 requêtes par minute et par utilisateur, et la clé reste côté serveur. Informez les personnes contactées de l'origine de leurs données (RGPD, art. 14).
+
+## ⚙️ Paramètres
+
+La déconnexion, le thème, la langue, le changement de rôle et la confidentialité (export, suppression du compte) sont dans **⚙️ Paramètres** pour les trois types de compte. Le bouton n'est plus en bas du menu.

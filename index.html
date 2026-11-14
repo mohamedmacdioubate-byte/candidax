@@ -163,7 +163,6 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
 .overlay.show .cgu-box{animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96);}to{opacity:1;transform:none;}}
 @media(max-width:720px){
-  .nav-links a[href^="#"]{display:none;}
   .nav-links{gap:10px;}
   nav{padding:12px 14px;}.logo{font-size:17px;}
   .hero{padding:48px 18px 20px;}
@@ -173,7 +172,15 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
   .stats{gap:26px;}footer{padding:20px 16px;}
   .cgu-box{padding:22px 18px;max-height:88dvh;}
 }
-@media(max-width:380px){.btn-login{display:none;}}
+@media(max-width:720px){
+  nav{flex-wrap:wrap;gap:10px 12px;}
+  .nav-links{flex:1 1 100%;order:3;justify-content:space-between;gap:8px;overflow-x:auto;scrollbar-width:none;padding-top:2px;}
+  .nav-links::-webkit-scrollbar{display:none;}
+  .nav-links a[href^="#"]{display:inline-block;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);font-size:12.5px;white-space:nowrap;}
+  .btn-login{padding:8px 12px;font-size:12.5px;white-space:nowrap;}
+  .logo{order:1;margin-right:auto;}
+}
+@media(max-width:380px){.nav-links{justify-content:flex-start;}}
 @media(hover:none){.tilt{transform:none !important;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}.reveal{opacity:1;transform:none;}.stage.idle{animation:none;}}
 /*CDX-LAND-END*/
@@ -327,12 +334,12 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
   <div id="candGrid" style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;">
     <div>
       <span style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#34d399;background:rgba(15,157,99,.2);border:1px solid rgba(15,157,99,.3);padding:6px 14px;border-radius:20px;display:inline-block;margin-bottom:22px;">👤 Espace candidat</span>
-      <h2 style="font-family:'Fraunces',serif;font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1.1;margin-bottom:16px;">Vous cherchez<br>un <em style="font-style:italic;color:#34d399;">emploi</em> ?</h2>
+      <h2 id="candTitle" style="font-family:'Fraunces',serif;font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1.1;margin-bottom:16px;">Vous cherchez<br>un <em style="font-style:italic;color:#34d399;">emploi</em> ?</h2>
       <p style="font-size:15px;color:#9aa0ab;line-height:1.7;margin-bottom:16px;">CANDIDAX vous permet de postuler aux offres des entreprises qui utilisent notre plateforme. Votre profil est évalué automatiquement selon les critères de chaque entreprise.</p>
       <ul style="list-style:none;margin-bottom:30px;">
         <li style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:14px;color:#c8cdd6;">
           <span style="color:#34d399;flex-shrink:0;margin-top:1px;">✓</span>
-          <span><b>Postulezaux offres disponibles</b> — en collant simplement le texte de votre CV</span>
+          <span><b>Postulez aux offres disponibles</b> — en collant simplement le texte de votre CV</span>
         </li>
         <li style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:14px;color:#c8cdd6;">
           <span style="color:#34d399;flex-shrink:0;margin-top:1px;">✓</span>
@@ -423,7 +430,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
     <h2>2. Accès au service</h2>
     <p>L'accès est conditionné à la création d'un compte et, pour les entreprises, à la souscription d'un abonnement après période d'essai gratuite. Les candidats accèdent gratuitement.</p>
     <h2>3. Données personnelles (RGPD)</h2>
-    <p>Nous collectons uniquement les données nécessaires : nom, email, mot de passe, pays, quartier, contenu des CV et coordonnées de contact. Les données sont stockées localement dans votre navigateur.</p>
+    <p>Nous collectons uniquement les données nécessaires : nom, email, mot de passe, pays, quartier, contenu des CV et coordonnées de contact. Vos données de compte, d'offres et de candidatures sont hébergées de façon sécurisée (Supabase) et chiffrées en transit. Vous pouvez à tout moment les exporter ou supprimer votre compte depuis vos Paramètres (droits d'accès et d'effacement, RGPD).</p>
     <h2>4. Abonnements et paiements</h2>
     <p>Les abonnements sont mensuels et renouvelés automatiquement après la période d'essai. Paiements traités par Stripe. Annulable avant la fin de l'essai sans frais.</p>
     <h2>5. Responsabilité</h2>
@@ -437,51 +444,139 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
 // Date CGU
 document.getElementById('cguDate').textContent = new Date().toLocaleDateString('fr-FR');
 
-// Multilingue
+// ============================================================
+// MULTILINGUE (FR / EN) — traduit TOUTE la page, y compris forfaits et CGU
+// ============================================================
 var T = {
   fr: {
     badge:'🚀 Plateforme RH intelligente',
     title:'Triez vos CV<br>à la <em>vitesse de l\'IA</em>',
-    sub:'CANDIDAX classe automatiquement vos candidats par points selon vos propres critères. Fini les heures à lire des CV.',
-    trial:'🎁 Commencer l\'essai gratuit',
-    login:'Se connecter',
-    pt:'Choisissez votre forfait',
-    ps:'7 jours d\'essai gratuit sur tous les forfaits',
-    ct:'Prêt à recruter plus intelligemment ?',
-    cs:'Rejoignez CANDIDAX et trouvez les meilleurs profils en quelques secondes.'
+    sub:'CANDIDAX classe automatiquement vos candidats par points selon vos propres critères. Fini les heures à lire des CV — trouvez le bon profil en secondes.',
+    trial:'🎁 Commencer l\'essai gratuit', login:'Se connecter',
+    pt:'Choisissez votre forfait', ps:'__D__ jours d\'essai gratuit sur tous les forfaits — Aucun prélèvement immédiat',
+    ct:'Prêt à recruter plus intelligemment ?', cs:'Rejoignez CANDIDAX et trouvez les meilleurs profils en quelques secondes.',
+    candT:'Vous cherchez<br>un <em style="font-style:italic;color:#34d399;">emploi</em> ?',
+    doc:'CANDIDAX — Plateforme intelligente de recrutement', locale:'fr-FR',
+    p:{start:'Pour démarrer',pop:'⭐ Le plus populaire',all:'🏆 Tout inclus',month:'/ mois',quote:'Sur devis',days:'__D__ jours gratuits',custom:'Essai sur mesure',offers:'offres actives',cv:'CV / mois',unl:'Illimité',auto:'Classement automatique',sug:'Suggestions IA',ana:'Analyse CV IA',bot:'Chatbot IA',startBtn:'Commencer l\'essai',contact:'Nous contacter',dayShort:'j'}
   },
   en: {
-    badge:'🚀 Intelligent HR Platform',
+    badge:'🚀 Intelligent HR platform',
     title:'Sort your CVs<br>at the <em>speed of AI</em>',
-    sub:'CANDIDAX automatically ranks your candidates by points based on your own criteria. No more hours reading CVs.',
-    trial:'🎁 Start free trial',
-    login:'Log in',
-    pt:'Choose your plan',
-    ps:'7-day free trial on all plans',
-    ct:'Ready to recruit smarter?',
-    cs:'Join CANDIDAX and find the best profiles in seconds.'
+    sub:'CANDIDAX automatically ranks your candidates by points based on your own criteria. No more hours spent reading CVs — find the right profile in seconds.',
+    trial:'🎁 Start your free trial', login:'Log in',
+    pt:'Choose your plan', ps:'__D__-day free trial on all plans — no immediate charge',
+    ct:'Ready to recruit smarter?', cs:'Join CANDIDAX and find the best profiles in seconds.',
+    candT:'Looking for<br>a <em style="font-style:italic;color:#34d399;">job</em>?',
+    doc:'CANDIDAX — Intelligent recruitment platform', locale:'en-GB',
+    p:{start:'To get started',pop:'⭐ Most popular',all:'🏆 Everything included',month:'/ month',quote:'On quote',days:'__D__ days free',custom:'Tailored trial',offers:'active job offers',cv:'CVs / month',unl:'Unlimited',auto:'Automatic ranking',sug:'AI suggestions',ana:'AI CV analysis',bot:'AI chatbot',startBtn:'Start the trial',contact:'Contact us',dayShort:'d'}
   }
 };
-
+// Textes statiques : clé = texte français exact, valeur = traduction anglaise
+var EN = {
+ 'Fonctionnalités':'Features','Tarifs':'Pricing','Se connecter':'Log in','📲 Installer':'📲 Install',
+ 'Tri par mots-clés':'Keyword sorting',
+ 'Définissez vos critères et leurs points. L\'IA détecte chaque occurrence dans les CV et classe automatiquement les candidats.':'Define your criteria and their points. The AI detects every occurrence in the CVs and ranks candidates automatically.',
+ 'Classement instantané':'Instant ranking',
+ 'Du meilleur au moins bon, en temps réel. Voyez les critères détectés pour chaque candidat et leur score exact.':'From best to least suited, in real time. See the criteria detected for each candidate and their exact score.',
+ 'IA intégrée':'Built-in AI',
+ 'Suggestions de mots-clés, analyse approfondie des CV et chatbot RH disponibles dans les forfaits Pro et Premium.':'Keyword suggestions, in-depth CV analysis and an HR chatbot are available in the Pro and Premium plans.',
+ 'Multi-pays':'Multi-country',
+ 'Candidats du monde entier avec sélection du pays et du quartier. Idéal pour les recrutements internationaux.':'Candidates from all over the world, with country and neighbourhood selection. Ideal for international hiring.',
+ 'Statistiques avancées':'Advanced statistics',
+ 'Suivez vos candidatures, taux de rétention, mots-clés les plus détectés et performances par offre.':'Track your applications, retention rate, most detected keywords and performance by offer.',
+ 'Application installable':'Installable app',
+ 'Installez CANDIDAX sur votre téléphone ou ordinateur comme une vraie application native, et utilisez-la même sans connexion internet.':'Install CANDIDAX on your phone or computer like a real native app, and use it even without an internet connection.',
+ '📲 Installer CANDIDAX':'📲 Install CANDIDAX',
+ 'Starter / mois':'Starter / month','Pro / mois':'Pro / month','Essai gratuit':'Free trial','Tri intelligent':'Smart sorting',
+ 'Commencer gratuitement →':'Start for free →','Aucune carte requise pour la démo • Annulable à tout moment':'No card required for the demo • Cancel anytime',
+ '👤 Espace candidat':'👤 Candidate area',
+ 'CANDIDAX vous permet de postuler aux offres des entreprises qui utilisent notre plateforme. Votre profil est évalué automatiquement selon les critères de chaque entreprise.':'CANDIDAX lets you apply to the offers of companies that use our platform. Your profile is automatically evaluated against each company\'s criteria.',
+ 'Postulez aux offres disponibles':'Apply to available offers','— en collant simplement le texte de votre CV':'— by simply pasting the text of your CV',
+ 'Suivez votre classement':'Follow your ranking','— voyez votre position parmi les autres candidats en temps réel':'— see your position among other candidates in real time',
+ 'Ajoutez votre contact':'Add your contact','— WhatsApp ou email pour que l\'entreprise vous joigne directement':'— WhatsApp or email so the company can reach you directly',
+ '100% gratuit':'100% free','— l\'accès candidat est entièrement gratuit, sans abonnement':'— candidate access is completely free, no subscription',
+ 'Créer votre compte candidat →':'Create your candidate account →','Exemple de classement':'Example ranking',
+ 'Comptabilité ×2':'Accounting ×2','aucun critère':'no criteria','Le candidat n°1 est contacté en priorité par l\'entreprise':'Candidate #1 is contacted first by the company',
+ '© 2025 CANDIDAX. Tous droits réservés.':'© 2025 CANDIDAX. All rights reserved.','CGU & Confidentialité':'Terms & Privacy','Accès plateforme':'Platform access',
+ 'Fermer ×':'Close ×','Conditions Générales d\'Utilisation':'Terms of Use','Dernière mise à jour :':'Last updated:',
+ '1. Objet':'1. Purpose','CANDIDAX est une plateforme SaaS de tri et classement de CV par intelligence artificielle. En utilisant nos services, vous acceptez les présentes CGU.':'CANDIDAX is a SaaS platform for sorting and ranking CVs using artificial intelligence. By using our services, you accept these Terms.',
+ '2. Accès au service':'2. Access to the service','L\'accès est conditionné à la création d\'un compte et, pour les entreprises, à la souscription d\'un abonnement après période d\'essai gratuite. Les candidats accèdent gratuitement.':'Access requires an account and, for companies, a subscription after the free trial period. Candidates access the service for free.',
+ '3. Données personnelles (RGPD)':'3. Personal data (GDPR)',
+ 'Nous collectons uniquement les données nécessaires : nom, email, mot de passe, pays, quartier, contenu des CV et coordonnées de contact. Vos données de compte, d\'offres et de candidatures sont hébergées de façon sécurisée (Supabase) et chiffrées en transit. Vous pouvez à tout moment les exporter ou supprimer votre compte depuis vos Paramètres (droits d\'accès et d\'effacement, RGPD).':'We only collect the data we need: name, email, password, country, neighbourhood, CV content and contact details. Your account, offer and application data is hosted securely (Supabase) and encrypted in transit. You can export it or delete your account at any time from your Settings (rights of access and erasure, GDPR).',
+ '4. Abonnements et paiements':'4. Subscriptions and payments','Les abonnements sont mensuels et renouvelés automatiquement après la période d\'essai. Paiements traités par Stripe. Annulable avant la fin de l\'essai sans frais.':'Subscriptions are monthly and renew automatically after the trial period. Payments are processed by Stripe. Cancel before the end of the trial at no cost.',
+ '5. Responsabilité':'5. Liability','CANDIDAX est un outil d\'aide à la décision. Les classements sont indicatifs et ne remplacent pas le jugement humain dans le recrutement.':'CANDIDAX is a decision-support tool. Rankings are indicative and do not replace human judgement in recruitment.',
+ '6. Contact':'6. Contact','Pour toute question, utilisez le formulaire de support disponible dans la plateforme.':'For any question, use the support form available in the platform.'
+};
+var FEAT_IDS = {f1t:'Tri par mots-clés',f1p:null,f2t:'Classement instantané',f3t:'IA intégrée',f4t:'Multi-pays',f5t:'Statistiques avancées',f6t:'Application installable'};
+var curLang='fr';
+function trNodes(l){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];
+  while((n=w.nextNode())){var p=n.parentNode.tagName;if(p==='SCRIPT'||p==='STYLE')continue;list.push(n);}
+  list.forEach(function(n){
+    if(n._fr===undefined){ n._fr=n.nodeValue; n._k=n.nodeValue.replace(/\s+/g,' ').trim(); }
+    if(!n._k) return;
+    if(l==='en'){ if(EN[n._k]!==undefined){ n.nodeValue=n._fr.replace(n._fr.trim(),EN[n._k]); } }
+    else { n.nodeValue=n._fr; }
+  });
+}
+function defaultCfg(){
+  return {trialDays:7,planPrices:{starter:50,pro:150,premium:null},planFeatures:{
+    starter:{offersLimit:3,cvLimit:50,aiSuggestions:false,aiAnalysis:false,aiChatbot:false},
+    pro:{offersLimit:10,cvLimit:200,aiSuggestions:true,aiAnalysis:true,aiChatbot:false},
+    premium:{offersLimit:-1,cvLimit:-1,aiSuggestions:true,aiAnalysis:true,aiChatbot:true}}};
+}
+function loadCfg(){
+  try{ var c=JSON.parse(localStorage.getItem('cdx_founderCfg')||'null'); if(c&&c.planFeatures&&c.planPrices) return c; }catch(e){}
+  return defaultCfg();
+}
+function renderPlans(l){
+  var t=T[l].p, cfg=loadCfg(), days=cfg.trialDays||7;
+  var pn={starter:'Starter',pro:'Pro',premium:'Premium'}, badges={starter:t.start,pro:t.pop,premium:t.all};
+  function li(on,label,ai){return on?'<li><span class="'+(ai?'ai':'ok')+'">'+(ai?'✦':'✓')+'</span> '+label+'</li>':'<li><span class="no">—</span> '+label+'</li>';}
+  var html='';
+  ['starter','pro','premium'].forEach(function(p){
+    var f=cfg.planFeatures[p], price=cfg.planPrices[p];
+    html+='<div class="plan'+(p==='pro'?' featured':'')+'"><span class="plan-badge"'+(p==='pro'?' style="color:var(--gold);"':'')+'>'+badges[p]+'</span><h3>'+pn[p]+'</h3>';
+    html+='<div class="price">'+(price!=null?price+'€ <span>'+t.month+'</span>':t.quote)+'</div>';
+    html+='<div class="trial">🎁 '+(price!=null?t.days.replace('__D__',days):t.custom)+'</div><hr><ul>';
+    html+='<li><span class="ok">✓</span> '+((f.offersLimit===-1||f.offersLimit==null)?t.unl+' '+t.offers:f.offersLimit+' '+t.offers)+'</li>';
+    html+='<li><span class="ok">✓</span> '+((f.cvLimit===-1||f.cvLimit==null)?t.unl+' '+t.cv:f.cvLimit+' '+t.cv)+'</li>';
+    html+='<li><span class="ok">✓</span> '+t.auto+'</li>'+li(f.aiSuggestions,t.sug,1)+li(f.aiAnalysis,t.ana,1)+li(f.aiChatbot,t.bot,1);
+    html+='</ul><a class="plan-btn'+(p==='pro'?' amber':'')+'" href="/app.html?action=signup&plan='+p+'">'+(p==='premium'?t.contact:t.startBtn)+'</a></div>';
+  });
+  var g=document.getElementById('plansGrid'); if(g) g.innerHTML=html;
+  var cp=cfg.planPrices;
+  document.getElementById('statStarter').textContent=(cp.starter!=null?cp.starter+'€':'—');
+  document.getElementById('statPro').textContent=(cp.pro!=null?cp.pro+'€':'—');
+  document.getElementById('statTrial').textContent=days+t.dayShort;
+  var ps=document.getElementById('pricingSub'); if(ps) ps.textContent=T[l].ps.replace('__D__',days);
+}
 function setLang(l){
+  if(!T[l]) l='fr';
+  curLang=l;
   document.getElementById('btnFR').classList.toggle('active', l==='fr');
   document.getElementById('btnEN').classList.toggle('active', l==='en');
+  document.documentElement.lang=l;
   var t=T[l];
+  trNodes(l);
   document.getElementById('heroTitle').innerHTML=t.title;
   document.getElementById('heroSub').textContent=t.sub;
   document.getElementById('heroBadge').textContent=t.badge;
   document.getElementById('btnTrial').textContent=t.trial;
   document.getElementById('btnLogin').textContent=t.login;
   document.getElementById('pricingTitle').textContent=t.pt;
-  document.getElementById('pricingSub').textContent=t.ps;
   document.getElementById('ctaTitle').textContent=t.ct;
   document.getElementById('ctaSub').textContent=t.cs;
-  localStorage.setItem('cdx_lang', l);
+  var ct=document.getElementById('candTitle'); if(ct) ct.innerHTML=t.candT;
+  renderPlans(l);
+  var cd=document.getElementById('cguDate'); if(cd) cd.textContent=new Date().toLocaleDateString(t.locale);
+  document.title=t.doc;
+  try{ localStorage.setItem('cdx_lang', l); }catch(e){}
 }
-
-// Restaurer langue
-var savedLang = localStorage.getItem('cdx_lang');
-if(savedLang && savedLang !== 'fr') setLang(savedLang);
+// Restaurer la langue (ou détecter celle du navigateur la première fois)
+var savedLang=null; try{ savedLang=localStorage.getItem('cdx_lang'); }catch(e){}
+if(!savedLang && /^en/i.test(navigator.language||'')) savedLang='en';
+setLang(savedLang==='en'?'en':'fr');
 
 // ============================================================
 // SYNCHRONISATION DES FORFAITS AVEC LA CONFIG FONDATEUR
@@ -491,47 +586,6 @@ if(savedLang && savedLang !== 'fr') setLang(savedLang);
 // Cette config est stockée dans le même navigateur (localStorage) et
 // relue ici pour que la page publique reflète toujours ses choix.
 // Si aucune config n'existe encore, les valeurs par défaut ci-dessus restent affichées.
-function limitLbl(n,unit){ return (n===-1||n==null) ? 'Illimité'+(unit?' '+unit:'') : n+(unit?' '+unit:''); }
-function featLi(on,label){ return on ? '<li><span class="ai">✦</span> '+label+'</li>' : '<li><span class="no">—</span> '+label+'</li>'; }
-
-function syncPricingFromFounderCfg(){
-  try{
-    var raw = localStorage.getItem('cdx_founderCfg');
-    if(!raw) return;
-    var cfg = JSON.parse(raw);
-    if(!cfg || !cfg.planFeatures || !cfg.planPrices) return;
-    var days = cfg.trialDays || 7;
-    var pn = {starter:'Starter',pro:'Pro',premium:'Premium'};
-    var badges = {starter:'Pour démarrer',pro:'⭐ Le plus populaire',premium:'🏆 Tout inclus'};
-
-    var html='';
-    ['starter','pro','premium'].forEach(function(p){
-      var f = cfg.planFeatures[p];
-      var price = cfg.planPrices[p];
-      var featured = p==='pro' ? ' featured' : '';
-      html += '<div class="plan'+featured+'">';
-      html += '<span class="plan-badge"'+(p==='pro'?' style="color:var(--gold);"':'')+'>'+badges[p]+'</span>';
-      html += '<h3>'+pn[p]+'</h3>';
-      html += '<div class="price">'+(price!=null?price+'€ <span>/ mois</span>':'Sur devis')+'</div>';
-      html += '<div class="trial">🎁 '+(price!=null?days+' jours gratuits':'Essai sur mesure')+'</div>';
-      html += '<hr><ul>';
-      html += '<li><span class="ok">✓</span> '+limitLbl(f.offersLimit,'offres actives')+'</li>';
-      html += '<li><span class="ok">✓</span> '+limitLbl(f.cvLimit,'CV / mois')+'</li>';
-      html += '<li><span class="ok">✓</span> Classement automatique</li>';
-      html += featLi(f.aiSuggestions,'Suggestions IA');
-      html += featLi(f.aiAnalysis,'Analyse CV IA');
-      html += featLi(f.aiChatbot,'Chatbot IA');
-      html += '</ul>';
-      html += '<a class="plan-btn'+(p==='pro'?' amber':'')+'" href="/app.html?action=signup&plan='+p+'">'+(p==='premium'?'Nous contacter':'Commencer l\'essai')+'</a>';
-      html += '</div>';
-    });
-    document.getElementById('plansGrid').innerHTML = html;
-    document.getElementById('statStarter').textContent = (cfg.planPrices.starter!=null?cfg.planPrices.starter+'€':'—');
-    document.getElementById('statPro').textContent = (cfg.planPrices.pro!=null?cfg.planPrices.pro+'€':'—');
-    document.getElementById('statTrial').textContent = days+'j';
-  }catch(e){ /* config absente ou invalide : on garde l'affichage par défaut */ }
-}
-syncPricingFromFounderCfg();
 
 // ============================================================
 // INSTALLATION PWA & MODE HORS LIGNE
