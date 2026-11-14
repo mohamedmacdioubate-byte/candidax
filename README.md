@@ -118,7 +118,23 @@ Un design system commun (variables CSS, boutons, cartes, modales, mouvements) es
 - **PC** : barre latérale, cartes en relief avec inclinaison 3D au survol, scène 3D sur la page d'accueil.
 - Les animations respectent « réduire les animations » du système, et les effets 3D sont coupés sur écrans tactiles.
 - **Mode sombre** : bouton ☀️/🌙 (connexion, barre du haut sur mobile, barre latérale sur PC). Suit le thème du téléphone par défaut ; le choix est mémorisé.
+- **Flèches de retour** : bouton rond avec vraie flèche animée, bien visible, collant en haut sur mobile (zone tactile 44 px), accessible au clavier, et glissement depuis le bord gauche de l'écran pour revenir en arrière.
+- **Décor 3D** : cubes, anneaux et sphères translucides qui tournent derrière tous les écrans, avec parallaxe souris / inclinaison du téléphone / défilement. Composition et couleurs différentes pour chaque écran. Désactivé automatiquement sur appareils faibles (≤ 2 cœurs / 2 Go) et avec « réduire les animations ».
 - Fichiers ajoutés à déployer : `favicon.svg`, `og-image.png`, `brand.html`. Le cache hors ligne passe en `candidax-v4`.
+
+---
+
+## Candidax CV Screening (scoring pondéré explicable)
+
+Activé par le fondateur via l'option « Scoring pondéré / rapports » de chaque forfait (Pro et Premium par défaut).
+
+- **Lecture des CV** : texte extrait des PDF/Word (déjà en place), puis profil détecté : années d'expérience (mentions et périodes datées, sans jamais utiliser l'âge), niveau de formation, langues, compétences (dictionnaire).
+- **Offre → ⚖️ Scoring pondéré** : poids modifiables (défaut 35 % compétences, 25 % expérience, 20 % formation, 10 % langues, 10 % autres), expérience minimale, niveau demandé, langues exigées, autres mots-clés. Un critère non renseigné est ignoré et les autres sont rééquilibrés.
+- **Pipeline** : score /100 sur chaque carte, tri par score, recherche (nom, compétence, texte), filtre par score minimum, filtre « doublons » (même e-mail, même téléphone ou CV quasi identique).
+- **📊 Rapport d'analyse** par candidat : détail point par point, profil extrait, avertissement de doublon, impression / PDF.
+- **Équité** : seuls des critères professionnels sont évalués ; le classement est une aide à la décision, la décision finale reste humaine.
+
+Limites : l'extraction est basée sur des règles (français/anglais) ; un CV scanné sans texte, ou une mise en page inhabituelle, peut donner un profil incomplet. Le recruteur peut toujours ouvrir le PDF.
 
 ---
 

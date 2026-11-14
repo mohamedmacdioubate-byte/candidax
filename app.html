@@ -530,7 +530,50 @@ html[data-theme=dark] [style*="border-bottom:1px solid #f0f0f2"],html[data-theme
 html[data-theme=dark] [style*="border:1px solid #"],html[data-theme=dark] [style*="border-top:1px solid #"]{border-color:var(--line) !important;}
 html[data-theme=dark] [style*="background:#fff"],html[data-theme=dark] [style*="background:white"]{background:var(--surface) !important;}
 html[data-theme=dark] .btn.amber,html[data-theme=dark] .sb-chat{--amber:#5b4fe0;}
+@media print{body.print-report>*:not(#screenReportOverlay):not(script):not(style){display:none !important;}body.print-report #screenReportOverlay{position:static !important;background:#fff !important;display:block !important;opacity:1 !important;}body.print-report #screenReportOverlay .modal-box{box-shadow:none;max-height:none;position:static;transform:none;max-width:none;animation:none !important;}body.print-report #screenReportOverlay .btn{display:none;}body.print-report *{color:#111 !important;}}
 /*CDX-DARK-END*/
+/*CDX-3D-START — flèches de retour + décor 3D*/
+.back-link,.back-pill{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:5px 16px 5px 5px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;letter-spacing:0;cursor:pointer;text-decoration:none;box-shadow:var(--sh-1);position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .2s,padding .3s var(--ease);-webkit-user-select:none;user-select:none;}
+.back-link .bk-ic,.back-pill .bk-ic{width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none;box-shadow:0 4px 12px -3px rgba(91,79,224,.7);transition:transform .35s var(--ease-spring);}
+.back-link .bk-ic svg,.back-pill .bk-ic svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease-spring);}
+.back-link:hover,.back-pill:hover{border-color:rgba(124,92,240,.55);box-shadow:var(--sh-2);transform:translateX(-2px);}
+.back-link:hover .bk-ic svg,.back-pill:hover .bk-ic svg{transform:translateX(-3px);}
+.back-link:active,.back-pill:active{transform:scale(.97);}
+.back-link:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+.back-link .bk-tx,.back-pill .bk-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;}
+@media(max-width:860px){
+  .main-content>.back-link:first-child,.main-content>.back-link:first-of-type{position:sticky;top:calc(64px + var(--sat));z-index:900;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-height:44px;}
+  html[data-theme=dark] .main-content>.back-link:first-child{background:rgba(21,23,41,.84);}
+  .back-link{margin-bottom:14px;}
+}
+#scene3d{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:1100px;perspective-origin:50% 40%;contain:strict;--c1:hsla(250,80%,62%,.16);--c2:hsla(45,80%,55%,.09);--bd:hsla(255,85%,68%,.38);}
+#scene3d .sh{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform-style:preserve-3d;translate:var(--x) var(--y);transition:translate 1.6s var(--ease),opacity .8s;will-change:transform;opacity:.9;}
+#scene3d .sp{position:absolute;inset:0;transform-style:preserve-3d;animation:spin3d var(--d,26s) linear infinite;animation-delay:var(--dl,0s);}
+#scene3d .f{position:absolute;inset:0;background:linear-gradient(135deg,var(--c1),var(--c2));border:1px solid var(--bd);border-radius:6px;backface-visibility:visible;}
+#scene3d .f1{transform:translateZ(calc(var(--s)/2));}#scene3d .f2{transform:rotateY(180deg) translateZ(calc(var(--s)/2));}
+#scene3d .f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2));}#scene3d .f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));}
+#scene3d .f5{transform:rotateX(90deg) translateZ(calc(var(--s)/2));}#scene3d .f6{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));}
+#scene3d .ring .sp{animation-name:spin3d2;}
+#scene3d .ring .f{border-radius:50%;border-width:3px;background:none;box-shadow:0 0 30px var(--c1),inset 0 0 20px var(--c1);}
+#scene3d .ring .f2,#scene3d .ring .f3,#scene3d .ring .f4,#scene3d .ring .f5,#scene3d .ring .f6{display:none;}
+#scene3d .ring .f1{transform:none;}
+#scene3d .orb .sp{animation:none;}
+#scene3d .orb .f{border-radius:50%;border:0;background:radial-gradient(circle at 32% 30%,var(--c1),var(--c2) 60%,transparent 72%);filter:blur(1px);}
+#scene3d .orb .f2,#scene3d .orb .f3,#scene3d .orb .f4,#scene3d .orb .f5,#scene3d .orb .f6{display:none;}#scene3d .orb .f1{transform:none;}
+@keyframes spin3d{from{transform:rotateX(18deg) rotateY(0deg) rotateZ(6deg);}to{transform:rotateX(378deg) rotateY(360deg) rotateZ(6deg);}}
+@keyframes spin3d2{from{transform:rotateX(70deg) rotateZ(0deg);}to{transform:rotateX(70deg) rotateZ(360deg);}}
+#scene3d .layer{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;}
+.main-content,.mtopbar,.mbar{position:relative;z-index:1;}.mtopbar{position:sticky;}.mbar{position:fixed;}
+.sidebar{z-index:5;}
+.app-layout{background:transparent;}
+.auth-wrap,.pay-gate{background:radial-gradient(1200px 600px at 10% -10%,rgba(91,79,224,.14),transparent 60%),radial-gradient(900px 500px at 100% 110%,rgba(212,175,55,.12),transparent 60%) !important;}
+html[data-theme=dark] #scene3d{--bd:hsla(255,90%,74%,.5);}
+html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radial-gradient(1200px 600px at 10% -10%,rgba(91,79,224,.26),transparent 60%),radial-gradient(900px 500px at 100% 110%,rgba(212,175,55,.1),transparent 60%) !important;}
+@media(max-width:860px){#scene3d .sh.opt{display:none;}#scene3d{perspective:800px;}}
+@media(prefers-reduced-motion:reduce){#scene3d .sp{animation:none !important;}}
+@media print{#scene3d{display:none !important;}}
+/*CDX-3D-END*/
+
 
 
 </style>
@@ -789,6 +832,8 @@ html[data-theme=dark] .btn.amber,html[data-theme=dark] .sb-chat{--amber:#5b4fe0;
   <div class="main-content" id="mainContent"></div>
 </div>
 
+<div class="overlay" id="screenReportOverlay"><div class="modal-box" style="max-width:560px;"><div id="screenReportBody"></div>
+  <div style="display:flex;gap:8px;margin-top:16px;"><button class="btn amber" style="flex:1" onclick="printScreenReport()">🖨 Imprimer / PDF</button><button class="btn ghost" onclick="document.getElementById('screenReportOverlay').classList.remove('show')">Fermer</button></div></div></div>
 <!-- CANDIDAX APPLY : page publique + fenêtre lien/QR -->
 <style>#pageApply textarea,#pageApply input{font-family:Inter,sans-serif}</style>
 <div id="pageApply" class="hidden" style="min-height:100vh;min-height:100dvh;background:var(--paper);padding:20px 14px 60px;">
@@ -855,9 +900,9 @@ var founderCfg    = DB.get('founderCfg',{
   aiPlans:{starter:false,pro:true,premium:true},
   planPrices:{starter:50,pro:150,premium:null},
   planFeatures:{
-    starter:{offersLimit:3,cvLimit:50,aiSuggestions:false,aiAnalysis:false,aiChatbot:false,multiCountry:true,advancedStats:false,talentPool:true,anonymousHiring:false,askCandidax:false,automations:false,videoInterviews:false},
-    pro:{offersLimit:10,cvLimit:200,aiSuggestions:true,aiAnalysis:true,aiChatbot:false,multiCountry:true,advancedStats:true,talentPool:true,anonymousHiring:true,askCandidax:true,automations:true,videoInterviews:true},
-    premium:{offersLimit:-1,cvLimit:-1,aiSuggestions:true,aiAnalysis:true,aiChatbot:true,multiCountry:true,advancedStats:true,talentPool:true,anonymousHiring:true,askCandidax:true,automations:true,videoInterviews:true}
+    starter:{offersLimit:3,cvLimit:50,aiSuggestions:false,aiAnalysis:false,aiChatbot:false,multiCountry:true,advancedStats:false,talentPool:true,anonymousHiring:false,askCandidax:false,automations:false,videoInterviews:false,cvScreening:false},
+    pro:{offersLimit:10,cvLimit:200,aiSuggestions:true,aiAnalysis:true,aiChatbot:false,multiCountry:true,advancedStats:true,talentPool:true,anonymousHiring:true,askCandidax:true,automations:true,videoInterviews:true,cvScreening:true},
+    premium:{offersLimit:-1,cvLimit:-1,aiSuggestions:true,aiAnalysis:true,aiChatbot:true,multiCountry:true,advancedStats:true,talentPool:true,anonymousHiring:true,askCandidax:true,automations:true,videoInterviews:true,cvScreening:true}
   }
 });
 // Migration : ancien format (une seule clé Anthropic) vers le nouveau format multi-fournisseurs
@@ -908,6 +953,7 @@ syncAiPlansFromFeatures();
   if(f.askCandidax===undefined) f.askCandidax=(p!=='starter');
   if(f.automations===undefined) f.automations=(p!=='starter');
   if(f.videoInterviews===undefined) f.videoInterviews=(p!=='starter');
+  if(f.cvScreening===undefined) f.cvScreening=(p!=='starter');
 });
 // Migration : extraction IA du CV — réglage global (pas par forfait, car
 // les candidats ne sont sur aucun forfait). Le fondateur peut désactiver
@@ -1293,6 +1339,7 @@ function planFeatLis(plan){
   html+='<li><span class="'+(f.askCandidax?'ok">✓':'no">—')+'</span> Ask Candidax (IA)</li>';
   html+='<li><span class="'+(f.automations?'ok">✓':'no">—')+'</span> Automatisations</li>';
   html+='<li><span class="'+(f.videoInterviews?'ok">✓':'no">—')+'</span> Entretiens audio/vidéo</li>';
+  html+='<li><span class="'+(f.cvScreening?'ok">✓':'no">—')+'</span> Scoring pondéré, rapports et doublons</li>';
   return html;
 }
 
@@ -2255,6 +2302,9 @@ function renderOfferDetail(){
     html+='<div id="autoEditorBox" style="margin-top:14px;"></div>';
     html+='</details>';
   }
+  if(screenOn(offer)){
+    html+='<details class="panel-collapse" style="margin-bottom:22px;"><summary style="cursor:pointer;font-family:\'Fraunces\',serif;font-size:15px;font-weight:600;">⚖️ Scoring pondéré (critères et pondérations)</summary><div style="margin-top:14px;">'+renderScreenConfig(offer)+'</div></details>';
+  }
   html+='<div class="panel" style="margin-bottom:22px;">';
   html+='<h3 style="font-family:\'Fraunces\',serif;font-size:15px;margin-bottom:12px;">Ajouter une candidature reçue</h3>';
   html+='<div style="margin-bottom:8px;"><input type="text" id="candNameIn" class="inp" placeholder="Nom du candidat" style="margin-bottom:8px;"></div>';
@@ -2272,6 +2322,7 @@ function renderOfferDetail(){
     html+='</label>';
   }
   html+='</div>';
+  html+='<div id="rankFilters">'+renderRankFilters()+'</div>';
   html+='<div id="rankingDiv"></div>';
   G('mainContent').innerHTML=html;
   renderTestEditor();
@@ -2407,9 +2458,18 @@ function renderRanking(){
   var ranked=offer.candidates.map(function(c,idx){
     var s=scoreCV(c.text,offer.keywords);
     var missed=offer.keywords.filter(function(k){return k.word.trim()&&!s.matched.find(function(m){return m.word===k.word;});});
-    return {idx:idx,name:c.name,email:c.email,text:c.text,total:s.total,matched:s.matched,missed:missed,stage:c.stage||'nouveau',revealed:c.revealed};
+    var sc=screenOn(offer)?screenCand(offer,c):null;
+    return {idx:idx,name:c.name,email:c.email,text:c.text,total:s.total,matched:s.matched,missed:missed,stage:c.stage||'nouveau',revealed:c.revealed,sc:sc,key:(sc&&sc.score!==null)?sc.score:null};
   });
-  ranked.sort(function(a,b){return b.total-a.total;});
+  var dups=screenOn(offer)?findDuplicates(offer):{};
+  var fq=(rankFilter.q||'').trim().toLowerCase();
+  ranked=ranked.filter(function(r){
+    if(fq&&(r.name+' '+r.text).toLowerCase().indexOf(fq)<0)return false;
+    if(rankFilter.min&&(r.key===null||r.key<rankFilter.min))return false;
+    if(rankFilter.dup&&!dups[r.idx])return false;
+    return true;
+  });
+  ranked.sort(function(a,b){return (b.key!==null&&a.key!==null)?(b.key-a.key):(b.total-a.total);});
   var maxScore=ranked.length?ranked[0].total:0;
 
   var html='<div class="kanban">';
@@ -2439,7 +2499,7 @@ function renderRanking(){
       html+='<div class="kb-card" draggable="true" ondragstart="dragCandidate(event,'+r.idx+')">';
       html+='<div style="display:flex;justify-content:space-between;align-items:start;gap:6px;">';
       html+='<div style="display:flex;align-items:center;gap:8px;">'+cardAvatar+'<div class="cand-name" style="font-size:13px;">'+displayName+verifBadge+'</div></div>';
-      html+='<div class="kb-score">'+r.total+' pts</div>';
+      html+='<div class="kb-score">'+(r.key!==null?r.key+'/100':r.total+' pts')+'</div>';
       html+='</div>';
       if(offer.anonymousMode&&!r.revealed){
         html+='<button class="reveal-btn" onclick="event.stopPropagation();revealCandidate('+r.idx+')">👁 Révéler l\'identité</button>';
@@ -2463,6 +2523,8 @@ function renderRanking(){
       if(cRec.autoRuleApplied){
         html+='<div class="scorecard-chip" style="background:#fef6e0;color:#b45309;">🤖 Auto : '+esc(cRec.autoRuleApplied)+'</div>';
       }
+      if(dups[r.idx])html+='<div class="scorecard-chip" style="background:#fde8e6;color:#e6473a;">⚠️ Doublon : '+esc(dups[r.idx].why)+'</div>';
+      if(r.sc)html+='<div class="kb-actions" onclick="event.stopPropagation()"><button class="kb-act-btn" onclick="openScreenReport('+r.idx+')">📊 Rapport d\'analyse</button></div>';
       html+='<div class="kb-actions" onclick="event.stopPropagation()">';
       html+='<button class="kb-act-btn" onclick="openInterviewForm('+r.idx+')">📅 Entretien</button>';
       html+='<button class="kb-act-btn" onclick="openScorecardForm('+r.idx+')">⭐ Évaluer</button>';
@@ -3299,6 +3361,7 @@ function renderFndFeatures(){
     html+='<div class="feat-row"><label>Ask Candidax (IA)</label><input type="checkbox" id="fp_'+p+'_askCandidax" '+(f.askCandidax?'checked':'')+'></div>';
     html+='<div class="feat-row"><label>Automatisations (SI/ALORS)</label><input type="checkbox" id="fp_'+p+'_automations" '+(f.automations?'checked':'')+'></div>';
     html+='<div class="feat-row"><label>Entretiens audio/vidéo</label><input type="checkbox" id="fp_'+p+'_videoInterviews" '+(f.videoInterviews?'checked':'')+'></div>';
+    html+='<div class="feat-row"><label>Scoring pondéré / rapports</label><input type="checkbox" id="fp_'+p+'_cvScreening" '+(f.cvScreening?'checked':'')+'></div>';
     html+='</div>';
   });
   html+='</div>';
@@ -3322,7 +3385,8 @@ function saveFeatCfg(){
       anonymousHiring:G('fp_'+p+'_anonymousHiring').checked,
       askCandidax:G('fp_'+p+'_askCandidax').checked,
       automations:G('fp_'+p+'_automations').checked,
-      videoInterviews:G('fp_'+p+'_videoInterviews').checked
+      videoInterviews:G('fp_'+p+'_videoInterviews').checked,
+      cvScreening:G('fp_'+p+'_cvScreening').checked
     };
   });
   syncAiPlansFromFeatures();
@@ -4154,6 +4218,125 @@ function toggleCam(){
   G('camBtn').classList.toggle('off',!on);
 }
 
+/*CDX-SCREEN-START — Candidax CV Screening : extraction, scoring pondéré explicable, doublons, rapport*/
+var SCREEN_DEFAULT_W={tech:35,exp:25,edu:20,lang:10,other:10};
+var SCREEN_LANGS=[['fr','Français',/fran[cç]ais|french/],['en','Anglais',/anglais|english/],['zh','Mandarin',/mandarin|chinois|chinese/],['it','Italien',/italien|italian/],['de','Allemand',/allemand|german|deutsch/],['ja','Japonais',/japonais|japanese/],['ko','Coréen',/cor[ée]en|korean/],['ar','Arabe',/arabe|arabic/],['es','Espagnol',/espagnol|spanish/],['pt','Portugais',/portugais|portuguese/]];
+var SCREEN_EDU=[[0,'Non exigée'],[1,'Baccalauréat'],[2,'Bac+2 (BTS/DUT)'],[3,'Licence / Bachelor'],[4,'Master / Ingénieur'],[5,'Doctorat']];
+var SCREEN_EDU_RE=[[5,/doctorat|ph\.?d\b/],[4,/\bmaster\b|ing[ée]nieur|\bmba\b|bac\s*\+\s*[45]\b|\bm[12]\b|engineer/],[3,/licence|bachelor|bac\s*\+\s*3\b|\bl3\b/],[2,/\bbts\b|\bdut\b|deug|bac\s*\+\s*2\b|associate/],[1,/baccalaur[ée]at|\bbac\b|high school/]];
+var SCREEN_SKILLS=['excel','word','powerpoint','outlook','sage','ciel','saari','sap','odoo','quickbooks','python','javascript','typescript','java','php','c#','c++','sql','mysql','postgresql','mongodb','react','angular','vue','node.js','django','laravel','html','css','git','docker','linux','aws','azure','power bi','tableau','photoshop','illustrator','figma','autocad','comptabilité','comptabilite','paie','fiscalité','audit','gestion de projet','scrum','agile','marketing','seo','communication','vente','négociation','logistique','supply chain','management','recrutement','service client','anglais technique','analyse de données','machine learning','excel avancé','budget','trésorerie','gestion de stock','maintenance','électricité','mécanique','soudure','sécurité','ohada','ifrs','crm','erp'];
+function scrWord(text,w){w=(w||'').trim().toLowerCase();if(!w)return false;return (text||'').toLowerCase().indexOf(w)>=0;}
+function cvYears(raw){
+  var t=(raw||'').toLowerCase(),best=0,m;
+  var re1=/(\d{1,2})\s*\+?\s*(?:ans?|années?|annees?|years?)\s+(?:d['’]\s*)?(?:exp[ée]rience|of experience|experience)/g;
+  while((m=re1.exec(t)))best=Math.max(best,+m[1]);
+  var re2=/exp[ée]rience[^.\n]{0,25}?(\d{1,2})\s*(?:ans?|années?|annees?|years?)/g;
+  while((m=re2.exec(t)))best=Math.max(best,+m[1]);
+  var now=new Date().getFullYear(),iv=[],re3=/((?:19|20)\d{2})\s*(?:-|–|—|à|\/|to)\s*((?:19|20)\d{2}|pr[ée]sent|aujourd|actuel|now|current)/g;
+  while((m=re3.exec(t))){
+    var ls=t.lastIndexOf('\n',m.index),le=t.indexOf('\n',m.index),ctx=t.slice(ls<0?0:ls,le<0?t.length:le);
+    if(/licence|master|dipl[oô]m|baccalaur|universit|[ée]cole|\bbts\b|\bdut\b|bachelor|degree|formation|lyc[ée]e/.test(ctx)&&!/poste|stage|travail|emploi|soci[ée]t[ée]|entreprise/.test(ctx))continue;
+    var a=+m[1],b=/^\d/.test(m[2])?+m[2]:now;if(b>=a&&b-a<=45&&a<=now)iv.push([a,b]);
+  }
+  iv.sort(function(x,y){return x[0]-y[0];});var span=0,cs=null,ce=null;
+  iv.forEach(function(v){if(cs===null){cs=v[0];ce=v[1];}else if(v[0]<=ce){ce=Math.max(ce,v[1]);}else{span+=ce-cs;cs=v[0];ce=v[1];}});
+  if(cs!==null)span+=ce-cs;
+  return Math.min(45,Math.max(best,span));
+}
+function cvProfile(raw){
+  var t=(raw||'').toLowerCase(),p={years:cvYears(raw),edu:0,langs:[],skills:[],email:'',phone:''};
+  for(var i=0;i<SCREEN_EDU_RE.length;i++){if(SCREEN_EDU_RE[i][1].test(t)){p.edu=SCREEN_EDU_RE[i][0];break;}}
+  SCREEN_LANGS.forEach(function(l){if(l[2].test(t))p.langs.push(l[0]);});
+  SCREEN_SKILLS.forEach(function(s){if(t.indexOf(s)>=0&&p.skills.indexOf(s)<0)p.skills.push(s);});
+  var em=(raw||'').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);if(em)p.email=em[0];
+  var ph=(raw||'').match(/(?:\+|00)?\d[\d\s().-]{7,16}\d/);if(ph)p.phone=ph[0].replace(/\D/g,'');
+  return p;
+}
+function offerReq(o){var r=o.req||{};return{minYears:+r.minYears||0,edu:+r.edu||0,langs:r.langs||[],other:r.other||[],w:Object.assign({},SCREEN_DEFAULT_W,r.w||{})};}
+function langName(code){var l=SCREEN_LANGS.find(function(x){return x[0]===code;});return l?l[1]:code;}
+function eduName(n){var e=SCREEN_EDU.find(function(x){return x[0]===n;});return e?e[1]:'—';}
+// Score 0-100 sur critères PROFESSIONNELS uniquement (jamais âge, sexe, nationalité, religion, origine…)
+function screenCand(offer,c){
+  var req=offerReq(offer),text=c.text||'',p=cvProfile(text),parts=[];
+  var kws=(offer.keywords||[]).filter(function(k){return (k.word||'').trim();});
+  var hit=[],miss=[];
+  if(kws.length){var tot=0,got=0;kws.forEach(function(k){var pts=k.pts>0?k.pts:1;tot+=pts;if(scrWord(text,k.word)){got+=pts;hit.push(k.word);}else miss.push(k.word);});
+    parts.push({key:'tech',label:'Compétences techniques',w:req.w.tech,s:got/tot,why:hit.length+' critère(s) sur '+kws.length+' trouvé(s)'+(miss.length?' — manque : '+miss.join(', '):'')});}
+  if(req.minYears>0)parts.push({key:'exp',label:'Expérience professionnelle',w:req.w.exp,s:Math.min(1,p.years/req.minYears),why:(p.years?p.years+' an(s) détecté(s)':'Expérience non détectée')+' pour '+req.minYears+' an(s) demandé(s)'});
+  if(req.edu>0){var s=p.edu>=req.edu?1:(p.edu===req.edu-1&&p.edu>0?.5:0);
+    parts.push({key:'edu',label:'Formation',w:req.w.edu,s:s,why:(p.edu?eduName(p.edu):'Diplôme non détecté')+' — niveau demandé : '+eduName(req.edu)});}
+  if(req.langs.length){var f=req.langs.filter(function(l){return p.langs.indexOf(l)>=0;});
+    parts.push({key:'lang',label:'Langues',w:req.w.lang,s:f.length/req.langs.length,why:f.length+' langue(s) sur '+req.langs.length+' : '+(f.length?f.map(langName).join(', '):'aucune détectée')});}
+  var oth=(req.other||[]).filter(function(x){return (x||'').trim();});
+  if(oth.length){var of=oth.filter(function(x){return scrWord(text,x);});
+    parts.push({key:'other',label:'Autres exigences',w:req.w.other,s:of.length/oth.length,why:of.length+' sur '+oth.length+(of.length<oth.length?' — manque : '+oth.filter(function(x){return of.indexOf(x)<0;}).join(', '):'')});}
+  var W=parts.reduce(function(a,x){return a+(x.w>0?x.w:0);},0);
+  if(!parts.length||W<=0)return{score:null,parts:[],profile:p,hit:hit,miss:miss};
+  var total=0;parts.forEach(function(x){x.pts=Math.round((x.w>0?x.w:0)/W*x.s*1000)/10;x.share=Math.round((x.w>0?x.w:0)/W*100);total+=x.pts;});
+  return{score:Math.round(total),parts:parts,profile:p,hit:hit,miss:miss};
+}
+function screenOn(offer){return hasFeature('cvScreening');}
+// Doublons : même e-mail, même téléphone, ou texte quasi identique
+function findDuplicates(offer){
+  var res={},list=offer.candidates.map(function(c,i){var t=(c.text||'').toLowerCase().replace(/[^a-z0-9àâäéèêëîïôöùûüç ]/g,' ').split(/\s+/).filter(Boolean);
+    return{i:i,em:(c.email||'').toLowerCase(),ph:((c.phone||cvProfile(c.text||'').phone)||'').replace(/\D/g,'').slice(-8),set:new Set(t),n:t.length};});
+  for(var a=0;a<list.length;a++)for(var b=a+1;b<list.length;b++){
+    var x=list[a],y=list[b],why='';
+    if(x.em&&x.em===y.em)why='même e-mail';
+    else if(x.ph.length>=8&&x.ph===y.ph)why='même téléphone';
+    else if(x.n>30&&y.n>30){var inter=0;x.set.forEach(function(w){if(y.set.has(w))inter++;});var uni=x.set.size+y.set.size-inter;if(inter/uni>0.85)why='CV quasi identique';}
+    if(why){if(!res[x.i])res[x.i]={with:y.i,why:why};if(!res[y.i])res[y.i]={with:x.i,why:why};}
+  }
+  return res;
+}
+/* ----- panneau de configuration ----- */
+function renderScreenConfig(offer){
+  var r=offerReq(offer),h='<div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Le score sur 100 combine les critères ci-dessous. Les poids sont relatifs : un critère non renseigné est ignoré et les autres sont rééquilibrés. Le classement est une <b>aide à la décision</b> — la décision finale reste humaine. Seuls des critères professionnels sont évalués.</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;">';
+  [['tech','Compétences'],['exp','Expérience'],['edu','Formation'],['lang','Langues'],['other','Autres']].forEach(function(k){
+    h+='<div class="field" style="margin:0"><label style="font-size:11.5px;font-weight:600">'+k[1]+' (poids)</label><input type="number" min="0" max="100" id="scW_'+k[0]+'" class="inp" value="'+r.w[k[0]]+'"></div>';});
+  h+='</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">';
+  h+='<div class="field" style="margin:0"><label style="font-size:11.5px;font-weight:600">Années d\'expérience minimum</label><input type="number" min="0" max="40" id="scMinY" class="inp" value="'+r.minYears+'"></div>';
+  h+='<div class="field" style="margin:0"><label style="font-size:11.5px;font-weight:600">Niveau de formation demandé</label><select id="scEdu" class="inp">'+SCREEN_EDU.map(function(e){return '<option value="'+e[0]+'"'+(r.edu===e[0]?' selected':'')+'>'+e[1]+'</option>';}).join('')+'</select></div></div>';
+  h+='<div style="margin-bottom:12px;"><label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:6px;">Langues exigées</label><div style="display:flex;flex-wrap:wrap;gap:8px;">'+
+    SCREEN_LANGS.map(function(l){return '<label style="display:flex;gap:5px;align-items:center;font-size:12.5px;"><input type="checkbox" class="scLang" value="'+l[0]+'"'+(r.langs.indexOf(l[0])>=0?' checked':'')+'>'+l[1]+'</label>';}).join('')+'</div></div>';
+  h+='<div class="field"><label style="font-size:11.5px;font-weight:600">Autres exigences (mots-clés séparés par des virgules)</label><input type="text" id="scOther" class="inp" placeholder="permis B, disponible immédiatement…" value="'+esc((r.other||[]).join(', '))+'"></div>';
+  h+='<button class="btn small amber" onclick="saveScreenConfig()">Enregistrer et recalculer</button>';
+  return h;
+}
+function saveScreenConfig(){
+  var o=offersDB.find(function(x){return x.id===currentOfferId;});if(!o)return;var w={};
+  ['tech','exp','edu','lang','other'].forEach(function(k){var v=parseInt(G('scW_'+k).value,10);w[k]=isNaN(v)||v<0?0:Math.min(100,v);});
+  o.req={w:w,minYears:Math.max(0,parseInt(G('scMinY').value,10)||0),edu:parseInt(G('scEdu').value,10)||0,
+    langs:Array.prototype.map.call(document.querySelectorAll('.scLang:checked'),function(e){return e.value;}),
+    other:G('scOther').value.split(',').map(function(s){return s.trim();}).filter(Boolean)};
+  saveAll();renderRanking();cdxToastMsg('✓ Scoring mis à jour');
+}
+/* ----- filtres ----- */
+var rankFilter={q:'',min:0,dup:false};
+function setRankFilter(k,v){rankFilter[k]=v;renderRanking();}
+function renderRankFilters(){
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">'+
+   '<input class="inp" style="flex:1;min-width:160px;" placeholder="🔍 Rechercher (nom, compétence, texte du CV)…" value="'+esc(rankFilter.q)+'" oninput="setRankFilter(\'q\',this.value)">'+
+   '<select class="inp" style="width:auto;" onchange="setRankFilter(\'min\',+this.value)">'+[0,40,60,75].map(function(n){return '<option value="'+n+'"'+(rankFilter.min===n?' selected':'')+'>'+(n?'Score ≥ '+n:'Tous les scores')+'</option>';}).join('')+'</select>'+
+   '<label style="display:flex;gap:5px;align-items:center;font-size:12.5px;"><input type="checkbox" '+(rankFilter.dup?'checked':'')+' onchange="setRankFilter(\'dup\',this.checked)">Doublons seulement</label></div>';
+}
+/* ----- rapport individuel ----- */
+function openScreenReport(idx){
+  var o=offersDB.find(function(x){return x.id===currentOfferId;});if(!o)return;var c=o.candidates[idx];if(!c)return;
+  var s=screenCand(o,c),dup=findDuplicates(o)[idx],p=s.profile,name=(o.anonymousMode&&!c.revealed)?'Candidat '+String.fromCharCode(65+(idx%26)):esc(c.name);
+  var col=s.score===null?'#9aa0b6':(s.score>=70?'#0f9d63':(s.score>=45?'#d4af37':'#e6473a'));
+  var h='<div id="reportPrint"><div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;"><div style="width:68px;height:68px;border-radius:50%;background:conic-gradient('+col+' '+(s.score||0)+'%,#e6e5f0 0);display:grid;place-items:center;flex:none;"><b style="width:54px;height:54px;border-radius:50%;background:var(--surface,#fff);display:grid;place-items:center;font-size:18px;">'+(s.score===null?'—':s.score)+'</b></div><div><h3 style="font-family:Fraunces,serif;font-size:19px;margin:0;">'+name+'</h3><div style="font-size:12px;color:var(--muted);">Rapport d\'analyse — '+esc(o.title)+' · '+new Date().toLocaleDateString('fr-FR')+'</div></div></div>';
+  if(dup)h+='<div class="err-msg" style="display:block;margin-bottom:12px;">⚠️ Doublon possible avec « '+esc(o.candidates[dup.with].name)+' » ('+dup.why+').</div>';
+  if(s.score===null)h+='<div class="empty-state">Aucun critère de scoring défini. Ouvrez « Scoring pondéré » sur l\'offre.</div>';
+  s.parts.forEach(function(x){h+='<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>'+x.label+' <span style="color:var(--muted);font-weight:400;">(poids '+x.share+' %)</span></span><span>'+x.pts+' / '+x.share+'</span></div><div style="height:8px;background:var(--line,#e6e5f0);border-radius:6px;overflow:hidden;margin:5px 0;"><div style="height:100%;width:'+Math.round(x.s*100)+'%;background:'+(x.s>=.7?'#0f9d63':(x.s>=.4?'#d4af37':'#e6473a'))+';"></div></div><div style="font-size:12px;color:var(--muted);">'+esc(x.why)+'</div></div>';});
+  h+='<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:6px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Profil extrait du CV</div><div style="font-size:12.5px;line-height:1.7;">'+
+    '<b>Expérience :</b> '+(p.years?p.years+' an(s)':'non détectée')+' · <b>Formation :</b> '+(p.edu?eduName(p.edu):'non détectée')+' · <b>Langues :</b> '+(p.langs.length?p.langs.map(langName).join(', '):'non détectées')+'<br><b>Compétences repérées :</b> '+(p.skills.length?p.skills.map(function(k){return '<span class="tag">'+esc(k)+'</span>';}).join(' '):'aucune du dictionnaire')+'</div></div>';
+  h+='<p style="font-size:11px;color:var(--muted);margin-top:12px;">Ce score est une aide à la décision calculée automatiquement à partir du texte du CV et des critères définis par l\'entreprise. Il n\'utilise ni l\'âge, ni le sexe, ni la nationalité, ni la religion, ni l\'origine. La décision finale appartient au recruteur.</p></div>';
+  G('screenReportBody').innerHTML=h;G('screenReportOverlay').classList.add('show');
+}
+function printScreenReport(){document.body.classList.add('print-report');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('print-report');},400);},50);}
+/*CDX-SCREEN-END*/
+
 /*CDX-APPLY-START — Candidax Apply : synchronisation Supabase, lien/QR, page publique*/
 var _sync={pushed:{},timer:null,poll:null,errShown:false};
 function cdxUuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});}
@@ -4567,5 +4750,69 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 /*CDX-THEME-JS-END*/</script>
+<script>/*CDX-3DJS-START*/
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,
+     weak=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||(navigator.deviceMemory&&navigator.deviceMemory<=2),
+     coarse=matchMedia('(hover:none)').matches;
+ /* ---------- Flèches de retour ---------- */
+ var SVG='<span class="bk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>';
+ function deco(el){
+  if(el.__bk)return;var t=(el.textContent||'').trim();if(t.charAt(0)!=='←')return;
+  el.__bk=1;t=t.replace(/^←\s*/,'');el.classList.add('back-link');el.innerHTML=SVG+'<span class="bk-tx"></span>';el.lastChild.textContent=t;
+  el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',t);
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});
+ }
+ function scan(root){(root||document).querySelectorAll('.back-link,a[href="/index.html"]').forEach(function(e){e.__bk=e.querySelector&&e.querySelector('.bk-ic')?1:e.__bk;deco(e);});}
+ new MutationObserver(function(ms){ms.forEach(function(m){
+   if(m.type==='characterData'){var p=m.target.parentNode;if(p&&p.closest){var b=p.closest('.back-link,a[href="/index.html"]');if(b&&!b.querySelector('.bk-ic')){b.__bk=0;deco(b);}}return;}
+   m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('.back-link,a[href="/index.html"]')){deco(n);}scan(n);}});
+   if(m.target&&m.target.classList&&m.target.classList.contains('back-link')&&!m.target.querySelector('.bk-ic')){m.target.__bk=0;deco(m.target);}
+ });}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ function ready(){scan();}
+ /* glisser depuis le bord gauche = retour (mobile) */
+ var sx=0,sy=0,tr=false;
+ document.addEventListener('touchstart',function(e){var t=e.touches[0];tr=t.clientX<26;sx=t.clientX;sy=t.clientY;},{passive:true});
+ document.addEventListener('touchend',function(e){if(!tr)return;tr=false;var t=e.changedTouches[0];
+  if(t.clientX-sx>80&&Math.abs(t.clientY-sy)<60){var b=document.querySelector('.main-content .back-link');if(b&&b.offsetParent)b.click();}},{passive:true});
+ /* ---------- Décor 3D ---------- */
+ if(reduce||weak){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();return;}
+ var sc=document.createElement('div');sc.id='scene3d';sc.setAttribute('aria-hidden','true');
+ var layer=document.createElement('div');layer.className='layer';sc.appendChild(layer);
+ var defs=[['cube',150,0],['cube',90,1],['ring',240,0],['cube',60,1],['orb',300,0],['ring',140,1],['cube',110,1]];
+ var shapes=defs.map(function(d,i){
+  var s=document.createElement('div');s.className='sh '+d[0]+(d[2]?' opt':'');s.style.setProperty('--s',d[1]+'px');s.style.setProperty('--d',(22+i*5)+'s');s.style.setProperty('--dl',(-i*3)+'s');
+  var sp=document.createElement('div');sp.className='sp';for(var k=1;k<=6;k++){var f=document.createElement('i');f.className='f f'+k;sp.appendChild(f);}
+  s.appendChild(sp);layer.appendChild(s);return s;});
+ function hash(str){var h=7;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h;}
+ var HUES=[250,265,280,45,235,300,205,160,330,20,190,270];
+ function compose(key){
+  var h=hash(key||'home'),hue=HUES[h%HUES.length],g=hue===45||hue===20?18:0;
+  sc.style.setProperty('--c1','hsla('+hue+',80%,62%,.17)');sc.style.setProperty('--c2','hsla('+((hue+50)%360)+',80%,58%,.09)');sc.style.setProperty('--bd','hsla('+hue+',85%,68%,.4)');
+  var W=innerWidth,H=innerHeight;
+  shapes.forEach(function(s,i){var r1=((h>>>(i*3))%97)/97,r2=((h>>>(i*2+1))%89)/89;
+   var side=i%2?0.62+r1*0.34:0.02+r1*0.3;var x=Math.round(W*side),y=Math.round(H*(0.05+r2*0.8));
+   s.style.setProperty('--x',x+'px');s.style.setProperty('--y',y+'px');});
+ }
+ var mx=0,my=0,sy2=0,raf=0;
+ function tick(){raf=0;layer.style.transform='translate3d('+(mx*-18).toFixed(1)+'px,'+(my*-12-sy2*0.06).toFixed(1)+'px,0) rotateY('+(mx*6).toFixed(2)+'deg) rotateX('+(my*-4).toFixed(2)+'deg)';}
+ function req(){if(!raf)raf=requestAnimationFrame(tick);}
+ if(!coarse)document.addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;req();},{passive:true});
+ else if(window.DeviceOrientationEvent&&!/iPhone|iPad/.test(navigator.userAgent))window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;mx=Math.max(-.5,Math.min(.5,e.gamma/60));my=Math.max(-.5,Math.min(.5,(e.beta-45)/90));req();},{passive:true});
+ addEventListener('scroll',function(){sy2=scrollY;req();},{passive:true});
+ document.addEventListener('visibilitychange',function(){sc.style.display=document.hidden?'none':'';});
+ function viewKey(){var a=document.querySelector('#sbNav .sb-nav.active');var pa=document.getElementById('pageApp');
+  if(pa&&!pa.classList.contains('hidden'))return (a?a.id:'app')+((window.currentOfferId&&a&&a.id==='snEOff')?'-'+window.currentOfferId:'');
+  var ap=document.getElementById('pageApply');if(ap&&!ap.classList.contains('hidden'))return 'apply';
+  return 'auth';}
+ var last='';function upd(){var k=viewKey();if(k!==last){last=k;compose(k);}}
+ function boot(){document.body.insertBefore(sc,document.body.firstChild);ready();upd();
+  var nav=document.getElementById('sbNav');if(nav)new MutationObserver(upd).observe(nav,{attributes:true,subtree:true,attributeFilter:['class']});
+  var mc=document.getElementById('mainContent');if(mc)new MutationObserver(upd).observe(mc,{childList:true});
+  ['pageApp','pageApply','pageAuth'].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(upd).observe(e,{attributes:true,attributeFilter:['class']});});
+  addEventListener('resize',function(){compose(last);});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+/*CDX-3DJS-END*/</script>
 </body>
 </html>
