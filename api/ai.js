@@ -75,58 +75,137 @@ const PROVIDERS = {
   openai: { call: callOpenAI, envKey: 'OPENAI_API_KEY' }
 };
 
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://pgepwkurvzptmcoxvpma.supabase.co';
+// La clé anon est publique par conception (déjà dans app.html) ; elle sert uniquement à interroger Supabase.
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnZXB3a3VydnpwdG1jb3h2cG1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NDUxMzUsImV4cCI6MjEwMzMyMTEzNX0.raTuycDw5XkjF7tW991tATH_at-kX8De7onFKyFcFuI';
+
+const MODEL_RE = /^[A-Za-z0-9._:\-]{1,64}$/;
+const MAX_BODY_CHARS = 60000;   // taille totale des messages + system
+const MAX_MESSAGES = 30;
+const MAX_TOKENS = 2000;
+const RATE_MAX = 20;            // requêtes / minute / utilisateur (par instance)
+const rate = new Map();
+
+function allowedOrigin(req) {
+  const o = req.headers.origin;
+  if (!o) return null;
+  const host = req.headers.host;
+  try { if (new URL(o).host === host) return o; } catch (e) {}
+  const extra = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+  return extra.indexOf(o) >= 0 ? o : null;
+}
+
+function rateLimited(uid) {
+  const now = Date.now();
+  const arr = (rate.get(uid) || []).filter(t => now - t < 60000);
+  if (arr.length >= RATE_MAX) { rate.set(uid, arr); return true; }
+  arr.push(now); rate.set(uid, arr);
+  if (rate.size > 5000) { for (const k of rate.keys()) { if (!(rate.get(k) || []).length) rate.delete(k); } }
+  return false;
+}
+
+async function verifyUser(token) {
+  const r = await fetch(SUPABASE_URL + '/auth/v1/user', {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
+  });
+  if (!r.ok) return null;
+  const u = await r.json();
+  return u && u.id ? u : null;
+}
+
+async function isFounder(token, uid) {
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/profiles?select=role&id=eq.' + encodeURIComponent(uid), {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
+    });
+    const j = await r.json();
+    return Array.isArray(j) && j[0] && j[0].role === 'founder';
+  } catch (e) { return false; }
+}
+
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+  // CORS : uniquement la même origine (ou ALLOWED_ORIGINS)
+  const origin = allowedOrigin(req);
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
   }
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Cache-Control', 'no-store');
 
+  if (req.method === 'OPTIONS') return res.status(origin ? 204 : 403).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ error: { message: 'Méthode non autorisée' } });
   }
+  if (req.headers.origin && !origin) {
+    return res.status(403).json({ error: { message: 'Origine non autorisée' } });
+  }
 
-  // Vercel parse déjà le JSON automatiquement dans req.body, mais on sécurise
-  // au cas où il arriverait encore sous forme de texte brut.
+  // Authentification obligatoire : jeton de session Supabase
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!token) return res.status(401).json({ error: { message: 'Connexion requise' } });
+  let user = null;
+  try { user = await verifyUser(token); } catch (e) {}
+  if (!user) return res.status(401).json({ error: { message: 'Session invalide ou expirée' } });
+  if (rateLimited(user.id)) {
+    return res.status(429).json({ error: { message: 'Trop de requêtes, réessayez dans une minute.' } });
+  }
+
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); }
     catch (e) { return res.status(400).json({ error: { message: 'Corps de requête invalide' } }); }
   }
-  body = body || {};
+  body = body && typeof body === 'object' ? body : {};
 
-  const providerKey = (body.provider || 'anthropic').toLowerCase();
-  const provider = PROVIDERS[providerKey];
-
+  const providerKey = String(body.provider || 'anthropic').toLowerCase();
+  const provider = Object.prototype.hasOwnProperty.call(PROVIDERS, providerKey) ? PROVIDERS[providerKey] : null;
   if (!provider) {
-    return res.status(400).json({ error: { message: 'Fournisseur IA inconnu : ' + providerKey } });
+    return res.status(400).json({ error: { message: 'Fournisseur IA inconnu' } });
   }
 
-  // Priorité à la clé envoyée par le front-end (configurée dans l'app),
-  // sinon on retombe sur la variable d'environnement Vercel (méthode alternative).
-  const apiKey = body.apiKey || process.env[provider.envKey];
+  // Validation des entrées
+  const model = body.model == null || body.model === '' ? undefined : String(body.model);
+  if (model !== undefined && !MODEL_RE.test(model)) {
+    return res.status(400).json({ error: { message: 'Nom de modèle invalide' } });
+  }
+  const msgs = Array.isArray(body.messages) ? body.messages : null;
+  if (!msgs || !msgs.length || msgs.length > MAX_MESSAGES) {
+    return res.status(400).json({ error: { message: 'Messages invalides' } });
+  }
+  let total = typeof body.system === 'string' ? body.system.length : 0;
+  const clean = [];
+  for (const m of msgs) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') {
+      return res.status(400).json({ error: { message: 'Message invalide' } });
+    }
+    total += m.content.length;
+    clean.push({ role: m.role, content: m.content });
+  }
+  if (total > MAX_BODY_CHARS) {
+    return res.status(413).json({ error: { message: 'Requête trop volumineuse' } });
+  }
+  const system = typeof body.system === 'string' ? body.system : '';
+  const max_tokens = Math.min(Math.max(parseInt(body.max_tokens, 10) || 1500, 1), MAX_TOKENS);
 
+  // Clé : celle de l'environnement Vercel ; une clé fournie dans la requête
+  // n'est acceptée que du fondateur (test de connexion depuis ses paramètres).
+  let apiKey = process.env[provider.envKey];
+  if (body.apiKey && typeof body.apiKey === 'string' && body.apiKey.length < 300) {
+    if (await isFounder(token, user.id)) apiKey = body.apiKey;
+  }
   if (!apiKey) {
     return res.status(500).json({
-      error: {
-        message: 'Clé API ' + providerKey + ' non configurée. Ajoutez-la dans ⚙️ Paramètres → Configuration IA, ou dans les variables d\'environnement Vercel (' + provider.envKey + ').'
-      }
+      error: { message: 'Clé API ' + providerKey + ' non configurée (variable Vercel ' + provider.envKey + ' ou clé du fondateur dans Paramètres).' }
     });
   }
 
   try {
-    const result = await provider.call({
-      apiKey,
-      model: body.model,
-      system: body.system,
-      messages: body.messages,
-      max_tokens: body.max_tokens
-    });
+    const result = await provider.call({ apiKey, model, system, messages: clean, max_tokens });
     return res.status(200).json(result);
   } catch (err) {
-    return res.status(500).json({ error: { message: 'Erreur réseau : ' + err.message } });
+    return res.status(502).json({ error: { message: 'Erreur du fournisseur IA' } });
   }
 }

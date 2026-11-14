@@ -29,6 +29,7 @@ alter table profiles add column if not exists verification_note text;
 -- produit (comme le mot de passe fondateur lui-même) : elle devra être
 -- remplacée par une vraie authentification d'administrateur avant une
 -- mise en production à plus grande échelle.
+drop policy if exists "Mise a jour large (revue fondateur, MVP)" on profiles;
 create policy "Mise a jour large (revue fondateur, MVP)"
   on profiles for update
   using (true)
@@ -41,18 +42,22 @@ insert into storage.buckets (id, name, public)
 values ('avatars', 'avatars', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Photos de profil lisibles par tous" on storage.objects;
 create policy "Photos de profil lisibles par tous"
   on storage.objects for select
   using (bucket_id = 'avatars');
 
+drop policy if exists "Un utilisateur depose sa propre photo (dossier = son id)" on storage.objects;
 create policy "Un utilisateur depose sa propre photo (dossier = son id)"
   on storage.objects for insert
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
+drop policy if exists "Un utilisateur remplace sa propre photo" on storage.objects;
 create policy "Un utilisateur remplace sa propre photo"
   on storage.objects for update
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 
+drop policy if exists "Un utilisateur supprime sa propre photo" on storage.objects;
 create policy "Un utilisateur supprime sa propre photo"
   on storage.objects for delete
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);

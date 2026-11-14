@@ -167,3 +167,13 @@ Depuis le pipeline, une entreprise peut lancer un **entretien vidéo** ou un **a
 - **Emails automatiques et calendrier** (confirmation de candidature, relances, Google Calendar/Zoom) ne sont pas branchés : ça demande un service externe (SMTP/Resend, OAuth Google/Microsoft) que tu n'as pas encore configuré.
 - **Retirer un membre d'une équipe** n'est pas encore possible (seulement inviter/lister).
 - Le modèle de confiance de l'espace fondateur reste volontairement simple à ce stade (voir les commentaires dans `supabase-schema-7-founder-auth.sql`).
+
+## 🔐 Sécurité (script 11)
+
+1. Dans Supabase → SQL Editor, lancez dans l'ordre les scripts 1 à 10, puis **`supabase-schema-11-security.sql`**.
+2. Ce script : verrouille les profils (RLS + colonnes publiques seulement), empêche l'auto-promotion de rôle ou d'organisation, protège les codes d'invitation, limite les candidatures (25/min/offre), ajoute le journal d'audit (lecture fondateur) et les fonctions RGPD (export, suppression, purge).
+3. **Vercel → Settings → Environment Variables** : ajoutez `ANTHROPIC_API_KEY` (et/ou `OPENAI_API_KEY`). `/api/ai` exige désormais une session connectée, limite à 20 requêtes/min/utilisateur, 2000 tokens et 60 000 caractères. Seul le fondateur peut fournir sa propre clé depuis les Paramètres. Optionnel : `ALLOWED_ORIGINS` (liste d'origines séparées par des virgules).
+4. `vercel.json` ajoute CSP, HSTS, nosniff, Referrer-Policy et Permissions-Policy (caméra/micro autorisés pour les appels).
+5. Dans l'app : Journal d'audit (fondateur), « Confidentialité & données » (export, suppression de compte, purge de rétention).
+
+Limite connue : l'état des abonnements est encore stocké côté navigateur ; il ne sera inviolable qu'avec des paiements vérifiés côté serveur.

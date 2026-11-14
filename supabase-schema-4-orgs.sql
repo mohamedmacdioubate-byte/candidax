@@ -42,16 +42,19 @@ create table if not exists org_invites (
 
 alter table org_invites enable row level security;
 
+drop policy if exists "Un code est lisible par tous (nécessaire pour rejoindre)" on org_invites;
 create policy "Un code est lisible par tous (nécessaire pour rejoindre)"
   on org_invites for select
   using (true);
 
+drop policy if exists "Un membre de l'organisation peut créer un code pour SON organisation" on org_invites;
 create policy "Un membre de l'organisation peut créer un code pour SON organisation"
   on org_invites for insert
   with check (
     org_id in (select org_id from profiles where id = auth.uid())
   );
 
+drop policy if exists "Un membre de l'organisation peut révoquer un code de SON organisation" on org_invites;
 create policy "Un membre de l'organisation peut révoquer un code de SON organisation"
   on org_invites for delete
   using (

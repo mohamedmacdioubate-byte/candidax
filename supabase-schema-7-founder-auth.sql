@@ -20,6 +20,7 @@ drop policy if exists "Mise a jour large (revue fondateur, MVP)" on profiles;
 -- "Un utilisateur modifie son propre profil"), et un compte marqué
 -- is_founder peut modifier N'IMPORTE QUEL profil (nécessaire pour
 -- approuver les vérifications, gérer les comptes, etc.)
+drop policy if exists "Le fondateur peut modifier n'importe quel profil" on profiles;
 create policy "Le fondateur peut modifier n'importe quel profil"
   on profiles for update
   using (

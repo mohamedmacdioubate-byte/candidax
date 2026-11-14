@@ -780,7 +780,7 @@ html[data-theme=dark] .auth-wrap,html[data-theme=dark] .pay-gate{background:radi
         </div>
         <div class="field">
           <label id="passLabel">Mot de passe</label>
-          <input type="password" id="passIn" placeholder="Minimum 6 caractères" onkeydown="if(event.key==='Enter')handleAuth()">
+          <input type="password" id="passIn" placeholder="8 caractères min., lettres et chiffres" onkeydown="if(event.key==='Enter')handleAuth()">
         </div>
         <button class="btn full" id="authSubmit" onclick="handleAuth()">Se connecter</button>
         <div id="roleMergeBox" class="hidden" style="margin-top:12px;padding:14px;background:var(--paper2);border:1px solid var(--line);border-radius:8px;"></div>
@@ -1067,7 +1067,7 @@ var I18N={
     invite_lbl:"Code d'invitation de l'entreprise",invite_hint:"Demande ce code au responsable de ton entreprise sur CANDIDAX (page Équipe).",
     country_lbl_ent:"Pays de l'entreprise",country_lbl_cand:'Ton pays',country_select:'Sélectionner...',city_lbl:'Ville',city_ph:'Ex: Conakry',
     phone_lbl_ent:"Téléphone de l'entreprise",phone_lbl_cand:'Ton téléphone',
-    email_lbl:'Email',pass_lbl:'Mot de passe',pass_ph:'Minimum 6 caractères',
+    email_lbl:'Email',pass_lbl:'Mot de passe',pass_ph:'8 caractères min., lettres et chiffres',
     submit_login:'Se connecter',submit_signup:'Créer mon compte',
     switch_login_prefix:"Déjà un compte ?",switch_login_link:"Se connecter",switch_signup_prefix:"Pas encore de compte ?",switch_signup_link:"Créer un compte"},
   en:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 My job offers',nav_pool:'🧲 Talent pool',nav_analytics:'📈 Analytics',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Subscription',nav_search:'🔍 Available offers',nav_apps:'📁 My applications',nav_profile:'👤 My profile & contact',logout:'⬅ Log out',
@@ -1078,7 +1078,7 @@ var I18N={
     invite_lbl:'Company invite code',invite_hint:"Ask your company's manager for this code on CANDIDAX (Team page).",
     country_lbl_ent:'Company country',country_lbl_cand:'Your country',country_select:'Select...',city_lbl:'City',city_ph:'E.g. Conakry',
     phone_lbl_ent:'Company phone number',phone_lbl_cand:'Your phone number',
-    email_lbl:'Email',pass_lbl:'Password',pass_ph:'Minimum 6 characters',
+    email_lbl:'Email',pass_lbl:'Password',pass_ph:'Minimum 8 characters, letters and digits',
     submit_login:'Log in',submit_signup:'Create my account',
     switch_login_prefix:'Already have an account?',switch_login_link:'Log in',switch_signup_prefix:"Don't have an account yet?",switch_signup_link:'Create one'},
   zh:{nav_dashboard:'📊 仪表盘',nav_offers:'📋 我的招聘信息',nav_pool:'🧲 人才库',nav_analytics:'📈 数据分析',nav_ask:'🤖 Ask Candidax',nav_team:'👥 团队',nav_sub:'💳 订阅',nav_search:'🔍 可用职位',nav_apps:'📁 我的申请',nav_profile:'👤 我的资料与联系方式',logout:'⬅ 退出登录',
@@ -1089,7 +1089,7 @@ var I18N={
     invite_lbl:'企业邀请码',invite_hint:'请向你企业的负责人索取CANDIDAX（团队页面）的邀请码。',
     country_lbl_ent:'企业所在国家',country_lbl_cand:'你的国家',country_select:'请选择...',city_lbl:'城市',city_ph:'例：Conakry',
     phone_lbl_ent:'企业电话',phone_lbl_cand:'你的电话',
-    email_lbl:'邮箱',pass_lbl:'密码',pass_ph:'最少6个字符',
+    email_lbl:'邮箱',pass_lbl:'密码',pass_ph:'至少8个字符，含字母和数字',
     submit_login:'登录',submit_signup:'创建账户',
     switch_login_prefix:'已有账户？',switch_login_link:'登录',switch_signup_prefix:'还没有账户？',switch_signup_link:'创建一个'},
   it:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 Le mie offerte',nav_pool:'🧲 Bacino di talenti',nav_analytics:'📈 Analisi',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Abbonamento',nav_search:'🔍 Offerte disponibili',nav_apps:'📁 Le mie candidature',nav_profile:'👤 Il mio profilo e contatto',logout:'⬅ Disconnettersi',
@@ -1100,7 +1100,7 @@ var I18N={
     invite_lbl:"Codice d'invito dell'azienda",invite_hint:"Chiedi questo codice al responsabile della tua azienda su CANDIDAX (pagina Team).",
     country_lbl_ent:"Paese dell'azienda",country_lbl_cand:'Il tuo paese',country_select:'Seleziona...',city_lbl:'Città',city_ph:'Es: Conakry',
     phone_lbl_ent:"Telefono dell'azienda",phone_lbl_cand:'Il tuo telefono',
-    email_lbl:'Email',pass_lbl:'Password',pass_ph:'Minimo 6 caratteri',
+    email_lbl:'Email',pass_lbl:'Password',pass_ph:'Minimo 8 caratteri, lettere e numeri',
     submit_login:'Accedi',submit_signup:'Crea il mio account',
     switch_login_prefix:'Hai già un account?',switch_login_link:'Accedi',switch_signup_prefix:'Non hai ancora un account?',switch_signup_link:'Creane uno'},
   de:{nav_dashboard:'📊 Dashboard',nav_offers:'📋 Meine Stellenangebote',nav_pool:'🧲 Talentpool',nav_analytics:'📈 Analytik',nav_ask:'🤖 Ask Candidax',nav_team:'👥 Team',nav_sub:'💳 Abonnement',nav_search:'🔍 Verfügbare Stellen',nav_apps:'📁 Meine Bewerbungen',nav_profile:'👤 Mein Profil & Kontakt',logout:'⬅ Abmelden',
@@ -1111,7 +1111,7 @@ var I18N={
     invite_lbl:'Einladungscode des Unternehmens',invite_hint:'Frage deinen Unternehmensverantwortlichen nach diesem Code auf CANDIDAX (Team-Seite).',
     country_lbl_ent:'Land des Unternehmens',country_lbl_cand:'Dein Land',country_select:'Auswählen...',city_lbl:'Stadt',city_ph:'z.B. Conakry',
     phone_lbl_ent:'Telefon des Unternehmens',phone_lbl_cand:'Deine Telefonnummer',
-    email_lbl:'E-Mail',pass_lbl:'Passwort',pass_ph:'Mindestens 6 Zeichen',
+    email_lbl:'E-Mail',pass_lbl:'Passwort',pass_ph:'Mindestens 8 Zeichen, Buchstaben und Ziffern',
     submit_login:'Anmelden',submit_signup:'Konto erstellen',
     switch_login_prefix:'Schon ein Konto?',switch_login_link:'Anmelden',switch_signup_prefix:'Noch kein Konto?',switch_signup_link:'Konto erstellen'},
   ja:{nav_dashboard:'📊 ダッシュボード',nav_offers:'📋 求人一覧',nav_pool:'🧲 人材プール',nav_analytics:'📈 分析',nav_ask:'🤖 Ask Candidax',nav_team:'👥 チーム',nav_sub:'💳 サブスクリプション',nav_search:'🔍 応募可能な求人',nav_apps:'📁 応募履歴',nav_profile:'👤 プロフィールと連絡先',logout:'⬅ ログアウト',
@@ -1122,7 +1122,7 @@ var I18N={
     invite_lbl:'企業の招待コード',invite_hint:'CANDIDAX（チームページ）であなたの企業の担当者にこのコードを尋ねてください。',
     country_lbl_ent:'企業の所在国',country_lbl_cand:'あなたの国',country_select:'選択してください...',city_lbl:'市区町村',city_ph:'例：Conakry',
     phone_lbl_ent:'企業の電話番号',phone_lbl_cand:'あなたの電話番号',
-    email_lbl:'メール',pass_lbl:'パスワード',pass_ph:'6文字以上',
+    email_lbl:'メール',pass_lbl:'パスワード',pass_ph:'8文字以上（英字と数字を含む）',
     submit_login:'ログイン',submit_signup:'アカウントを作成',
     switch_login_prefix:'すでにアカウントをお持ちですか？',switch_login_link:'ログイン',switch_signup_prefix:'アカウントをお持ちでないですか？',switch_signup_link:'作成する'},
   ko:{nav_dashboard:'📊 대시보드',nav_offers:'📋 내 채용공고',nav_pool:'🧲 인재풀',nav_analytics:'📈 분석',nav_ask:'🤖 Ask Candidax',nav_team:'👥 팀',nav_sub:'💳 구독',nav_search:'🔍 지원 가능한 공고',nav_apps:'📁 내 지원 내역',nav_profile:'👤 내 프로필 및 연락처',logout:'⬅ 로그아웃',
@@ -1133,7 +1133,7 @@ var I18N={
     invite_lbl:'기업 초대 코드',invite_hint:'CANDIDAX(팀 페이지)에서 담당자에게 이 코드를 요청하세요.',
     country_lbl_ent:'기업 소재 국가',country_lbl_cand:'당신의 국가',country_select:'선택하세요...',city_lbl:'도시',city_ph:'예: Conakry',
     phone_lbl_ent:'기업 전화번호',phone_lbl_cand:'당신의 전화번호',
-    email_lbl:'이메일',pass_lbl:'비밀번호',pass_ph:'최소 6자',
+    email_lbl:'이메일',pass_lbl:'비밀번호',pass_ph:'최소 8자 (문자와 숫자 포함)',
     submit_login:'로그인',submit_signup:'계정 만들기',
     switch_login_prefix:'이미 계정이 있으신가요?',switch_login_link:'로그인',switch_signup_prefix:'아직 계정이 없으신가요?',switch_signup_link:'계정 만들기'}
 };
@@ -1148,7 +1148,8 @@ var newOfferKws = [{word:'',pts:1}];
 // UTILS
 // ============================================================
 function G(id){return document.getElementById(id);}
-function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"'`]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c];});}
+function escJs(s){return String(s==null?'':s).replace(/[^A-Za-z0-9 _.@-]/g,function(c){return '\\u'+('0000'+c.charCodeAt(0).toString(16)).slice(-4);});}
 
 // ============================================================
 // PHOTO DE PROFIL (candidats ET entreprises) — compression côté
@@ -1343,6 +1344,17 @@ function planFeatLis(plan){
   return html;
 }
 
+// En-têtes d'appel au proxy IA : jeton de session Supabase (obligatoire côté serveur)
+function cdxAuthHeaders(){
+  var h={'Content-Type':'application/json'};
+  if(!sb||!sb.auth||!sb.auth.getSession) return Promise.resolve(h);
+  return sb.auth.getSession().then(function(r){
+    var t=r&&r.data&&r.data.session&&r.data.session.access_token;
+    if(t) h['Authorization']='Bearer '+t;
+    return h;
+  }).catch(function(){ return h; });
+}
+
 // Appel générique au proxy IA (fonction serverless Vercel : /api/ai.js) — fonctionne
 // avec n'importe quel fournisseur configuré par le fondateur (Anthropic, OpenAI, ...).
 // callback(text) en cas de succès, onError(message) en cas d'échec.
@@ -1353,9 +1365,9 @@ function callAIProxy(systemPrompt, messages, onSuccess, onError, opts){
     if(onError) onError('Clé API '+aiProviderLabel(aiCfg.provider)+' non configurée. Le fondateur doit l\'entrer dans ⚙️ Paramètres → Configuration IA.');
     return;
   }
-  fetch('/api/ai', {
+  cdxAuthHeaders().then(function(hd){ return fetch('/api/ai', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: hd,
     body: JSON.stringify({
       provider: aiCfg.provider,
       apiKey: aiCfg.key,
@@ -1364,7 +1376,7 @@ function callAIProxy(systemPrompt, messages, onSuccess, onError, opts){
       system: systemPrompt,
       messages: messages
     })
-  })
+  }); })
   .then(function(r){ return r.json(); })
   .then(function(data){
     if(data.error){
@@ -1469,7 +1481,7 @@ function handleAuth(){
   var phone=G('phoneIn').value.trim();
   var errEl=G('authErr');errEl.style.display='none';errEl.style.color='';
   if(!email||!pass){errEl.textContent='Remplissez tous les champs.';errEl.style.display='block';return;}
-  if(pass.length<6){errEl.textContent='Mot de passe minimum 6 caractères.';errEl.style.display='block';return;}
+  if(authMode==='signup'&&(pass.length<8||!/[A-Za-z]/.test(pass)||!/\d/.test(pass))){errEl.textContent='Mot de passe : minimum 8 caractères, avec au moins une lettre et un chiffre.';errEl.style.display='block';return;}
   var btn=G('authSubmit');var oldTxt=btn.textContent;btn.disabled=true;btn.textContent='Patientez...';
 
   if(authMode==='signup'){
@@ -1484,7 +1496,7 @@ function handleAuth(){
       sb.auth.signUp({
         email:email,
         password:pass,
-        options:{data:{name:name,role:authRole,country:country,city:city,phone:phone,org_id:orgId||undefined,org_role:orgRole||undefined,language:lang}}
+        options:{data:{name:name,role:authRole,country:country,city:city,phone:phone,invite_code:(joiningOrg?inviteCode:undefined),language:lang}}
       }).then(function(res){
         if(res.error){
           if(res.error.message==='User already registered'){
@@ -1503,7 +1515,7 @@ function handleAuth(){
           return;
         }
         setCurrentLang(lang);
-        var acc={email:email,name:name,role:authRole,country:country,city:city,phone:phone,orgId:orgId||email,orgRole:orgRole||'owner',language:lang,createdAt:new Date().toISOString(),contact:null};
+        var acc={email:email,name:name,role:authRole,country:country,city:city,phone:phone,orgId:email,orgRole:'owner',language:lang,createdAt:new Date().toISOString(),contact:null};
         accounts.push(acc);saveAll();
         loginAs(acc);
       }).catch(function(err){
@@ -1513,13 +1525,13 @@ function handleAuth(){
     };
 
     if(joiningOrg){
-      sb.from('org_invites').select('org_id').eq('code',inviteCode).single().then(function(res){
-        if(res.error||!res.data){
+      sb.rpc('check_invite',{c:inviteCode}).then(function(res){
+        if(res.error||res.data!==true){
           btn.disabled=false;btn.textContent=oldTxt;
           errEl.textContent='Code d\'invitation invalide. Vérifie-le auprès de ton entreprise.';errEl.style.display='block';
           return;
         }
-        proceedSignup(res.data.org_id,'recruteur');
+        proceedSignup(null,'recruteur');
       });
     }else{
       proceedSignup(null,'owner');
@@ -1549,7 +1561,8 @@ function handleAuth(){
 // compte existant (on ne fusionne jamais sur simple déclaration).
 // ============================================================
 function offerRoleMerge(email,pass,wantedRole,btn,oldTxt,errEl){
-  sb.from('profiles').select('role,secondary_role').eq('email',email).single().then(function(res){
+  sb.rpc('account_roles',{em:email}).then(function(res0){
+    var res={error:res0.error,data:(res0.data&&res0.data[0])||null};
     btn.disabled=false;btn.textContent=oldTxt;
     if(res.error||!res.data){
       errEl.textContent='Cet email est déjà utilisé.';errEl.style.display='block';return;
@@ -1577,9 +1590,7 @@ function confirmRoleMerge(email,pass,wantedRole,existingRole){
       return;
     }
     var uid=res.data.user.id;
-    var updates={secondary_role:wantedRole};
-    if(wantedRole==='entreprise'&&existingRole==='candidat'){updates.org_id=email;updates.org_role='owner';}
-    sb.from('profiles').update(updates).eq('id',uid).then(function(upRes){
+    sb.rpc('add_secondary_role',{wanted:wantedRole}).then(function(upRes){
       if(upRes.error){
         box.innerHTML='<p style="font-size:12.5px;color:var(--red);">Erreur : '+esc(upRes.error.message)+'</p>';
         return;
@@ -1801,7 +1812,7 @@ function renderEntLayout(){
   if(isPremium&&founderCfg.contact.value){
     var href=founderCfg.contact.type==='whatsapp'?'https://wa.me/'+founderCfg.contact.value.replace(/\D/g,''):'mailto:'+founderCfg.contact.value;
     var lbl=founderCfg.contact.type==='whatsapp'?'Ouvrir WhatsApp →':'Envoyer un email →';
-    contactBox='<div class="sb-contact-box" style="margin-bottom:10px;"><div class="lbl">Contacter le fondateur</div><div class="val">'+esc(founderCfg.contact.value)+'</div><a href="'+href+'" target="_blank">'+lbl+'</a></div>';
+    contactBox='<div class="sb-contact-box" style="margin-bottom:10px;"><div class="lbl">Contacter le fondateur</div><div class="val">'+esc(founderCfg.contact.value)+'</div><a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+lbl+'</a></div>';
   }
   var chatBox=isAIEnabledForPlan(plan)?'<div class="sb-chat" onclick="openChat()" style="margin-bottom:10px;"><div class="cbl">Assistant IA</div><div class="cbt">Chatbot CANDIDAX</div><div class="cbh">Cliquez pour de l\'aide</div></div>':'';
   var planBox='<div class="sb-plan-box"><div class="lbl">Abonnement</div><div class="pname">'+planLabel(plan)+(trial?' (Essai)':'')+'</div><button onclick="entView(\'abos\')">'+(trial?'Activer mon abonnement':'Gérer')+'</button></div>';
@@ -2047,11 +2058,10 @@ function renderEntTeam(){
   });
 }
 function generateInviteCode(){
-  var code='CDX-'+Math.random().toString(36).slice(2,8).toUpperCase();
-  sb.from('org_invites').insert({org_id:myOrgId(),code:code}).then(function(res){
-    var box=G('inviteCodeBox');
-    if(res.error){
-      box.innerHTML='<p style="color:var(--red);font-size:12.5px;">Erreur : '+esc(res.error.message)+'</p>';
+  sb.rpc('create_invite').then(function(res){
+    var box=G('inviteCodeBox');var code=String(res.data||'').replace(/[^A-Z0-9]/gi,'');
+    if(res.error||!code){
+      box.innerHTML='<p style="color:var(--red);font-size:12.5px;">Erreur : '+esc(res.error?res.error.message:'création impossible')+'</p>';
       return;
     }
     box.innerHTML='<div style="background:var(--paper2);border:1px dashed var(--line);border-radius:6px;padding:12px;margin-bottom:10px;text-align:center;">'+
@@ -2194,7 +2204,7 @@ function renderPoolCards(pool){
     html+='<div class="cand-name">'+esc(p.name)+(p.verifiedStatus==='verified'?' '+verifiedBadge('verified'):'')+'</div>';
     html+='<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">'+(p.city?'📍 '+esc(p.city)+(p.country?', '+esc(p.country):''):'')+(p.phone?'  ·  📞 '+esc(p.phone):'')+'</div>';
     html+='<div style="font-size:11px;color:var(--muted);margin-top:4px;">A postulé '+p.nbApps+' fois · dernière candidature le '+fmtDate(p.lastAt)+'</div></div></div>';
-    html+='<button class="btn ghost small" onclick="viewPoolCandidate(\''+p.email+'\')">Voir le CV</button>';
+    html+='<button class="btn ghost small" onclick="viewPoolCandidate(this.dataset.e)" data-e="'+esc(p.email)+'">Voir le CV</button>';
     html+='</div>';
   });
   return html;
@@ -2486,7 +2496,7 @@ function renderRanking(){
       var contactHtml='';
       if(contact){
         var href=contact.type==='whatsapp'?'https://wa.me/'+contact.value.replace(/\D/g,''):'mailto:'+contact.value;
-        contactHtml='<a href="'+href+'" target="_blank" class="contact-chip" onclick="event.stopPropagation()">'+(contact.type==='whatsapp'?'📱':'✉️')+' '+esc(contact.value)+'</a>';
+        contactHtml='<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer" class="contact-chip" onclick="event.stopPropagation()">'+(contact.type==='whatsapp'?'📱':'✉️')+' '+esc(contact.value)+'</a>';
       }
       var locHtml='';
       if(candAcc&&(candAcc.city||candAcc.phone)){
@@ -2508,7 +2518,7 @@ function renderRanking(){
       }
       var cRec=offer.candidates[r.idx];
       if(cRec.number||cRec.cvPath){
-        html+='<div class="scorecard-chip" style="background:#eceafd;color:var(--amberD);">'+(cRec.source==='qr'?'📱 QR':(cRec.source==='lien'?'🔗 Lien':'🌐 Plateforme'))+(cRec.number?' · '+esc(cRec.number):'')+(cRec.cvPath?' · <a onclick="event.stopPropagation();openCandCv(\''+esc(cRec.cvPath)+'\')" style="cursor:pointer;text-decoration:underline;">📄 CV PDF</a>':'')+'</div>';
+        html+='<div class="scorecard-chip" style="background:#eceafd;color:var(--amberD);">'+(cRec.source==='qr'?'📱 QR':(cRec.source==='lien'?'🔗 Lien':'🌐 Plateforme'))+(cRec.number?' · '+esc(cRec.number):'')+(cRec.cvPath?' · <a data-p="'+esc(cRec.cvPath)+'" onclick="event.stopPropagation();openCandCv(this.dataset.p)" style="cursor:pointer;text-decoration:underline;">📄 CV PDF</a>':'')+'</div>';
       }
       if(cRec.interview){
         html+='<div class="interview-chip">📅 '+esc(cRec.interview.date)+' à '+esc(cRec.interview.time)+'</div>';
@@ -3021,7 +3031,7 @@ function renderCandApplications(){
   var contactHtml='';
   if(contact){
     var href=contact.type==='whatsapp'?'https://wa.me/'+contact.value.replace(/\D/g,''):'mailto:'+contact.value;
-    contactHtml='<a href="'+href+'" target="_blank" class="contact-chip">'+(contact.type==='whatsapp'?'📱':'✉️')+' '+esc(contact.value)+'</a>';
+    contactHtml='<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer" class="contact-chip">'+(contact.type==='whatsapp'?'📱':'✉️')+' '+esc(contact.value)+'</a>';
   }else{
     contactHtml='<a onclick="candView(\'profile\')" style="font-size:11.5px;color:var(--amberD);cursor:pointer;">+ Ajouter mon contact (visible par les entreprises)</a>';
   }
@@ -3186,7 +3196,7 @@ function renderFndLayout(){
   G('sbOrg').textContent='CANDIDAX Admin';
   G('sbPlanTag').textContent='Fondateur';G('sbPlanTag').className='sb-plan-tag active';
   G('sbExpiry').textContent='';
-  G('sbNav').innerHTML='<div class="sb-nl">Vue d\'ensemble</div><div class="sb-nav" id="snFSt" onclick="fndView(\'stats\')">📊 Tableau de bord</div><div class="sb-nav" id="snFSub" onclick="fndView(\'subs\')">💳 Abonnements</div><div class="sb-nav" id="snFEnt" onclick="fndView(\'ents\')">🏢 Entreprises</div><div class="sb-nav" id="snFCand" onclick="fndView(\'cands\')">👤 Candidats</div><div class="sb-nav" id="snFVerif" onclick="fndView(\'verif\')">🛡️ Vérifications</div><div class="sb-nl">Configuration</div><div class="sb-nav" id="snFFeat" onclick="fndView(\'features\')">🧩 Forfaits & Fonctionnalités</div><div class="sb-nav" id="snFPay" onclick="fndView(\'payment\')">💰 Paiement (Stripe/PayPal)</div><div class="sb-nav" id="snFPrem" onclick="fndView(\'premPay\')">🏆 Paiements Premium</div><div class="sb-nav" id="snFCont" onclick="fndView(\'contact\')">📞 Contact Premium</div><div class="sb-nav" id="snFSet" onclick="fndView(\'settings\')">⚙️ Paramètres</div>';
+  G('sbNav').innerHTML='<div class="sb-nl">Vue d\'ensemble</div><div class="sb-nav" id="snFSt" onclick="fndView(\'stats\')">📊 Tableau de bord</div><div class="sb-nav" id="snFSub" onclick="fndView(\'subs\')">💳 Abonnements</div><div class="sb-nav" id="snFEnt" onclick="fndView(\'ents\')">🏢 Entreprises</div><div class="sb-nav" id="snFCand" onclick="fndView(\'cands\')">👤 Candidats</div><div class="sb-nav" id="snFVerif" onclick="fndView(\'verif\')">🛡️ Vérifications</div><div class="sb-nl">Configuration</div><div class="sb-nav" id="snFFeat" onclick="fndView(\'features\')">🧩 Forfaits & Fonctionnalités</div><div class="sb-nav" id="snFPay" onclick="fndView(\'payment\')">💰 Paiement (Stripe/PayPal)</div><div class="sb-nav" id="snFPrem" onclick="fndView(\'premPay\')">🏆 Paiements Premium</div><div class="sb-nav" id="snFCont" onclick="fndView(\'contact\')">📞 Contact Premium</div><div class="sb-nav" id="snFAud" onclick="fndView(\'audit\')">🧾 Journal d\'audit</div><div class="sb-nav" id="snFSet" onclick="fndView(\'settings\')">⚙️ Paramètres</div>';
   G('sbBottom').innerHTML='<button class="sb-logout" onclick="logoutUser()">⬅ Se déconnecter</button><button id="installBtnApp" class="sb-install hidden" onclick="installCandidax()">📲 Installer l\'application</button>';
   if(typeof refreshInstallBtn==='function') refreshInstallBtn();
   fndView('stats');
@@ -3242,11 +3252,12 @@ function renderFndSubs(){
       var act=isActive(s.email);var tr=isTrial(s.email);
       var d=daysLeft(s.expiresAt);
       html+='<tr><td><b>'+esc(acc?acc.name:s.email)+'</b><div style="font-size:10.5px;color:var(--muted);">'+esc(s.email)+'</div></td>';
-      html+='<td><span class="ptag '+s.plan+'">'+planLabel(s.plan)+'</span></td>';
+      var spl=(['starter','pro','premium'].indexOf(s.plan)>=0)?s.plan:'starter';
+      html+='<td><span class="ptag '+spl+'">'+planLabel(spl)+'</span></td>';
       html+='<td><span class="sbadge '+(tr?'trial':(act?'active':'expired'))+'">'+(tr?'Essai':(act?'Actif':'Expiré'))+'</span></td>';
       html+='<td style="font-size:12px;color:'+(d<=3&&act?'var(--red)':'inherit')+'">'+fmtDate(s.expiresAt)+'</td>';
       html+='<td style="font-family:\'JetBrains Mono\',monospace;color:'+(d<=3&&act?'var(--red)':'inherit')+'">'+(d>0?d+'j':'—')+'</td>';
-      html+='<td><button class="act-btn success" onclick="renewSub(\''+s.email+'\')">Renouveler</button><button class="act-btn" onclick="convertTrial(\''+s.email+'\')">→ Activer</button><button class="act-btn danger" onclick="revokeSub(\''+s.email+'\')">Révoquer</button></td></tr>';
+      html+='<td><button class="act-btn success" data-e="'+esc(s.email)+'" onclick="renewSub(this.dataset.e)">Renouveler</button><button class="act-btn" data-e="'+esc(s.email)+'" onclick="convertTrial(this.dataset.e)">→ Activer</button><button class="act-btn danger" data-e="'+esc(s.email)+'" onclick="revokeSub(this.dataset.e)">Révoquer</button></td></tr>';
     }
     html+='</tbody></table>';
   }
@@ -3904,7 +3915,7 @@ function suggestKeywords(){
         var html='<p style="font-size:12px;font-weight:600;color:var(--amberD);margin-bottom:8px;">Cliquez pour ajouter :</p>';
         html+='<div style="display:flex;flex-wrap:wrap;gap:6px;">';
         kws.forEach(function(k){
-          html+='<button onclick="addSuggestedKw(this,\''+esc(k.word)+'\','+k.pts+')" title="'+esc(k.reason||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:11px;background:#fff;border:1px solid var(--amber);color:var(--amberD);padding:5px 10px;border-radius:5px;cursor:pointer;transition:all .15s;">'+esc(k.word)+' <b>+'+k.pts+'pts</b></button>';
+          html+='<button data-w="'+esc(k.word)+'" onclick="addSuggestedKw(this,this.dataset.w,'+(+k.pts||0)+')" title="'+esc(k.reason||'')+'" style="font-family:\'JetBrains Mono\',monospace;font-size:11px;background:#fff;border:1px solid var(--amber);color:var(--amberD);padding:5px 10px;border-radius:5px;cursor:pointer;transition:all .15s;">'+esc(k.word)+' <b>+'+k.pts+'pts</b></button>';
         });
         html+='</div>';
         html+='<button class="btn ghost small" style="margin-top:10px;font-size:11px;" onclick="addAllSuggested()">＋ Tout ajouter</button>';
@@ -3979,11 +3990,11 @@ function testApiKey(btn){
   var errEl=G('apiKeyErr');
   errEl.style.display='none';
   btn.textContent='⏳ Test en cours...';btn.disabled=true;
-  fetch('/api/ai',{
+  cdxAuthHeaders().then(function(hd){ return fetch('/api/ai',{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:hd,
     body:JSON.stringify({provider:p,apiKey:val,model:model,max_tokens:10,messages:[{role:'user',content:'Dis juste OK'}]})
-  }).then(function(r){return r.json();}).then(function(d){
+  }); }).then(function(r){return r.json();}).then(function(d){
     btn.textContent='🧪 Tester la connexion';btn.disabled=false;
     if(d.error){errEl.textContent='❌ Erreur : '+(d.error.message||'Clé invalide.');errEl.style.display='block';}
     else{
@@ -4814,5 +4825,110 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 /*CDX-3DJS-END*/</script>
+<script>/*CDX-SEC-START*/
+(function(){
+  function ok(){ try{ return typeof sb!=='undefined'&&sb&&sb.rpc&&currentUser; }catch(e){ return false; } }
+  window.cdxLog=function(act,tgt,meta){
+    try{ if(ok()) sb.rpc('log_event',{act:String(act),tgt:tgt?String(tgt):null,m:meta||{}}).then(function(){},function(){}); }catch(e){}
+  };
+  function wrap(name,after){
+    var f=window[name]; if(typeof f!=='function') return;
+    window[name]=function(){ var r=f.apply(this,arguments); try{ after.apply(this,arguments); }catch(e){} return r; };
+  }
+  function before(name,fn){
+    var f=window[name]; if(typeof f!=='function') return;
+    window[name]=function(){ try{ fn.apply(this,arguments); }catch(e){} return f.apply(this,arguments); };
+  }
+  before('logoutUser',function(){ cdxLog('logout'); });
+  before('deleteOffer',function(id){ cdxLog('offer.delete',id); });
+  before('toggleOffer',function(id){ cdxLog('offer.toggle',id); });
+  before('openCandCv',function(p){ cdxLog('cv.view',p); });
+
+  function dl(name,obj){
+    var b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  }
+  window.cdxExportMyData=function(){
+    if(!ok()){ alert('Connexion requise.'); return; }
+    sb.rpc('export_my_data').then(function(r){
+      if(r.error){ alert('Export impossible : '+r.error.message); return; }
+      dl('candidax-mes-donnees.json',r.data); cdxLog('rgpd.export');
+    });
+  };
+  window.cdxDeleteMyAccount=function(){
+    if(!ok()){ alert('Connexion requise.'); return; }
+    var w=prompt('Suppression DÉFINITIVE de votre compte et de vos données (profil, candidatures, CV).\nTapez SUPPRIMER pour confirmer :');
+    if(w!=='SUPPRIMER') return;
+    sb.rpc('my_cv_paths').then(function(p){
+      var paths=(p&&p.data)||[];
+      var rm=paths.length?sb.storage.from('cvs').remove(paths):Promise.resolve();
+      return Promise.resolve(rm).then(function(){ return sb.rpc('delete_my_account'); });
+    }).then(function(r){
+      if(r&&r.error){ alert('Suppression impossible : '+r.error.message); return; }
+      try{ sb.auth.signOut(); }catch(e){}
+      try{ localStorage.clear(); }catch(e){}
+      alert('Votre compte a été supprimé.'); location.reload();
+    });
+  };
+  window.cdxPurgeOld=function(){
+    var d=parseInt((document.getElementById('cdxPurgeDays')||{}).value,10);
+    if(!(d>=30)){ alert('Durée minimale : 30 jours.'); return; }
+    if(!confirm('Supprimer les candidatures de plus de '+d+' jours ? Irréversible.')) return;
+    sb.rpc('purge_old_applications',{days:d}).then(function(r){
+      if(r.error){ alert('Purge impossible : '+r.error.message); return; }
+      var paths=r.data||[];
+      var p=paths.length?sb.storage.from('cvs').remove(paths):Promise.resolve();
+      Promise.resolve(p).then(function(){ alert('Purge terminée ('+paths.length+' CV supprimés).'); });
+    });
+  };
+
+  function card(founder){
+    var h='<div class="panel" style="max-width:480px;margin-top:16px;"><h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:6px;">🔒 Confidentialité & données</h3>';
+    h+='<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Conformément au RGPD, vous pouvez récupérer ou effacer vos données à tout moment.</p>';
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn small" onclick="cdxExportMyData()">⬇️ Exporter mes données</button>';
+    if(!founder) h+='<button class="btn red small" onclick="cdxDeleteMyAccount()">🗑️ Supprimer mon compte</button>';
+    h+='</div>';
+    if(founder){
+      h+='<hr style="border:0;border-top:1px solid var(--line,#eee);margin:14px 0;"><p style="font-size:13px;margin-bottom:8px;"><b>Rétention</b> — supprimer les candidatures anciennes :</p>';
+      h+='<div style="display:flex;gap:8px;align-items:center;"><input id="cdxPurgeDays" type="number" min="30" value="730" style="width:90px;"> <span style="font-size:13px;">jours</span> <button class="btn red small" onclick="cdxPurgeOld()">Purger</button></div>';
+    }
+    return h+'</div>';
+  }
+  function append(founder){
+    var m=document.getElementById('mainContent'); if(m&&!m.querySelector('[data-cdx-priv]')){
+      var d=document.createElement('div'); d.setAttribute('data-cdx-priv','1'); d.innerHTML=card(founder); m.appendChild(d);
+    }
+  }
+  wrap('renderEntTeam',function(){ append(false); });
+  wrap('renderCandProfile',function(){ append(false); });
+  wrap('renderFndSettings',function(){ append(true); });
+
+  window.renderFndAudit=function(){
+    var m=document.getElementById('mainContent');
+    m.innerHTML='<h1 class="page-title">Journal d\'audit</h1><p class="page-sub">Actions sensibles enregistrées par le serveur (200 dernières).</p><div class="panel" id="cdxAudit">Chargement…</div>';
+    sb.from('audit_logs').select('at,actor_email,action,target').order('at',{ascending:false}).limit(200).then(function(r){
+      var b=document.getElementById('cdxAudit'); if(!b) return;
+      if(r.error){ b.textContent='Lecture impossible : '+r.error.message; return; }
+      var rows=r.data||[]; if(!rows.length){ b.textContent='Aucun événement.'; return; }
+      var h='<div style="overflow-x:auto"><table style="width:100%;font-size:12.5px;border-collapse:collapse;"><tr style="text-align:left;"><th>Date</th><th>Acteur</th><th>Action</th><th>Cible</th></tr>';
+      rows.forEach(function(x){ h+='<tr style="border-top:1px solid rgba(128,128,128,.2);"><td>'+esc(new Date(x.at).toLocaleString())+'</td><td>'+esc(x.actor_email||'—')+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.target||'')+'</td></tr>'; });
+      b.innerHTML=h+'</table></div>';
+    });
+  };
+  var fv=window.fndView;
+  if(typeof fv==='function'){
+    window.fndView=function(v){
+      if(v==='audit'){
+        var ids=document.querySelectorAll('#sbNav .sb-nav'); for(var i=0;i<ids.length;i++) ids[i].classList.remove('active');
+        var e=document.getElementById('snFAud'); if(e) e.classList.add('active');
+        return window.renderFndAudit();
+      }
+      return fv.apply(this,arguments);
+    };
+  }
+})();
+/*CDX-SEC-END*/</script>
+
 </body>
 </html>
