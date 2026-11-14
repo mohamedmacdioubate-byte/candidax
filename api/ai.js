@@ -82,8 +82,8 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIs
 const MODEL_RE = /^[A-Za-z0-9._:\-]{1,64}$/;
 const MAX_BODY_CHARS = 60000;   // taille totale des messages + system
 const MAX_MESSAGES = 30;
-const MAX_TOKENS = 2000;
-const RATE_MAX = 20;            // requêtes / minute / utilisateur (par instance)
+const MAX_TOKENS = 4000;
+const RATE_MAX = 30;            // requêtes / minute / utilisateur (par instance)
 const rate = new Map();
 
 function allowedOrigin(req) {

@@ -196,3 +196,17 @@ Menu **Sourcing** (forfaits avec vivier de talents) : recherche de profils publi
 ## ⚙️ Paramètres
 
 La déconnexion, le thème, la langue, le changement de rôle et la confidentialité (export, suppression du compte) sont dans **⚙️ Paramètres** pour les trois types de compte. Le bouton n'est plus en bas du menu.
+
+## 🌍 Traduction complète de l'application (script 14)
+
+Lancez **`supabase-schema-14-directory-i18n.sql`** après le script 13. Quand un utilisateur choisit une langue dans ⚙️ Paramètres, tous les textes de l'interface sont traduits (anglais, chinois, italien, allemand, japonais, coréen). Seuls les textes écrits dans le code sont traduits : les noms, CV, offres et messages des utilisateurs ne sont **jamais** envoyés à l'IA.
+- La traduction utilise l'IA configurée (variable Vercel `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`). Chaque appareil garde les traductions en mémoire.
+- **Fondateur → Paramètres → « Traductions de l'interface »** : choisissez une langue et cliquez sur « Traduire et partager ». Les traductions sont alors disponibles instantanément pour tous les utilisateurs, sans appel IA. Refaites-le après une mise à jour qui ajoute des textes.
+
+## 🔄 Mobile et PC identiques
+
+Les données (comptes, offres, candidatures, abonnements) viennent du serveur. Si un téléphone affiche une ancienne version, ouvrez ⚙️ Paramètres → **Forcer la mise à jour**. L'application se recharge d'elle-même quand une nouvelle version est publiée.
+
+## 📋 Listes
+
+Entreprises, candidats et abonnements s'affichent en cartes avec recherche, tri et filtres (sans abonnement, en essai, abonnées, suspendues…). Le fondateur voit toutes les entreprises inscrites, même sans abonnement. Sur mobile, tous les tableaux de l'application deviennent des cartes lisibles.

@@ -566,6 +566,47 @@ html[data-theme=dark] .btn.amber,html[data-theme=dark] .sb-chat{--amber:#5b4fe0;
 .main-content,.mtopbar,.mbar{position:relative;z-index:1;}.mtopbar{position:sticky;}.mbar{position:fixed;}
 .sidebar{z-index:5;}
 @media(max-width:860px){.sidebar{z-index:1200;}.mtopbar,.mbar{z-index:1000;}}
+/* ===== Listes : cartes responsives, recherche, filtres ===== */
+.pl-bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.pl-search{flex:1 1 240px;min-width:0;}.pl-sort{flex:0 0 170px;}
+.pl-pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.pl-pills::-webkit-scrollbar{display:none;}
+.pl-pill{flex:none;border:1px solid var(--line,rgba(128,128,150,.3));background:transparent;color:inherit;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:38px;transition:background .2s,color .2s,transform .2s;}
+.pl-pill b{margin-left:4px;opacity:.7;font-weight:700;}
+.pl-pill:hover{transform:translateY(-1px);}
+.pl-pill.on{background:var(--grad,#5b4fe0);color:#fff;border-color:transparent;}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;}
+.pl-card{background:var(--card,#fff);border:1px solid var(--line,rgba(128,128,150,.22));border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px -16px rgba(20,20,60,.35);transition:transform .25s var(--ease-spring,ease),box-shadow .25s;min-width:0;}
+.pl-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(91,79,224,.45);}
+.pl-card.dim{opacity:.62;}
+.pl-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+.pl-av{flex:none;}.pl-ini{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(128,128,150,.2);font-weight:700;}
+.pl-id{flex:1 1 140px;min-width:0;}
+.pl-id b{display:block;font-size:14.5px;overflow-wrap:anywhere;}
+.pl-id span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px;}
+.pl-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:0 1 auto;}
+.pl-meta{display:flex;gap:6px;flex-wrap:wrap;}
+.pl-chip{font-size:11.5px;padding:5px 10px;border-radius:999px;background:rgba(128,128,150,.13);overflow-wrap:anywhere;}
+.pl-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed rgba(128,128,150,.25);padding-top:12px;}
+.pl-date{font-size:11.5px;color:var(--muted);}
+.pl-act{display:flex;gap:6px;flex-wrap:wrap;}
+.pl-act .act-btn{min-height:36px;}
+.sbadge.none{background:rgba(128,128,150,.18);color:var(--muted);}
+.pl-skel{height:120px;border-radius:18px;margin-bottom:14px;background:linear-gradient(90deg,rgba(128,128,150,.12),rgba(128,128,150,.24),rgba(128,128,150,.12));background-size:200% 100%;animation:plsk 1.2s linear infinite;}
+@keyframes plsk{to{background-position:-200% 0}}
+@media(max-width:560px){.pl-sort{flex:1 1 100%;}.pl-act{width:100%;}.pl-act .act-btn{flex:1 1 auto;}.pl-badges{width:100%;}}
+/* Tables → cartes sur mobile (toute l'application) */
+@media(max-width:700px){
+  .tbl-scroll{overflow:visible !important;}
+  table.dtbl.rcards{min-width:0 !important;display:block;background:transparent;box-shadow:none;border:0;}
+  table.dtbl.rcards thead{display:none;}
+  table.dtbl.rcards tbody{display:flex;flex-direction:column;gap:12px;}
+  table.dtbl.rcards tr{display:block;background:var(--card,#fff);border:1px solid var(--line,rgba(128,128,150,.22));border-radius:16px;padding:6px 14px;}
+  table.dtbl.rcards td{display:flex !important;justify-content:space-between;align-items:center;gap:14px;padding:9px 0 !important;border:0 !important;border-bottom:1px dashed rgba(128,128,150,.2) !important;text-align:right;}
+  table.dtbl.rcards td:last-child{border-bottom:0 !important;}
+  table.dtbl.rcards td::before{content:attr(data-l);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;flex:none;}
+}
+
 .set-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
 .set-av{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:#fff;background:var(--grad);box-shadow:0 10px 26px -10px rgba(91,79,224,.7);flex:none;}
 .set-head b{font-size:17px;display:block;}.set-head span{font-size:12.5px;color:var(--muted);word-break:break-all;}
@@ -3909,7 +3950,16 @@ function addMsg(text,role){var el=document.createElement('div');el.className='ms
 <script>
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('/sw.js').catch(function(e){console.log('SW:', e);});
+    navigator.serviceWorker.register('/sw.js').then(function(reg){
+      try{ reg.update(); }catch(e){}
+      // Nouvelle version détectée : un seul rechargement automatique pour que mobile et PC soient identiques
+      var had=!!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(!had) return;
+        try{ if(sessionStorage.getItem('cdx_reloaded')) return; sessionStorage.setItem('cdx_reloaded','1'); }catch(e){}
+        location.reload();
+      });
+    }).catch(function(e){console.log('SW:', e);});
   });
 }
 // ============================================================
@@ -5229,6 +5279,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   });
 })();
 /*CDX-ADMIN-END*/</script>
+<script>window.CDX_VERSION='2026-11-14.4';</script>
 <script>/*CDX-SETTINGS-START*/
 (function(){
   function curTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
@@ -5252,6 +5303,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(currentUser.secondaryRole){
       h+='<div class="panel"><h3>🔀 Changer de rôle</h3><p class="hint">Votre compte a deux rôles.</p><button class="btn small" id="setSwitch">Passer en '+esc(roleLabel(currentUser.role===currentUser.primaryRole?currentUser.secondaryRole:currentUser.primaryRole))+'</button></div>';
     }
+    h+='<div class="panel"><h3>🔄 Synchronisation</h3><p class="hint">Version de l\'application : <b>'+esc(window.CDX_VERSION||'?')+'</b>. Si votre téléphone n\'affiche pas la même chose que l\'ordinateur, forcez la mise à jour.</p><button class="btn small" id="setUpdate">♻️ Forcer la mise à jour</button><p class="hint" id="setUpdMsg" style="margin-top:8px;"></p></div>';
     h+='<div class="panel set-out"><h3>🚪 Session</h3><p class="hint">Fermez votre session sur cet appareil, ou sur tous vos appareils en cas de doute.</p><button class="btn-out" id="setLogout">⬅ Se déconnecter</button><button class="btn-out soft" id="setLogoutAll">Se déconnecter de tous les appareils</button></div>';
     return h+'</div>';
   }
@@ -5269,6 +5321,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       Promise.resolve(sb.auth.signOut({scope:'global'})).catch(function(){}).then(function(){ logoutUser(); }); return;
     }
     if(t.closest('#setSwitch')){ switchAccountRole(); }
+    if(t.closest('#setUpdate')){
+      var m=document.getElementById('setUpdMsg'); if(m) m.textContent='Mise à jour en cours…';
+      var jobs=[];
+      try{ if(navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){return r.unregister();})); })); }catch(e){}
+      try{ if(window.caches) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){return caches.delete(k);})); })); }catch(e){}
+      Promise.all(jobs).catch(function(){}).then(function(){ try{sessionStorage.removeItem('cdx_reloaded');}catch(e){} location.reload(); });
+    }
   });
   document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.id==='setLang') saveLangPref(t.value); });
 
@@ -5295,5 +5354,366 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
 })();
 /*CDX-SETTINGS-END*/</script>
+<script>/*CDX-LISTS-START*/
+(function(){
+  function live(){ try{return typeof cdxSbOk==='function'&&cdxSbOk()&&typeof sb.rpc==='function';}catch(e){return false;} }
+  var DIR={ents:[],cands:[],status:{},counts:{},loaded:false};
+  window.__cdxDir=DIR;
+
+  // Annuaire faisant foi : profils + statuts + compteurs, depuis le serveur
+  window.cdxLoadDir=function(){
+    if(!live()) return Promise.resolve(DIR);
+    var cols='id,name,email,role,country,city,phone,avatar_url,verified_status,contact,created_at';
+    return Promise.all([
+      Promise.resolve(sb.from('profiles').select(cols)).catch(function(){return {};}),
+      Promise.resolve(sb.from('account_status').select('uid,suspended')).catch(function(){return {};}),
+      Promise.resolve(sb.rpc('founder_directory_counts')).catch(function(){return {};})
+    ]).then(function(o){
+      var rows=(o[0]&&o[0].data)||[];
+      if(!o[0]||o[0].error) return DIR;
+      var me=currentUser&&currentUser.email;
+      DIR.ents=rows.filter(function(p){return p.role==='entreprise'&&p.email!==me;});
+      DIR.cands=rows.filter(function(p){return p.role==='candidat'&&p.email!==me;});
+      DIR.status={}; ((o[1]&&o[1].data)||[]).forEach(function(x){DIR.status[x.uid]=!!x.suspended;});
+      DIR.counts={}; ((o[2]&&o[2].data)||[]).forEach(function(x){DIR.counts[x.email]={offers:+x.offers||0,apps:+x.apps||0};});
+      // Le reste de l'application (noms, rôles) lit aussi `accounts` : on le tient à jour
+      rows.forEach(function(p){
+        var a=accounts.find(function(x){return x.email===p.email;});
+        if(!a){ accounts.push({email:p.email,name:p.name,role:p.role,country:p.country,city:p.city}); }
+        else{ a.name=p.name||a.name; a.role=p.role||a.role; a.country=p.country||a.country; }
+      });
+      DIR.loaded=true; return DIR;
+    }).catch(function(){return DIR;});
+  };
+
+  // ---------- Composant de liste ----------
+  var STATE={};
+  function ago(d){
+    var s=(Date.now()-new Date(d).getTime())/1000; if(!(s>=0)) return '';
+    if(s<3600) return 'il y a '+Math.max(1,Math.round(s/60))+' min';
+    if(s<86400) return 'il y a '+Math.round(s/3600)+' h';
+    if(s<86400*30) return 'il y a '+Math.round(s/86400)+' j';
+    return fmtDate(d);
+  }
+  function chip(ic,v){ return v?'<span class="pl-chip">'+ic+' '+esc(v)+'</span>':''; }
+  function render(key,cfg){
+    var st=STATE[key]=STATE[key]||{q:'',f:'all',sort:'recent'};
+    var box=document.getElementById('plBox'); if(!box) return;
+    var items=cfg.items.filter(function(it){
+      if(st.f!=='all'&&cfg.filters.some(function(f){return f.id===st.f;})){ var f=cfg.filters.find(function(x){return x.id===st.f;}); if(!f.test(it)) return false; }
+      if(st.q){ var q=st.q.toLowerCase(); return (it.search||'').toLowerCase().indexOf(q)>=0; }
+      return true;
+    });
+    items.sort(function(a,b){ return st.sort==='name'?String(a.title).localeCompare(String(b.title)):(new Date(b.date||0)-new Date(a.date||0)); });
+    var h='';
+    h+='<div class="pl-bar"><input class="inp pl-search" id="plQ" type="search" placeholder="🔍 Rechercher un nom, un email…" value="'+esc(st.q)+'" autocomplete="off">';
+    h+='<select class="inp pl-sort" id="plSort"><option value="recent"'+(st.sort==='recent'?' selected':'')+'>Plus récents</option><option value="name"'+(st.sort==='name'?' selected':'')+'>Nom (A→Z)</option></select></div>';
+    h+='<div class="pl-pills">';
+    h+='<button class="pl-pill'+(st.f==='all'?' on':'')+'" data-pf="all">Tous <b>'+cfg.items.length+'</b></button>';
+    cfg.filters.forEach(function(f){ var n=cfg.items.filter(f.test).length; h+='<button class="pl-pill'+(st.f===f.id?' on':'')+'" data-pf="'+esc(f.id)+'">'+esc(f.label)+' <b>'+n+'</b></button>'; });
+    h+='</div>';
+    if(!items.length){ h+='<div class="empty-state">'+(cfg.items.length?'Aucun résultat pour cette recherche.':esc(cfg.empty))+'</div>'; }
+    else{
+      h+='<div class="pl-grid">'+items.map(function(it){
+        return '<div class="pl-card'+(it.dim?' dim':'')+'" data-tilt-off>'+
+          '<div class="pl-top"><div class="pl-av">'+it.avatar+'</div><div class="pl-id"><b>'+esc(it.title)+'</b><span>'+esc(it.sub)+'</span></div><div class="pl-badges">'+it.badges+'</div></div>'+
+          (it.meta?'<div class="pl-meta">'+it.meta+'</div>':'')+
+          '<div class="pl-foot"><span class="pl-date">'+(it.date?'Inscrit '+esc(ago(it.date)):'')+'</span><div class="pl-act">'+it.actions+'</div></div></div>';
+      }).join('')+'</div>';
+    }
+    box.innerHTML=h;
+    var q=document.getElementById('plQ'); if(q){ q.oninput=function(){ st.q=q.value; var pos=q.selectionStart; render(key,cfg); var n=document.getElementById('plQ'); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } }; }
+    var s=document.getElementById('plSort'); if(s) s.onchange=function(){ st.sort=s.value; render(key,cfg); };
+    box.querySelectorAll('[data-pf]').forEach(function(b){ b.onclick=function(){ st.f=b.getAttribute('data-pf'); render(key,cfg); }; });
+  }
+  function page(title,sub,key,build){
+    G('mainContent').innerHTML='<h1 class="page-title">'+title+'</h1><p class="page-sub">'+sub+'</p><div id="plBox"><div class="pl-skel"></div><div class="pl-skel"></div><div class="pl-skel"></div></div>';
+    cdxLoadDir().then(function(){
+      if(!document.getElementById('plBox')) return;
+      if(!DIR.loaded&&live()){ document.getElementById('plBox').innerHTML='<div class="empty-state">Impossible de charger les comptes depuis le serveur. Vérifiez votre connexion puis réessayez.</div>'; return; }
+      render(key,build());
+    });
+  }
+  function acts(p,susp){
+    return '<button class="act-btn" data-acc="'+(susp?'unsuspend':'suspend')+'" data-id="'+esc(p.id)+'" data-e="'+esc(p.email)+'">'+(susp?'▶ Réactiver':'⏸ Suspendre')+'</button>'+
+      '<button class="act-btn danger" data-acc="delete" data-id="'+esc(p.id)+'" data-e="'+esc(p.email)+'">🗑 Supprimer</button>';
+  }
+  function badgeStatus(susp){ return susp?'<span class="sbadge expired">Suspendu</span>':'<span class="sbadge active">Actif</span>'; }
+
+  // ---------- Entreprises ----------
+  window.renderFndEnts=function(){
+    page('🏢 Entreprises','Toutes les entreprises inscrites, avec ou sans abonnement.','ents',function(){
+      var items=DIR.ents.map(function(p){
+        var sub=getSub(p.email), act=isActive(p.email), tr=isTrial(p.email), susp=!!DIR.status[p.id], c=DIR.counts[p.email]||{offers:0,apps:0};
+        var subB=sub?'<span class="ptag '+esc(['starter','pro','premium'].indexOf(sub.plan)>=0?sub.plan:'starter')+'">'+planLabel(sub.plan)+'</span><span class="sbadge '+(tr?'trial':(act?'active':'expired'))+'">'+(tr?'Essai':(act?'Actif':'Expiré'))+'</span>':'<span class="sbadge none">Sans abonnement</span>';
+        return {id:p.id,title:p.name||p.email,sub:p.email,date:p.created_at,dim:susp,
+          avatar:avatarHtml(p.avatar_url,p.name,44),
+          badges:subB+(susp?'<span class="sbadge expired">Suspendu</span>':'')+(p.verified_status==='verified'?'':'' )+verifiedBadge(p.verified_status),
+          meta:chip('📍',[p.city,p.country].filter(Boolean).join(', '))+chip('📞',p.phone)+chip('📋',c.offers+' offre'+(c.offers>1?'s':''))+chip('📥',c.apps+' candidature'+(c.apps>1?'s':'')),
+          actions:acts(p,susp),susp:susp,hasSub:!!sub,active:act,trial:tr,
+          search:[p.name,p.email,p.city,p.country,p.phone].join(' ')};
+      });
+      return {items:items,empty:'Aucune entreprise inscrite pour le moment.',filters:[
+        {id:'nosub',label:'Sans abonnement',test:function(i){return !i.hasSub;}},
+        {id:'trial',label:'En essai',test:function(i){return i.trial;}},
+        {id:'active',label:'Abonnées',test:function(i){return i.active&&!i.trial;}},
+        {id:'susp',label:'Suspendues',test:function(i){return i.susp;}}]};
+    });
+  };
+
+  // ---------- Candidats ----------
+  window.renderFndCands=function(){
+    page('👤 Candidats','Tous les candidats inscrits.','cands',function(){
+      var items=DIR.cands.map(function(p){
+        var susp=!!DIR.status[p.id], c=DIR.counts[p.email]||{offers:0,apps:0}, ct=p.contact;
+        return {id:p.id,title:p.name||p.email,sub:p.email,date:p.created_at,dim:susp,
+          avatar:avatarHtml(p.avatar_url,p.name,44),
+          badges:(susp?'<span class="sbadge expired">Suspendu</span>':'')+verifiedBadge(p.verified_status),
+          meta:chip('📍',[p.city,p.country].filter(Boolean).join(', '))+chip('📞',p.phone)+(ct&&ct.value?chip(ct.type==='whatsapp'?'📱':'✉️',ct.value):'')+chip('📥',c.apps+' candidature'+(c.apps>1?'s':'')),
+          actions:acts(p,susp),susp:susp,verified:p.verified_status==='verified',
+          search:[p.name,p.email,p.city,p.country,p.phone].join(' ')};
+      });
+      return {items:items,empty:'Aucun candidat inscrit pour le moment.',filters:[
+        {id:'verified',label:'Vérifiés',test:function(i){return i.verified;}},
+        {id:'susp',label:'Suspendus',test:function(i){return i.susp;}}]};
+    });
+  };
+
+  // ---------- Abonnements : TOUTES les entreprises, même sans abonnement ----------
+  window.renderFndSubs=function(){
+    page('💳 Abonnements','Suivez chaque entreprise, qu\'elle ait déjà payé ou non.','subs',function(){
+      var seen={};
+      var items=DIR.ents.map(function(p){
+        seen[p.email]=1; return subItem(p.email,p.name,p,getSub(p.email));
+      });
+      subscriptions.forEach(function(s){ if(!seen[s.email]){ items.push(subItem(s.email,s.email,null,s)); } });
+      return {items:items,empty:'Aucune entreprise inscrite pour le moment.',filters:[
+        {id:'nosub',label:'Sans abonnement',test:function(i){return !i.hasSub;}},
+        {id:'trial',label:'En essai',test:function(i){return i.trial;}},
+        {id:'active',label:'Actifs',test:function(i){return i.active&&!i.trial;}},
+        {id:'expired',label:'Expirés',test:function(i){return i.hasSub&&!i.active;}}]};
+    });
+  };
+  function subItem(email,name,p,sub){
+    var act=sub&&isActive(email), tr=sub&&isTrial(email), d=sub?daysLeft(sub.expiresAt):0;
+    var badges=sub?'<span class="ptag '+esc(['starter','pro','premium'].indexOf(sub.plan)>=0?sub.plan:'starter')+'">'+planLabel(sub.plan)+'</span><span class="sbadge '+(tr?'trial':(act?'active':'expired'))+'">'+(tr?'Essai':(act?'Actif':'Expiré'))+'</span>':'<span class="sbadge none">Sans abonnement</span>';
+    var meta=sub?chip('⏳',act?(d+' jour'+(d>1?'s':'')+' restant'+(d>1?'s':'')):'Expiré')+chip('📅','Expire le '+fmtDate(sub.expiresAt)):chip('ℹ️','Aucun essai ni abonnement');
+    var e=esc(email), a='';
+    if(sub){
+      a='<button class="act-btn success" data-sub="renew" data-e="'+e+'">Renouveler</button>'+(tr?'<button class="act-btn" data-sub="convert" data-e="'+e+'">Convertir</button>':'')+'<button class="act-btn danger" data-sub="revoke" data-e="'+e+'">Révoquer</button>';
+    } else {
+      a='<button class="act-btn" data-sub="trial" data-e="'+e+'">Offrir un essai</button><button class="act-btn success" data-sub="activate" data-e="'+e+'">Activer</button>';
+    }
+    return {id:email,title:name||email,sub:email,date:p&&p.created_at,avatar:p?avatarHtml(p.avatar_url,p.name,44):'<div class="pl-ini">?</div>',badges:badges,meta:meta,actions:a,hasSub:!!sub,active:!!act,trial:!!tr,search:email+' '+(name||'')};
+  }
+  function askPlan(){
+    var p=prompt('Forfait ? Tapez : starter, pro ou premium','pro'); if(p===null) return null;
+    p=p.trim().toLowerCase(); if(['starter','pro','premium'].indexOf(p)<0){ alert('Forfait invalide.'); return null; } return p;
+  }
+  function again(){ window.renderFndSubs(); }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('[data-sub]'):null; if(!b) return;
+    var act=b.getAttribute('data-sub'), em=b.getAttribute('data-e');
+    function fin(p){ Promise.resolve(p).then(again,function(){}); }
+    if(act==='renew') return renewSub(em);
+    if(act==='convert') return convertTrial(em);
+    if(act==='revoke') return revokeSub(em);
+    var plan=askPlan(); if(!plan) return;
+    if(act==='trial') fin(startTrial(em,plan));
+    if(act==='activate'){ var d=parseInt(prompt('Durée en jours ?','30'),10); if(!(d>0)) return; fin(activateSub(em,plan,d)); }
+  });
+  // Rafraîchir automatiquement l'ancien bouton "Activer manuellement" : la liste suit
+  var _ma=window.manualActivate;
+  window.manualActivate=function(){ var r=_ma.apply(this,arguments); setTimeout(function(){ if(document.getElementById('plBox')) again(); },1700); return r; };
+
+  // Tableau de bord : annuaire chargé AVANT l'affichage, puis chiffres exacts du serveur
+  var _st=window.renderFndStats;
+  window.renderFndStats=function(){ _st.apply(this,arguments); cdxLoadDir().then(function(){ if(document.getElementById('fsE')) _st.apply(window,[]); }); };
+
+  // ---------- Toutes les tables de l'app : cartes lisibles sur mobile ----------
+  function labelTables(root){
+    (root||document).querySelectorAll('table.dtbl').forEach(function(t){
+      var ths=[].map.call(t.querySelectorAll('thead th'),function(x){return x.textContent.trim();});
+      if(!ths.length) return;
+      t.classList.add('rcards');
+      t.querySelectorAll('tbody tr').forEach(function(r){
+        [].forEach.call(r.children,function(td,i){ if(!td.hasAttribute('data-l')&&ths[i]) td.setAttribute('data-l',ths[i]); });
+      });
+    });
+  }
+  var obs=new MutationObserver(function(){ clearTimeout(obs._t); obs._t=setTimeout(function(){ labelTables(); },60); });
+  obs.observe(document.body,{childList:true,subtree:true});
+  labelTables();
+})();
+/*CDX-LISTS-END*/</script>
+<script id="cdxStr" type="application/json">["\" data-tilt-off>", "\" est déjà dans votre grille", "\" est déjà dans votre grille.", "\">Activer", "\">Convertir", "\">Offrir un essai", "\">Renouveler", "\">Retirer", "\">Révoquer", "\">Voir le CV", "\">☀️ Clair", "\">⭐ Garder", "\">🌙 Sombre", "\">🗑 Supprimer", "\"]:checked", "# DONNÉES ACTUELLES DE CANDIDAX (utilise EXACTEMENT ces chiffres, ne les invente jamais)", "% compatible", "% de correspondance)", "% estimé", "%,#e6e5f0 0);display:grid;place-items:center;flex:none;\">", "%PDF", "%PDF-", "&src=", "&video=", "')\">📋 Copier", "')\">📋 Copier le lien", "','none')\">❌ Refuser", "','verified')\">✅ Approuver", "(-1 = illimité)", "(Essai)", "(aucun critère défini)", "(hover:none)", "(n'a", "(poids", "(poids)", "(prefers-color-scheme:dark)", "(prefers-reduced-motion:reduce)", "(texte non lisible automatiquement — le recruteur ouvrira le PDF)", "(vous)", "(vous) — seul membre pour l'instant", "(vous) — seul membre pour l'instant.", ") et je souhaite souscrire au forfait Entreprise Premium", ") et je souhaite souscrire au forfait Entreprise Premium.", ")\">Annuler l'entretien", ")\">Enregistrer", ")\">Enregistrer l'évaluation", ")\">Postuler", ")\">Supprimer", ")\">Supprimer ma candidature", ")\">Voir", ")\">⭐ Évaluer", ")\">👁 Révéler l'identité", ")\">📅 Entretien", ")\">📊 Rapport d'analyse", ")\">📝 Passer le test de sélection (", ")\">🔗 Lien & QR", "+ Ajouter la question", "+ Ajouter la règle", "+ Ajouter mon contact (visible par les entreprises)", "+224 6XX XXX XXX", ", dans le menu de gauche", ", dans le menu de gauche.", ",false)\">📞 Appel vocal", ",this)\">🤖 Analyse IA approfondie du match", ",true)\">🎥 Entretien vidéo", "-clé", ". Copiez le lien ici", ". Copiez le lien ici.", ". En attente de revue par l'équipe CANDIDAX", ". En attente de revue par l'équipe CANDIDAX.", ". Passez à un forfait supérieur pour en publier davantage", ". Passez à un forfait supérieur pour en publier davantage.", ". Si votre téléphone n'affiche pas la même chose que l'ordinateur, forcez la mise à jour", ". Si votre téléphone n'affiche pas la même chose que l'ordinateur, forcez la mise à jour.", ". Souhaitez-vous utiliser ce même compte pour créer votre profil", ". Suggere les meilleurs mots-cles pour trier des CV pour ce poste", ". Suggere les meilleurs mots-cles pour trier des CV pour ce poste.", ". The input is a JSON array of strings. Reply with ONLY a JSON array of the same length, same order, containing the translations. Keep emojis, symbols, numbers, punctuation and brand names (CANDIDAX, Candidax Verified, Ask Candidax, Candidate Passport, Starter, Pro, Premium) unchanged. Use a polite, professional register. No explanations, no markdown", ". The input is a JSON array of strings. Reply with ONLY a JSON array of the same length, same order, containing the translations. Keep emojis, symbols, numbers, punctuation and brand names (CANDIDAX, Candidax Verified, Ask Candidax, Candidate Passport, Starter, Pro, Premium) unchanged. Use a polite, professional register. No explanations, no markdown.", ". Votre carte sera débitée le", ". Votre carte sera débitée à la fin", ". Votre carte sera débitée à la fin.", "/ mois", "0px 0px -6% 0px", "7 jours", "8 caractères min., lettres et chiffres", ": profil, offres, candidatures et CV. Tapez SUPPRIMER pour confirmer", ": profil, offres, candidatures et CV. Tapez SUPPRIMER pour confirmer :", "<tr", "? Cliquez OK pour démarrer votre essai gratuit de", "? La personne ne pourra plus se connecter. Motif (facultatif)", "? La personne ne pourra plus se connecter. Motif (facultatif) :", "?subject=Demande Premium&body=", "?text=", "A postulé", "ALORS déplacer automatiquement le candidat vers", "ALORS déplacer vers \"", "Abonnement", "Abonnement actif (payé)", "Abonnements actifs", "Abonnées", "Accès administrateur", "Accès gratuit", "Accès à la caméra/micro", "Accès à la caméra/micro...", "Accéder", "Acteur", "Actif", "Actifs", "Action", "Actions", "Actions recommandées", "Actions sensibles enregistrées par le serveur (200 dernières)", "Actions sensibles enregistrées par le serveur (200 dernières).", "Active", "Active — reçoit des candidatures", "Activer", "Activer / Renouveler un abonnement", "Activer mon abonnement", "Activez, gérez les essais et les abonnements des entreprises", "Activez, gérez les essais et les abonnements des entreprises.", "Adresse e-mail", "Adresse e-mail invalide", "Adresse e-mail invalide.", "Afficher la clé", "Ajouter au pipeline", "Ajouter une candidature reçue", "Ajoutez votre CV au format PDF", "Ajoutez votre CV au format PDF.", "Allemagne", "Allemand", "Analyse CV IA", "Analytics", "Anglais", "Annuler", "Années d'expérience minimum", "Anthropic (Claude)", "Appel vocal", "Arabe", "Arrêt", "Arrêt :", "Ask Candidax", "Ask Candidax (IA)", "Assistant CANDIDAX", "Assistant IA", "Astuce : les candidats sont numérotés, vous pouvez dire \"compare le candidat 2 et le candidat 5\"", "Astuce : les candidats sont numérotés, vous pouvez dire \"compare le candidat 2 et le candidat 5\".", "Aucun", "Aucun abonnement enregistré", "Aucun abonnement enregistré.", "Aucun candidat inscrit", "Aucun candidat inscrit pour le moment", "Aucun candidat inscrit pour le moment.", "Aucun candidat inscrit.", "Aucun compte", "Aucun compte.", "Aucun critère de scoring défini. Ouvrez « Scoring pondéré » sur l'offre", "Aucun critère de scoring défini. Ouvrez « Scoring pondéré » sur l'offre.", "Aucun critère défini sur cette offre", "Aucun critère défini sur cette offre.", "Aucun critère détecté", "Aucun essai ni abonnement", "Aucun mot-clé", "Aucun paiement enregistré", "Aucun paiement enregistré.", "Aucun profil gardé pour l'instant", "Aucun profil gardé pour l'instant.", "Aucun résultat pour cette recherche", "Aucun résultat pour cette recherche.", "Aucun résultat. Essayez d'autres mots-clés", "Aucun résultat. Essayez d'autres mots-clés.", "Aucun événement", "Aucun événement.", "Aucune candidature reçue", "Aucune candidature reçue.", "Aucune demande en attente", "Aucune demande en attente.", "Aucune entreprise inscrite", "Aucune entreprise inscrite pour le moment", "Aucune entreprise inscrite pour le moment.", "Aucune entreprise inscrite.", "Aucune offre active en ce moment", "Aucune offre créée pour l'instant", "Aucune offre créée pour l'instant.", "Aucune offre disponible pour l'instant", "Aucune offre pour l'instant. Cliquez sur \"+ Créer une nouvelle offre\"", "Aucune offre pour l'instant. Cliquez sur \"+ Créer une nouvelle offre\".", "Authorization", "Automatisations", "Automatisations (SI/ALORS)", "Autre", "Autres", "Autres exigences", "Autres exigences (mots-clés séparés par des virgules)", "Avec", "Bac+2 (BTS/DUT)", "Baccalauréat", "Bearer", "Behance", "Bientôt disponible", "Bonjour", "Bonjour ! Je suis votre assistant RH. Comment puis-je vous aider", "Bonjour ! Je suis votre assistant RH. Comment puis-je vous aider ?", "Bonjour, je suis", "Bonne réponse", "Bonne réponse :", "C'est vous qui décidez du moyen de paiement utilisé par les entreprises : Stripe ou PayPal", "C'est vous qui décidez du moyen de paiement utilisé par les entreprises : Stripe ou PayPal.", "C'est vous, le fondateur, qui décidez : le prix de chaque forfait et quelles fonctionnalités y sont incluses. Les changements s'appliquent immédiatement sur la page de paiement et sur le site public", "C'est vous, le fondateur, qui décidez : le prix de chaque forfait et quelles fonctionnalités y sont incluses. Les changements s'appliquent immédiatement sur la page de paiement et sur le site public.", "CANDIDAX Admin", "CANDIDAX — Connexion", "CV / mois", "CV au format PDF *", "CV du candidat", "CV du candidat :", "CV illimités", "CV introuvable ou accès refusé", "CV introuvable ou accès refusé.", "CV quasi identique", "CV supprimés)", "CV supprimés).", "CV traités", "Calculé sur vos données réelles — aucune estimation", "Calculé sur vos données réelles — aucune estimation.", "Campagne", "Caméra/micro inaccessible", "Caméra/micro inaccessible :", "Candidat", "Candidats", "Candidats (", "Candidature", "Candidature envoyée", "Candidature envoyée !", "Candidatures", "Candidatures reçues", "Candidatures reçues (14 derniers jours)", "Candidatures totales", "Ce compte est suspendu. Contactez l'administrateur", "Ce compte est suspendu. Contactez l'administrateur.", "Ce compte n'a pas les droits fondateur", "Ce compte n'a pas les droits fondateur.", "Ce nombre de jours est affiché sur la page de paiement pour tous les forfaits", "Ce nombre de jours est affiché sur la page de paiement pour tous les forfaits.", "Ce profil n'existe pas ou n'a pas été rendu public par son propriétaire", "Ce profil n'existe pas ou n'a pas été rendu public par son propriétaire.", "Ce score est une aide à la décision calculée automatiquement à partir du texte du CV et des critères définis par l'entreprise. Il n'utilise ni l'âge, ni le sexe, ni la nationalité, ni la religion, ni l'origine. La décision finale appartient au recruteur", "Ce score est une aide à la décision calculée automatiquement à partir du texte du CV et des critères définis par l'entreprise. Il n'utilise ni l'âge, ni le sexe, ni la nationalité, ni la religion, ni l'origine. La décision finale appartient au recruteur.", "Ces informations sont visibles des entreprises qui consultent votre candidature", "Ces informations sont visibles des entreprises qui consultent votre candidature.", "Ces règles s'appliquent automatiquement à chaque nouvelle candidature sur cette offre — jamais une décision finale (embauche/refus), seulement un tri automatique dans le pipeline", "Ces règles s'appliquent automatiquement à chaque nouvelle candidature sur cette offre — jamais une décision finale (embauche/refus), seulement un tri automatique dans le pipeline.", "Cet email a déjà un compte", "Cet email est déjà utilisé", "Cet email est déjà utilisé.", "Cette analyse est une aide à la décision, pas une décision automatique", "Cette analyse est une aide à la décision, pas une décision automatique.", "Cette entreprise a-t-elle déjà un compte CANDIDAX", "Cette entreprise a-t-elle déjà un compte CANDIDAX ?", "Cette fonctionnalité n'est pas incluse dans votre forfait actuel", "Cette fonctionnalité n'est pas incluse dans votre forfait actuel.", "Cette offre n'existe pas ou n'est plus disponible", "Cette offre n'existe pas ou n'est plus disponible.", "Changer de forfait", "Changer de thème", "Chaque occurrence du mot-clé dans un CV rapporte les points définis", "Chaque occurrence du mot-clé dans un CV rapporte les points définis.", "Chargement", "Chargement de l'offre", "Chargement de l'offre…", "Chargement du profil", "Chargement du profil...", "Chargement…", "Chatbot CANDIDAX", "Chatbot IA", "Chine", "Choisissez le fournisseur IA à utiliser pour le chatbot et les suggestions de mots-clés, puis entrez sa clé API", "Choisissez le fournisseur IA à utiliser pour le chatbot et les suggestions de mots-clés, puis entrez sa clé API.", "Choisissez le thème qui vous convient", "Choisissez le thème qui vous convient.", "Cible", "Classement automatique", "Clients Premium actifs", "Cliquez pour ajouter", "Cliquez pour ajouter :", "Cliquez pour de l'aide", "Clé API", "Clé invalide", "Clé invalide.", "Code d'invitation de l'entreprise", "Code d'invitation invalide. Vérifiez-le auprès de votre entreprise", "Code d'invitation invalide. Vérifiez-le auprès de votre entreprise.", "Collez le texte de votre CV", "Collez le texte de votre CV.", "Collez le texte du CV", "Collez le texte du CV.", "Commencer l'essai gratuit", "Commencez votre essai gratuit", "Communication", "Compte créé ! Vérifiez votre email pour confirmer votre compte, puis connectez-vous", "Compte créé ! Vérifiez votre email pour confirmer votre compte, puis connectez-vous.", "Compétences", "Compétences (séparées par des virgules)", "Compétences :", "Compétences repérées", "Compétences repérées :", "Compétences techniques", "Configuration", "Conformément au RGPD, vous pouvez récupérer ou effacer vos données à tout moment", "Conformément au RGPD, vous pouvez récupérer ou effacer vos données à tout moment.", "Connecté", "Connecté en tant que", "Connecté en tant que :", "Connexion", "Connexion avec votre compte fondateur CANDIDAX", "Connexion impossible (réseau trop restrictif ?)", "Connexion perdue", "Connexion perdue...", "Connexion requise", "Connexion requise.", "Conservez ce numéro", "Conservez ce numéro.", "Consomme un appel IA par CV analysé, uniquement sur clic du bouton (jamais automatique)", "Consomme un appel IA par CV analysé, uniquement sur clic du bouton (jamais automatique).", "Contact", "Contact Entreprise Premium", "Contact fondateur direct", "Contacter fondateur", "Contacter le fondateur", "Contactez l'administrateur pour le forfait Premium", "Contactez l'administrateur pour le forfait Premium.", "Contactez-nous pour un essai et un devis personnalisé", "Contactez-nous pour un essai et un devis personnalisé.", "Continuer comme", "Convertir l'essai de", "Corée du Sud", "Coréen", "Couleur de la page de candidature", "Critères", "Critères :", "Critères de sélection", "Critères de sélection :", "Critères recherchés", "Critères recherchés :", "Créer l'entreprise", "Créer l'offre", "Créer une offre", "Créez des offres avec votre grille de points. Les CV sont triés automatiquement", "Créez des offres avec votre grille de points. Les CV sont triés automatiquement.", "Dans PayPal : Facturation → Abonnements → Créer un plan d'abonnement mensuel. Copiez le lien du bouton d'abonnement ici", "Dans PayPal : Facturation → Abonnements → Créer un plan d'abonnement mensuel. Copiez le lien du bouton d'abonnement ici.", "Dans Stripe : Produits → Créer → Récurrent mensuel → Lien de paiement → Paramètres avancés", "Dans Stripe : Produits → Créer → Récurrent mensuel → Lien de paiement → Paramètres avancés →", "Date", "Date limite", "Date limite (facultative)", "Date limite :", "Date limite de candidature (facultative)", "Date limite dépassée", "Demande envoyée", "Demande envoyée : «", "Demander la vérification", "Demandez ce code au responsable de votre entreprise sur CANDIDAX (page Équipe)", "Demandez ce code au responsable de votre entreprise sur CANDIDAX (page Équipe).", "Dernier paiement", "Description du poste", "Description du poste (visible par les candidats)", "Deutsch", "Diplôme non détecté", "Diplômes, écoles", "Diplômes, écoles…", "Dis juste OK", "Doctorat", "Données de la plateforme", "Dubaï", "Durée (jours)", "Durée des abonnements après essai (jours)", "Durée du renouvellement en jours", "Durée du renouvellement en jours :", "Durée en jours", "Durée en jours ?", "Durée minimale : 30 jours", "Durée minimale : 30 jours.", "Dès qu'une question est ajoutée, le test devient disponible pour tous les candidats de cette offre depuis leur page \"Mes candidatures\". Noté automatiquement", "Dès qu'une question est ajoutée, le test devient disponible pour tous les candidats de cette offre depuis leur page \"Mes candidatures\". Noté automatiquement.", "Découvrir la plateforme", "Découvrir la plateforme →", "Décrivez ce que vous souhaitez faire vérifier", "Décrivez ce que vous souhaitez faire vérifier.", "Définissez le poste et votre grille de notation personnalisée", "Définissez le poste et votre grille de notation personnalisée.", "Désactiver", "Désactivée", "Email", "Email :", "Email de contact", "Email de l'entreprise", "Email du fondateur", "Email ou mot de passe incorrect", "Email ou mot de passe incorrect.", "Embauché", "Embauchés", "En attente de l'autre participant", "En attente de l'autre participant...", "En entretien / test", "En essai", "English", "Enregistrer", "Enregistrer et recalculer", "Enregistrer la configuration", "Enregistrer le paiement", "Enregistrer les forfaits", "Enregistrer mon contact", "Enter", "Entonnoir de conversion", "Entreprise", "Entreprise Premium", "Entreprises", "Entreprises (", "Entretien", "Entretien CANDIDAX", "Entretien vidéo", "Entretiens audio/vidéo", "Entrez au moins un mot-clé", "Entrez au moins un mot-clé.", "Entrez d'abord la clé", "Entrez d'abord la clé.", "Entrez d'abord le nom du poste", "Entrez d'abord le nom du poste.", "Entrez l'intitulé", "Entrez l'intitulé.", "Entrez le code d'invitation de votre entreprise", "Entrez le code d'invitation de votre entreprise.", "Entrez le nom du modèle à utiliser", "Entrez le nom du modèle à utiliser.", "Entrez un email", "Entrez un email et un montant valide", "Entrez un email et un montant valide.", "Entrez un email.", "Entrez un score minimum valide", "Entrez un score minimum valide.", "Entrez une question et au moins 2 options", "Entrez une question et au moins 2 options.", "Entrez une valeur", "Entrez une valeur.", "Entrez vos informations de paiement et commencez à utiliser CANDIDAX immédiatement", "Entrez vos informations de paiement et commencez à utiliser CANDIDAX immédiatement.", "Entrez votre clé API", "Entrez votre email et votre mot de passe", "Entrez votre email et votre mot de passe.", "Entrez votre nom", "Entrez votre nom pour rejoindre", "Entrez votre nom pour rejoindre.", "Entrez votre nom.", "Envoi en cours", "Envoi en cours…", "Envoi impossible", "Envoi impossible :", "Envoyer", "Envoyer ma candidature", "Envoyer un email", "Envoyer un email →", "Envoyez ce lien (ou faites scanner ce QR code) au candidat par email ou WhatsApp. Il n'a besoin d'aucun compte CANDIDAX pour rejoindre l'entretien", "Envoyez ce lien (ou faites scanner ce QR code) au candidat par email ou WhatsApp. Il n'a besoin d'aucun compte CANDIDAX pour rejoindre l'entretien.", "Erreur", "Erreur :", "Erreur : session introuvable, reconnectez-vous", "Erreur : session introuvable, reconnectez-vous.", "Erreur API", "Erreur API :", "Erreur IA", "Erreur IA :", "Erreur de profil", "Erreur de profil :", "Erreur extraction CV", "Erreur extraction CV:", "Erreur lors de la génération. Réessayez", "Erreur lors de la génération. Réessayez.", "Erreur réseau", "Erreur réseau :", "Escape", "Espagnol", "Espèces", "Essai", "Essai gratuit", "Essai gratuit :", "Essai gratuit en cours", "Essais gratuits", "Ex: 15", "Ex: CDX-A1B2C3", "Ex: Combien de candidats ont un score IA supérieur à 5", "Ex: Combien de candidats ont un score IA supérieur à 5 ?", "Ex: Conakry", "Ex: Développeuse Python & Data", "Ex: Fatoumata Bah", "Ex: Licence en informatique, Université de Conakry, 2020", "Ex: Paiement juillet, réf #123", "Ex: Paiement juillet, réf #123...", "Ex: Quel est le framework Python le plus utilisé pour le web", "Ex: Quel est le framework Python le plus utilisé pour le web ?", "Ex: Responsable Comptable", "Ex: Responsable Comptable...", "Expire le", "Expiré", "Expirés", "Export impossible", "Export impossible :", "Expérience", "Expérience :", "Expérience non détectée", "Expérience professionnelle", "Fermer", "Fermer votre session sur tous vos appareils", "Fermer votre session sur tous vos appareils ?", "Fermez votre session sur cet appareil, ou sur tous vos appareils en cas de doute", "Fermez votre session sur cet appareil, ou sur tous vos appareils en cas de doute.", "Fermée", "Fondateur", "Forfait", "Forfait ? Tapez : starter, pro ou premium", "Forfait invalide", "Forfait invalide.", "Forfaits & Fonctionnalités", "Formation", "Formation :", "Fournisseur IA", "France", "Français", "Garder ce forfait", "German", "Gestion des abonnements", "Guinée", "Génère un code, puis transmets-le à la personne. Elle s'inscrira en choisissant \"Rejoindre avec un code\"", "Génère un code, puis transmets-le à la personne. Elle s'inscrira en choisissant \"Rejoindre avec un code\".", "Génération du QR code", "Génération du QR code...", "Gérer", "Gérer mon abonnement", "Gérez votre compte, votre apparence et votre session", "Gérez votre compte, votre apparence et votre session.", "Heure", "Historique", "IA Premium", "Identifiants incorrects", "Identifiants incorrects ou compte non autorisé", "Identifiants incorrects ou compte non autorisé.", "Identifiants incorrects.", "Illimité", "Importer le CV reçu (PDF ou Word)", "Importer votre CV (PDF ou Word)", "Impossible", "Impossible :", "Impossible de charger cette offre pour le moment. Réessayez plus tard", "Impossible de charger cette offre pour le moment. Réessayez plus tard.", "Impossible de charger les comptes depuis le serveur. Vérifiez votre connexion puis réessayez", "Impossible de charger les comptes depuis le serveur. Vérifiez votre connexion puis réessayez.", "Inactive", "Indiquez le pays, la ville et le téléphone", "Indiquez le pays, la ville et le téléphone.", "Indiquez un numéro de téléphone valide", "Indiquez un numéro de téléphone valide.", "Indiquez une date et une heure", "Indiquez une date et une heure.", "Indiquez votre nom et prénom", "Indiquez votre nom et prénom.", "Inscription", "Inscrit", "Inscrit le", "Intitulé du poste", "Inviter un membre", "Invité", "Italian", "Italiano", "Italie", "Italien", "J'accepte que mes données soient transmises à", "Japanese", "Japon", "Japonais", "Je postule aux offres et suis classé selon mon profil et les critères de l'entreprise", "Je postule aux offres et suis classé selon mon profil et les critères de l'entreprise.", "Je publie des offres, reçois des CV et consulte le classement automatique des candidats", "Je publie des offres, reçois des CV et consulte le classement automatique des candidats.", "Je suis", "Je suis…", "Journal d'audit", "Jours restants", "Korean", "L'accès fondateur utilise maintenant un vrai compte CANDIDAX (email + mot de passe), plus sécurisé qu'un simple mot de passe partagé", "L'accès fondateur utilise maintenant un vrai compte CANDIDAX (email + mot de passe), plus sécurisé qu'un simple mot de passe partagé.", "L'autre participant a quitté l'appel", "L'entreprise pourra vous contacter directement si votre candidature est retenue", "L'entreprise pourra vous contacter directement si votre candidature est retenue.", "La plateforme intelligente de tri et classement de CV par points", "La plateforme intelligente de tri et classement de CV par points.", "La traduction complète de l'interface est en cours de déploiement — le menu de navigation est déjà traduit", "La traduction complète de l'interface est en cours de déploiement — le menu de navigation est déjà traduit.", "Langue de l'interface", "Langue de l'interface.", "Langues", "Langues :", "Langues exigées", "Le bouton de paiement sur la page de paiement des entreprises utilisera le lien correspondant au moyen choisi ici", "Le bouton de paiement sur la page de paiement des entreprises utilisera le lien correspondant au moyen choisi ici.", "Le détail complet (IA, limites, options par forfait) se gère maintenant dans", "Le mot de passe que vous avez saisi ne correspond pas à ce compte. Connectez-vous d'abord avec le bon mot de passe (onglet Connexion), vous pourrez ajouter ce rôle ensuite", "Le mot de passe que vous avez saisi ne correspond pas à ce compte. Connectez-vous d'abord avec le bon mot de passe (onglet Connexion), vous pourrez ajouter ce rôle ensuite.", "Le poste", "Le score sur 100 combine les critères ci-dessous. Les poids sont relatifs : un critère non renseigné est ignoré et les autres sont rééquilibrés. Le classement est une", "Leadership", "Lecture impossible", "Lecture impossible :", "Les candidatures sont fermées pour cette offre", "Les candidatures sont fermées pour cette offre.", "Les membres de votre équipe partagent les mêmes offres, candidatures et le même abonnement", "Les membres de votre équipe partagent les mêmes offres, candidatures et le même abonnement.", "Lettre de motivation", "Lettre de motivation (facultative)", "Lettre de motivation :", "Licence / Bachelor", "Lien de candidature invalide", "Lien de candidature invalide.", "Lien de paiement non configuré. Contactez l'administrateur", "Lien de paiement non configuré. Contactez l'administrateur.", "Limite de", "Ma photo de profil", "Malt", "Mandarin", "Master / Ingénieur", "Mauvais compte", "Mauvais compte ?", "Menu", "Mes candidatures", "Mes informations", "Mes offres d'emploi", "Mise à jour en cours", "Mise à jour en cours…", "Missions, profil recherché, lieu, type de contrat", "Missions, profil recherché, lieu, type de contrat…", "Mobile Money", "Mode", "Mode clair", "Mode de paiement", "Mode sombre", "Modèle", "Mon abonnement", "Mon profil & contact", "Montant", "Montant (€)", "Mot de passe", "Mot de passe : minimum 8 caractères, avec au moins une lettre et un chiffre", "Mot de passe : minimum 8 caractères, avec au moins une lettre et un chiffre.", "Mots-clés et points", "Moyen de contact", "Navigation", "Niveau de formation demandé", "Nom", "Nom (A→Z)", "Nom :", "Nom du candidat", "Nom et prénom", "Nombre de jours d'essai gratuit", "Non", "Non configuré", "Non exigée", "Non précisés", "Non renseigné", "Note", "Note (optionnel)", "Noter un nouveau paiement reçu", "Notes", "Notez les paiements reçus manuellement des entreprises Premium (virement, mobile money, etc.)", "Notez les paiements reçus manuellement des entreprises Premium (virement, mobile money, etc.).", "Nouveau", "Nouvelle offre d'emploi", "Numéro WhatsApp", "Obtenez une clé sur", "Offre", "Offres", "Offres actives", "Offres disponibles", "Offres publiées", "Offres publiées par des entreprises en", "OpenAI (GPT)", "Options (une bonne réponse à cocher)", "Opération refusée", "Opération refusée :", "Ou collez directement ici le contenu de votre CV", "Ou collez directement ici le contenu de votre CV...", "Ou collez directement le texte du CV", "Ou collez directement le texte du CV...", "Oui", "Oui, utiliser ce compte", "Ouvrir Forfaits & Fonctionnalités", "Ouvrir Forfaits & Fonctionnalités →", "Ouvrir WhatsApp", "Ouvrir WhatsApp →", "PDF, 5 Mo maximum", "PDF, 5 Mo maximum.", "Paiement & Essai gratuit", "Paiements Entreprise Premium", "Paramètres", "Participant", "Pas encore de candidature", "Pas encore de candidature.", "Passer en", "Pays", "Performance par offre", "Pipeline de recrutement", "Plateforme RH IA", "Plus populaire", "Plus récents", "Points forts", "Points forts :", "Points à vérifier", "Portugais", "Posez une question en langage naturel sur vos offres et vos candidats. L'assistant ne voit que les données de votre organisation", "Posez une question en langage naturel sur vos offres et vos candidats. L'assistant ne voit que les données de votre organisation.", "Poste", "Poste :", "Poste ou compétences (ex : comptable SYSCOHADA)", "Postes, entreprises, durées", "Postes, entreprises, durées…", "Postuler", "Postulez", "Postulez :", "Postulez en collant le texte de votre CV. Votre classement est calculé automatiquement", "Postulez en collant le texte de votre CV. Votre classement est calculé automatiquement.", "Pour changer votre mot de passe ou ajouter un autre administrateur, utilisez le SQL Editor de Supabase (voir GUIDE-IA.md pour la marche à suivre)", "Pour changer votre mot de passe ou ajouter un autre administrateur, utilisez le SQL Editor de Supabase (voir GUIDE-IA.md pour la marche à suivre).", "Pour démarrer", "Pourquoi ce candidat ? (", "Premium", "Premium (optionnel)", "Prix mensuel (€)", "Pro", "Profil CANDIDAX", "Profil CANDIDAX —", "Profil extrait du CV", "Profil gardé", "Profil gardé.", "Profil non disponible", "Profil retiré", "Profil retiré.", "Propriétaire", "Propulsé par", "Présélection", "Publication de l'offre", "Publication de l'offre…", "Puis", "Purge impossible", "Purge impossible :", "Purge terminée (", "Purger", "Python, SQL, Django, Anglais courant", "Période d'essai gratuite", "QR code indisponible (réseau) — utilisez le lien ci-dessous", "QR code indisponible (réseau) — utilisez le lien ci-dessous.", "QR code indisponible — utilisez le lien ci-dessous", "QR code indisponible — utilisez le lien ci-dessous.", "QR code pas encore prêt", "QR code pas encore prêt.", "Que souhaitez-vous faire vérifier", "Que souhaitez-vous faire vérifier ?", "Quelques phrases sur votre parcours", "Quelques phrases sur votre parcours...", "Question", "Rapport d'analyse", "Rapport d'analyse —", "Rechercher", "Rechercher par nom, ville, mot-clé du CV", "Rechercher par nom, ville, mot-clé du CV...", "Recommandé", "Recrutement", "Recrutement anonyme", "Recrutement multi-pays", "Recruteur", "Refusé", "Rejoindre avec un code", "Rejoindre l'entretien", "Rejoindre maintenant", "Remplissez tous les champs", "Remplissez tous les champs.", "Rendre mon profil public", "Renouveler", "Revue humaine des demandes — vérifiez ce que la personne a déclaré avant d'approuver. Aucune vérification automatique", "Revue humaine des demandes — vérifiez ce que la personne a déclaré avant d'approuver. Aucune vérification automatique.", "Réactiver", "Réactiver le compte", "Réinitialiser toutes les données", "Répondez à toutes les questions", "Répondez à toutes les questions puis valide. Une seule tentative possible", "Répondez à toutes les questions puis valide. Une seule tentative possible.", "Répondez à toutes les questions.", "Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec les clés : matchPercent (nombre entier 0-100), reasoning (1-2 phrases expliquant l'évaluation), strengths (tableau de courtes chaînes), concerns (tableau de courtes chaînes, points à vérifier ou faiblesses). Reste factuel et ne déduis jamais d'informations personnelles sensibles (santé, origine, religion, etc.)", "Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec les clés : matchPercent (nombre entier 0-100), reasoning (1-2 phrases expliquant l'évaluation), strengths (tableau de courtes chaînes), concerns (tableau de courtes chaînes, points à vérifier ou faiblesses). Reste factuel et ne déduis jamais d'informations personnelles sensibles (santé, origine, religion, etc.).", "Réponds UNIQUEMENT à partir des données JSON fournies ci-dessous — n'invente jamais une information absente", "Réponds UNIQUEMENT à partir des données JSON fournies ci-dessous — n'invente jamais une information absente.", "Résumé", "Rétention", "Révoquer l'abonnement de", "SI le score (mots-clés) est supérieur ou égal à", "SI score ≥", "Sans abonnement", "Score moyen", "Score ≥", "Scoring pondéré / rapports", "Scoring pondéré, rapports et doublons", "Se connecter", "Se déconnecter", "Se déconnecter de tous les appareils", "Service indisponible, réessayez", "Service indisponible, réessayez.", "Service injoignable", "Service injoignable.", "Seul le propriétaire du compte peut inviter de nouveaux membres", "Seul le propriétaire du compte peut inviter de nouveaux membres.", "Si une donnée demandée n'est pas dans le JSON (ex: langues parlées, diplômes précis si non listés), dis clairement que tu ne l'as pas plutôt que de deviner", "Si une donnée demandée n'est pas dans le JSON (ex: langues parlées, diplômes précis si non listés), dis clairement que tu ne l'as pas plutôt que de deviner.", "Simplified Chinese", "Sois concis, réponds en français, chiffres à l'appui quand c'est pertinent. Données (JSON)", "Sois concis, réponds en français, chiffres à l'appui quand c'est pertinent. Données (JSON) :", "Starter", "Statistiques avancées", "Statut", "Stripe", "Suggestions IA", "Suivez chaque entreprise, qu'elle ait déjà payé ou non", "Suivez chaque entreprise, qu'elle ait déjà payé ou non.", "Supabase indisponible", "Supabase indisponible :", "Suppression DÉFINITIVE de", "Suppression DÉFINITIVE de votre compte et de vos données (profil, candidatures, CV). Tapez SUPPRIMER pour confirmer", "Suppression DÉFINITIVE de votre compte et de vos données (profil, candidatures, CV). Tapez SUPPRIMER pour confirmer :", "Suppression impossible", "Suppression impossible :", "Supprimer ce compte ? Action irréversible", "Supprimer ce compte ? Action irréversible.", "Supprimer ce paiement", "Supprimer ce paiement ?", "Supprimer définitivement cette candidature", "Supprimer définitivement cette candidature ?", "Supprimer définitivement cette offre et toutes ses candidatures", "Supprimer définitivement cette offre et toutes ses candidatures ?", "Supprimer les candidatures de plus de", "Sur devis", "Suspendre", "Suspendu", "Suspendue", "Suspendues", "Suspendus", "Synchronisation : exécutez supabase-schema-10-apply.sql dans Supabase", "Synchronisation : exécutez supabase-schema-10-apply.sql dans Supabase.", "Synchronisation impossible pour le moment (", "Sélectionner", "Sélectionner...", "Séparées par des virgules", "Tableau de bord", "Tableau de bord CANDIDAX", "Talent Sourcing", "Tapez le nom du poste puis cliquez — l IA génère les meilleurs mots-clés automatiquement", "Tapez le nom du poste puis cliquez — l IA génère les meilleurs mots-clés automatiquement.", "Technique", "Temps moyen de recrutement", "Test", "Test de sélection", "Test de sélection —", "Texte de votre CV", "Titre", "Titre :", "Titre professionnel", "Top candidats", "Total reçu", "Tous les candidats ayant déjà postulé chez vous, toutes offres confondues — retrouvez-les pour de futurs postes", "Tous les candidats ayant déjà postulé chez vous, toutes offres confondues — retrouvez-les pour de futurs postes.", "Tous les candidats inscrits", "Tous les candidats inscrits.", "Tous les scores", "Tout le web", "Toutes les entreprises inscrites, avec ou sans abonnement", "Toutes les entreprises inscrites, avec ou sans abonnement.", "Traduction en cours", "Traduction en cours…", "Traduction indisponible pour le moment (", "Traduire et partager", "Traduit tout le texte de l'application avec l'IA et le partage à tous vos utilisateurs (ils n'attendent plus). À refaire après une mise à jour qui ajoute des textes", "Traduit tout le texte de l'application avec l'IA et le partage à tous vos utilisateurs (ils n'attendent plus). À refaire après une mise à jour qui ajoute des textes.", "Trouvez des profils publics sur le web à partir de mots-clés, puis gardez les plus intéressants", "Trouvez des profils publics sur le web à partir de mots-clés, puis gardez les plus intéressants.", "Tu extrais des informations structurées depuis un texte de CV. Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec les clés : name, email, phone, location, title, skills (tableau de chaînes), experienceYears (nombre ou null). Si une information est absente, mets null", "Tu extrais des informations structurées depuis un texte de CV. Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec les clés : name, email, phone, location, title, skills (tableau de chaînes), experienceYears (nombre ou null). Si une information est absente, mets null.", "Type", "Téléphone", "Téléphone :", "Un candidat", "Un compte", "Un profil public que vous pouvez partager (LinkedIn, CV papier, email) — consultable par n'importe qui, sans compte CANDIDAX. Désactivé par défaut : rien n'est public tant que vous ne l'activez pas", "Un profil public que vous pouvez partager (LinkedIn, CV papier, email) — consultable par n'importe qui, sans compte CANDIDAX. Désactivé par défaut : rien n'est public tant que vous ne l'activez pas.", "Une entreprise", "Une revue humaine par l'équipe CANDIDAX (pas une vérification automatique) pour renforcer la confiance dans votre profil", "Une revue humaine par l'équipe CANDIDAX (pas une vérification automatique) pour renforcer la confiance dans votre profil.", "User already registered", "Valider mes réponses", "Version de l'application", "Version de l'application :", "Ville", "Ville ou pays", "Virement bancaire", "Visible uniquement des entreprises Premium pour vous contacter directement", "Visible uniquement des entreprises Premium pour vous contacter directement.", "Vivier de talents", "Voir", "Voir le vivier", "Voir le vivier →", "Voir les forfaits", "Voir les offres", "Votre adresse email", "Votre classement parmi tous les candidats, mis à jour en temps réel", "Votre classement parmi tous les candidats, mis à jour en temps réel.", "Votre compte a deux rôles", "Votre compte a deux rôles.", "Votre compte a été supprimé", "Votre compte a été supprimé.", "Votre navigateur ne permet pas les appels audio/vidéo (ou la page n'est pas en HTTPS)", "Votre navigateur ne permet pas les appels audio/vidéo (ou la page n'est pas en HTTPS).", "Votre nom", "Votre numéro WhatsApp", "Votre numéro de dossier", "Votre numéro de dossier :", "Votre profil est vérifié", "Votre question", "Votre question...", "Votre vivier de talents est encore vide. Les candidats de vos futures offres apparaîtront automatiquement ici", "Votre vivier de talents est encore vide. Les candidats de vos futures offres apparaîtront automatiquement ici.", "Vous avez déjà postulé à cette offre avec cet e-mail", "Vous avez déjà postulé à cette offre avec cet e-mail.", "Vous avez un compte Candidat ET Entreprise avec cet email. Continuer comme", "Vous avez un compte Candidat ET Entreprise avec cet email. Continuer comme :", "Vous devez accepter le traitement de vos données", "Vous devez accepter le traitement de vos données.", "Vous pouvez saisir n'importe quel identifiant de modèle proposé par", "Vous êtes sur le point de rejoindre un entretien à distance", "Vous êtes sur le point de rejoindre un entretien à distance.", "Vue d'ensemble", "Vue d'ensemble complète de votre plateforme", "Vue d'ensemble complète de votre plateforme.", "Vue d'ensemble de votre recrutement", "Vue d'ensemble de votre recrutement.", "Vérification", "Vérification...", "Vérifiés", "You translate user-interface strings of a recruitment SaaS web app from French to", "[Candidax sync]", "_advancedStats\"", "_aiAnalysis\"", "_aiChatbot\"", "_aiSuggestions\"", "_anonymousHiring\"", "_askCandidax\"", "_automations\"", "_cvScreening\"", "_multiCountry\"", "_talentPool\"", "_videoInterviews\"", "a bien reçu votre dossier", "a bien reçu votre dossier.", "abonnements payants", "aide à la décision", "ajouté", "an(s)", "an(s) demandé(s)", "an(s) détecté(s)", "analyse de données", "anglais technique", "at,actor_email,action,target", "au total", "aucune du dictionnaire", "aucune détectée", "avec un score élevé n'", "btn ghost small", "chargement des offres", "comptabilité", "comptes créés", "critère", "critère(s) sur", "création impossible", "d'essai gratuit — Aucun prélèvement maintenant. Votre carte est débitée uniquement à la fin de l'essai", "d'essai gratuit — Aucun prélèvement maintenant. Votre carte est débitée uniquement à la fin de l'essai.", "dans votre vivier de talents", "deg)", "deg) rotateX(", "deg) rotateY(", "deg) translateZ(0) scale(1.012)", "du vivier", "en abonnement actif payé", "en abonnement actif payé ?", "en attente d'analyse", "en cours", "entView('new-offer')", "entView('pool')", "envoi de la candidature", "envoi des offres", "et traitées par CANDIDAX pour ce recrutement. Je peux demander leur suppression à tout moment", "et traitées par CANDIDAX pour ce recrutement. Je peux demander leur suppression à tout moment.", "excel avancé", "existe déjà avec cet email. Connectez-vous plutôt", "existe déjà avec cet email. Connectez-vous plutôt.", "expire dans", "f f", "fiscalité", "fois · dernière candidature le", "gestion de projet", "gestion de stock", "headline,bio,skills,is_public", "hsla(", "id,name,email,country,city,phone,avatar_url,verified_status,contact,created_at", "id,name,email,is_founder", "id,name,email,role,avatar_url,verification_note,verified_status", "id,name,email,role,country,city,phone,avatar_url,verified_status,contact,created_at", "il y a", "j restant", "jours ? Irréversible", "jours ? Irréversible.", "jours gratuits", "jours. Votre carte sera débitée uniquement à la fin de la période", "jours. Votre carte sera débitée uniquement à la fin de la période.", "json|", "langue(s) sur", "machine learning", "meta[name=theme-color]", "mot-clé", "mot-clé…", "mots)", "mécanique", "même e-mail", "même téléphone", "name,city,country,headline,bio,skills,is_public,avatar_url,verified_status,created_at", "name,email", "name,email,country,city,phone,avatar_url,verified_status,contact,created_at", "name,email,country,city,phone,avatar_url,verified_status,created_at", "name,email,org_role,created_at,avatar_url,verified_status", "no\">", "no\">—", "non configurée. Le fondateur doit l'entrer dans ⚙️ Paramètres → Configuration IA", "non configurée. Le fondateur doit l'entrer dans ⚙️ Paramètres → Configuration IA.", "non détectée", "non détectées", "nouvelle(s) candidature(s)", "négociation", "offer_uid,cv_text,created_at", "offre(s) active(s) atteinte pour le forfait", "offres actives", "offres illimitées", "ok\">✓", "openOffer(", "pas encore postulé ici)", "pas encore postulé ici) :", "pas encore été examiné", "permis B, disponible immédiatement", "permis B, disponible immédiatement…", "perspective(900px) rotateX(", "potentiellement à cette offre", "power bi", "prefilled_email=", "profils créés", "pts", "pts →", "px", "px,", "px,0) rotateY(", "question(s)", "questions)", "règle(s) active(s)", "réception des candidatures", "sb-exp normal", "sb-exp trial", "sb-exp warn", "sb-plan-tag active", "sb-plan-tag trial", "service client", "shake .3s ease", "si vous ne résiliez pas avant", "si vous ne résiliez pas avant.", "src,txt", "supply chain", "sur devis", "sécurité", "tbody tr", "textes enregistrés)", "textes partagés en", "thead th", "toutes offres", "translate3d(", "trouvé(s)", "trésorerie", "uid,company,country,title,description,deadline,status,criteria,brand", "uid,data", "uid,owner_id,company,country,title,description,deadline,status,criteria,brand,created_at", "uid,suspended", "use strict", "var(--green)", "var(--muted)", "var(--red)", "verified_status,verification_note", "· Abonnements", "· Abonnements:", "· Candidatures", "· Candidatures:", "· Offres", "· Offres:", "· Paiements Premium", "· Paiements Premium:", "». En attente de revue par l'équipe CANDIDAX", "». En attente de revue par l'équipe CANDIDAX.", "À analyser", "À vérifier", "À vérifier :", "Équipe", "ème", "électricité", "— Essai", "— Fonctionnalités", "— Fonctionnalités :", "— Il vous reste", "— Vos coordonnées bancaires ne sont jamais stockées par CANDIDAX", "— Vos coordonnées bancaires ne sont jamais stockées par CANDIDAX.", "— absent(s) du CV", "— aucun", "— aucune", "— aucune fonctionnalité IA incluse", "— la décision finale reste humaine. Seuls des critères professionnels sont évalués", "— la décision finale reste humaine. Seuls des critères professionnels sont évalués.", "— manque", "— manque :", "— niveau demandé", "— niveau demandé :", "— supprimer les candidatures anciennes", "— supprimer les candidatures anciennes :", "— vide = sur devis", "€/mois", "€/mois. Annulable avant la fin de l'essai", "€/mois. Annulable avant la fin de l'essai.", "← Changer de rôle", "← Retour aux offres", "← Retour à CANDIDAX", "← Retour à l'accueil", "↗ Partager", "⏳ Analyse en cours", "⏳ Analyse en cours...", "⏳ Envoi en cours", "⏳ Envoi en cours...", "⏳ Extraction du texte en cours", "⏳ Extraction du texte en cours...", "⏳ Génération en cours", "⏳ Génération en cours...", "⏳ Test en cours", "⏳ Test en cours...", "⏸ Les candidatures sont temporairement suspendues", "⏸ Les candidatures sont temporairement suspendues.", "⏸ Suspendre", "▶ Réactiver", "♻️ Forcer la mise à jour", "⚖️ Ces profils sont des pages publiques. Si vous les contactez, informez la personne de l'origine de ses données et de la finalité (RGPD, art. 14) ; ne conservez que ce qui est utile", "⚖️ Ces profils sont des pages publiques. Si vous les contactez, informez la personne de l'origine de ses données et de la finalité (RGPD, art. 14) ; ne conservez que ce qui est utile.", "⚖️ Scoring pondéré (critères et pondérations)", "⚙️ Paramètres", "⚠️ Accès expiré", "⚠️ Aucun texte trouvé dans ce fichier (peut-être un scan/image sans OCR)", "⚠️ Aucun texte trouvé dans ce fichier (peut-être un scan/image sans OCR).", "⚠️ Doublon", "⚠️ Doublon :", "⚠️ Doublon possible avec «", "⚠️ Expire dans", "⚠️ Réponse IA illisible, réessayez", "⚠️ Votre abonnement", "⚪ Non vérifié", "✅ Informations bancaires enregistrées sur", "✓ Abonnement activé", "✓ Abonnement activé.", "✓ Avantages", "✓ Avantages :", "✓ CV extrait avec succès (", "✓ Campagne mise à jour", "✓ Configuration enregistrée", "✓ Configuration enregistrée ! L'IA est maintenant active", "✓ Configuration enregistrée ! L'IA est maintenant active.", "✓ Configuration enregistrée.", "✓ Contact enregistré. Il sera visible sur vos candidatures", "✓ Contact enregistré. Il sera visible sur vos candidatures.", "✓ Contact mis à jour", "✓ Contact mis à jour.", "✓ Copié", "✓ Envoyé", "✓ Forfaits mis à jour", "✓ Forfaits mis à jour.", "✓ Paiement enregistré", "✓ Paiement enregistré.", "✓ Photo mise à jour", "✓ Photo mise à jour.", "✓ Profil mis à jour", "✓ Profil mis à jour.", "✓ Scoring mis à jour", "✓ Terminé", "✓ Terminé :", "✦ Analyse générée avec l'assistance de l'IA", "✦ Analyse générée avec l'assistance de l'IA —", "✦ Extrait par l'IA", "✦ Extrait par l'IA :", "✦ Générer des suggestions", "✦ Générer des suggestions IA", "✦ Regénérer", "✦ Suggestions IA de mots-clés", "❌ Ce fichier n'est pas un vrai PDF", "❌ Ce fichier n'est pas un vrai PDF.", "❌ Erreur", "❌ Erreur :", "❌ Erreur réseau", "❌ Erreur réseau :", "❌ Fichier trop lourd (5 Mo maximum)", "❌ Fichier trop lourd (5 Mo maximum).", "❌ Format non supporté. Utilisez un fichier PDF ou Word (.docx)", "❌ Format non supporté. Utilisez un fichier PDF ou Word (.docx).", "❌ Impossible de lire ce fichier. Essayez de copier-coller le texte manuellement", "❌ Impossible de lire ce fichier. Essayez de copier-coller le texte manuellement.", "❌ Session introuvable, reconnectez-vous", "❌ Session introuvable, reconnectez-vous.", "⬅ Se déconnecter", "⬇ Télécharger le QR", "⬇️ Exporter mes données", "⭐ Profils gardés (", "⭐ Évaluation", "⭐ Évaluation :", "＋ Activer manuellement", "＋ Ajouter un critère", "＋ Créer une nouvelle offre", "＋ Tout ajouter", "🅿️ PayPal", "🌍 Traductions de l'interface", "🌐 Langue", "🌐 Plateforme", "🎁 Durée de l'essai gratuit", "🎁 Essai", "🎁 Essai :", "🎁 Essai en cours", "🎁 Essai sur mesure", "🎥 Entretien vidéo", "🎥 Entretien à distance", "🎨 Apparence", "🎯 Classées selon leur compatibilité avec votre dernier CV envoyé", "🎯 Classées selon leur compatibilité avec votre dernier CV envoyé.", "🏆 Paiements Premium", "🏆 Tout inclus", "🏢 Entreprises", "👤 Candidats", "💰 Paiement (Stripe/PayPal)", "💳 Abonnements", "💳 Moyen de paiement actif", "💳 Stripe", "💾 Enregistrer", "📅 Entretiens à venir", "📊 Tableau de bord", "📋 Copier", "📝 Test", "📝 Test :", "📝 Test complété", "📝 Test complété :", "📝 Test de sélection (QCM)", "📝 Test de sélection (QCM) —", "📞 Appel vocal", "📞 Contact Premium", "📱 QR", "📲 Installer l'application", "📷 Changer la photo", "🔀 Changer de rôle", "🔀 Passer en", "🔄 Synchronisation", "🔍 Rechercher un nom, un email", "🔍 Rechercher un nom, un email…", "🔎 Sourcing", "🔎 Talent Sourcing", "🔐 Accès administrateur", "🔑 Générer un code d'invitation", "🔒 Confidentialité & données", "🔒 Les candidatures pour cette offre sont closes", "🔒 Les candidatures pour cette offre sont closes.", "🔒 Paiements sécurisés par", "🔒 Paiements sécurisés par Stripe. Annulable avant la fin de la période d'essai", "🔒 Paiements sécurisés par Stripe. Annulable avant la fin de la période d'essai.", "🔒 Paiements sécurisés — Vos coordonnées bancaires ne sont jamais stockées par CANDIDAX", "🔒 Paiements sécurisés — Vos coordonnées bancaires ne sont jamais stockées par CANDIDAX.", "🔗 Lien", "🔗 Lien & QR de candidature", "🔗 Liens de paiement PayPal", "🔗 Liens de paiement Stripe (avec essai)", "🖨 Imprimer / PDF", "🗑️ Supprimer mon compte", "🚪 Session", "🛡️ Candidax Verified", "🛡️ Vérifications", "🛡️ Vérifications Candidax Verified", "🟡 En attente", "🟢 Vérifié", "🤖 Ask Candidax", "🤖 Auto", "🤖 Auto :", "🤖 Automatisations (SI/ALORS)", "🤖 Automatisations (SI/ALORS) —", "🤖 Configuration IA", "🧠 Extraire les informations avec l'IA", "🧩 Fonctionnalités par forfait", "🧩 Forfaits & Fonctionnalités", "🧪 Tester la connexion", "🧾 Journal d'audit", "🪪 Candidate Passport"]</script>
+<script>/*CDX-I18N-START*/
+(function(){
+  var el=document.getElementById('cdxStr'); var STR=new Set(); try{ JSON.parse(el.textContent).forEach(function(s){STR.add(s);}); }catch(e){}
+  var NAMES={en:'English',zh:'Simplified Chinese',it:'Italian',de:'German',ja:'Japanese',ko:'Korean'};
+  var cache={}, lang='fr', queue=[], queued={}, running=false, warned=false, obs=null, started=false;
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1,CODE:1};
+  var ATTRS=['placeholder','title','aria-label'];
+  function norm(s){return String(s).replace(/\s+/g,' ').trim();}
+  function lk(l){return 'cdx_tr_'+l;}
+  function load(l){ try{ cache=JSON.parse(localStorage.getItem(lk(l))||'{}')||{}; }catch(e){ cache={}; } }
+  function save(){ try{ localStorage.setItem(lk(lang),JSON.stringify(cache)); }catch(e){} }
+  function toast(msg){
+    var d=document.getElementById('cdxTrToast'); if(!d){ d=document.createElement('div'); d.id='cdxTrToast'; d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:90vw;background:#1a1a2e;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.4);'; document.body.appendChild(d); }
+    d.textContent=msg; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){ d.style.display='none'; },4500);
+  }
+  function want(k){ if(!queued[k]&&cache[k]===undefined){ queued[k]=1; queue.push(k); } }
+  // Traduit un texte : texte entier d'abord, sinon morceau par morceau (séparateurs : | • — →)
+  function trText(raw){
+    var core=norm(raw); if(!core||core.length<2) return null;
+    if(STR.has(core)){ if(cache[core]!==undefined) return raw.replace(raw.trim(),cache[core]); want(core); return null; }
+    var parts=raw.split(/(\s*[:|•·—–→]\s*)/), changed=false;
+    if(parts.length>1){
+      var out=parts.map(function(p,i){
+        if(i%2) return p; var k=norm(p); if(!k||!STR.has(k)) { var k2=k.replace(/[\s:,.;!?…]+$/,''); if(k2&&STR.has(k2)){ if(cache[k2]!==undefined){ changed=true; return p.replace(k2,cache[k2]); } want(k2);} return p; }
+        if(cache[k]!==undefined){ changed=true; return p.replace(p.trim(),cache[k]); } want(k); return p;
+      });
+      if(changed) return out.join('');
+    } else {
+      var k3=core.replace(/[\s:,.;!?…]+$/,''); if(k3!==core&&STR.has(k3)){ if(cache[k3]!==undefined) return raw.replace(k3,cache[k3]); want(k3); }
+    }
+    return null;
+  }
+  function doNode(n){
+    if(n._ap!==undefined&&n.nodeValue===n._ap){ if(lang==='fr'){ n.nodeValue=n._o; n._ap=undefined; } else if(n._lg!==lang||true){ var r0=trText(n._o); var v=r0===null?n._o:r0; if(v!==n.nodeValue){ n.nodeValue=v; n._ap=v; } n._lg=lang; } return; }
+    // nœud neuf ou modifié par l'application : c'est un nouvel original
+    n._o=n.nodeValue; n._ap=undefined;
+    if(lang==='fr') return;
+    var r=trText(n._o); if(r!==null&&r!==n.nodeValue){ n.nodeValue=r; n._ap=r; } n._lg=lang;
+  }
+  function doEl(e){
+    ATTRS.forEach(function(a){
+      if(!e.hasAttribute||!e.hasAttribute(a)) return;
+      var cur=e.getAttribute(a), st=e._oa||(e._oa={}), rec=st[a];
+      if(rec&&rec.ap===cur){ if(lang==='fr'){ e.setAttribute(a,rec.o); delete st[a]; return; } var r1=trText(rec.o); var v=r1===null?rec.o:r1; if(v!==cur){ e.setAttribute(a,v); rec.ap=v; } return; }
+      if(lang==='fr') return;
+      var r=trText(cur); st[a]={o:cur,ap:cur}; if(r!==null&&r!==cur){ e.setAttribute(a,r); st[a].ap=r; }
+    });
+  }
+  function scan(root){
+    if(!root) return;
+    if(root.nodeType===3){ if(root.parentNode&&!SKIP[root.parentNode.nodeName]) doNode(root); return; }
+    if(root.nodeType!==1||SKIP[root.nodeName]) return;
+    if(root.closest&&root.closest('[data-notr]')) return;
+    doEl(root);
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:function(n){ if(n.nodeType===1&&(SKIP[n.nodeName]||n.hasAttribute('data-notr'))) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }});
+    var n; while((n=w.nextNode())){ if(n.nodeType===3) doNode(n); else doEl(n); }
+  }
+  function flushSoon(){ if(!running&&queue.length&&lang!=='fr') run(); }
+  // ----- Appel IA (uniquement des textes d'interface déjà présents dans le code, jamais de données utilisateur) -----
+  function translateBatch(batch,l){
+    var cfg=(typeof getAICfg==='function')?getAICfg():{};
+    var sys='You translate user-interface strings of a recruitment SaaS web app from French to '+NAMES[l]+'. The input is a JSON array of strings. Reply with ONLY a JSON array of the same length, same order, containing the translations. Keep emojis, symbols, numbers, punctuation and brand names (CANDIDAX, Candidax Verified, Ask Candidax, Candidate Passport, Starter, Pro, Premium) unchanged. Use a polite, professional register. No explanations, no markdown.';
+    return cdxAuthHeaders().then(function(hd){
+      var body={provider:cfg.provider,model:cfg.model,max_tokens:3500,system:sys,messages:[{role:'user',content:JSON.stringify(batch)}]};
+      if(cfg.key) body.apiKey=cfg.key;
+      return fetch('/api/ai',{method:'POST',headers:hd,body:JSON.stringify(body)});
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(d.error) throw new Error(d.error.message||'API');
+      var txt=(d.content||[]).map(function(b){return b.text||'';}).join('');
+      var a=txt.indexOf('['), z=txt.lastIndexOf(']'); if(a<0||z<a) throw new Error('format');
+      var arr=JSON.parse(txt.slice(a,z+1));
+      if(!Array.isArray(arr)||arr.length!==batch.length) throw new Error('longueur');
+      return arr.map(function(x){return String(x);});
+    });
+  }
+  function takeBatch(){
+    var b=[],chars=0; while(queue.length&&b.length<45&&chars<3200){ var k=queue.shift(); b.push(k); chars+=k.length; } return b;
+  }
+  function run(){
+    if(running) return; running=true; var l=lang; var failed=0;
+    (function next(){
+      if(l!==lang||!queue.length){ running=false; return; }
+      var b=takeBatch();
+      translateBatch(b,l).then(function(arr){
+        if(l!==lang){ running=false; return; }
+        b.forEach(function(k,i){ if(arr[i]&&arr[i].trim()) cache[k]=arr[i]; delete queued[k]; });
+        save(); scan(document.body); failed=0;
+        setTimeout(next,2200);   // respecte la limite de 20 requêtes / minute
+      }).catch(function(e){
+        b.forEach(function(k){ delete queued[k]; });
+        failed++;
+        if(!warned){ warned=true; toast('Traduction indisponible pour le moment ('+(e&&e.message?e.message:'erreur')+')'); }
+        if(failed>=2){ running=false; queue=[]; queued={}; return; }
+        setTimeout(next,4000);
+      });
+    })();
+  }
+  // Traductions partagées par le fondateur (instantanées, sans appel IA)
+  function loadShared(l){
+    if(typeof sb==='undefined'||!sb||!sb.from||typeof cdxSbOk!=='function'||!cdxSbOk()) return Promise.resolve();
+    var all=[]; 
+    function page(from){
+      return Promise.resolve(sb.from('ui_translations').select('src,txt').eq('lang',l).range(from,from+999)).then(function(r){
+        if(!r||r.error||!r.data) return;
+        r.data.forEach(function(x){ all.push(x); });
+        if(r.data.length===1000&&from<10000) return page(from+1000);
+      });
+    }
+    return Promise.resolve().then(function(){ return page(0); }).then(function(){
+      if(l!==lang) return; var n=0; all.forEach(function(x){ if(cache[x.src]===undefined){ cache[x.src]=x.txt; n++; } }); if(n) save();
+    }).catch(function(){});
+  }
+  function setLang(l){
+    if(!NAMES[l]) l='fr';
+    if(l===lang&&started) { scan(document.body); flushSoon(); return; }
+    lang=l; started=true; queue=[]; queued={}; warned=false;
+    document.documentElement.lang=l;
+    if(l==='fr'){ cache={}; scan(document.body); return; }
+    load(l); scan(document.body);
+    loadShared(l).then(function(){ scan(document.body); flushSoon(); });
+    flushSoon();
+  }
+  window.cdxTr={set:setLang,get:function(){return lang;},count:function(){return STR.size;},all:function(){return Array.from(STR);},translateBatch:translateBatch,known:function(k){return cache[k];}};
+  function boot(){
+    obs=new MutationObserver(function(muts){
+      if(lang==='fr') return;
+      muts.forEach(function(m){
+        if(m.type==='characterData'){ scan(m.target); }
+        else if(m.type==='attributes'){ doEl(m.target); }
+        else m.addedNodes.forEach(function(n){ scan(n); });
+      });
+      clearTimeout(obs._t); obs._t=setTimeout(flushSoon,150);
+    });
+    obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+    setLang(typeof currentLang!=='undefined'?currentLang:'fr');
+  }
+  // Suivre le changement de langue de l'application
+  var _scl=window.setCurrentLang; window.setCurrentLang=function(l){ var r=_scl.apply(this,arguments); setLang(typeof currentLang!=='undefined'?currentLang:l); return r; };
+  // Boîtes de dialogue natives : traduites depuis le cache
+  ['alert','confirm','prompt'].forEach(function(n){
+    var f=window[n]; window[n]=function(m){ var a=arguments; try{ if(lang!=='fr'&&typeof m==='string'){ var r=trText(m); if(r!==null){ a=[].slice.call(arguments); a[0]=r; } } }catch(e){} return f.apply(window,a); };
+  });
+  // Outil fondateur : pré-traduire pour tous les utilisateurs
+  function founderPanel(){
+    return '<div class="panel" style="max-width:900px;margin-top:16px;"><h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin-bottom:6px;">🌍 Traductions de l\'interface</h3><p class="hint" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Traduit tout le texte de l\'application avec l\'IA et le partage à tous vos utilisateurs (ils n\'attendent plus). À refaire après une mise à jour qui ajoute des textes.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select id="trLang" class="inp" style="max-width:200px;">'+Object.keys(NAMES).map(function(l){return '<option value="'+l+'">'+NAMES[l]+'</option>';}).join('')+'</select><button class="btn small" id="trGo">Traduire et partager</button></div><p id="trMsg" style="font-size:12.5px;margin-top:10px;"></p></div>';
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('#trGo'):null; if(!b) return;
+    var l=document.getElementById('trLang').value, msg=document.getElementById('trMsg'); b.disabled=true;
+    var todo=Array.from(STR), done=0, saved=0;
+    function say(t){ if(msg) msg.textContent=t; }
+    Promise.resolve().then(function(){ return sb.from('ui_translations').select('src').eq('lang',l).range(0,9999); }).then(function(r){
+      var have={}; ((r&&r.data)||[]).forEach(function(x){have[x.src]=1;}); todo=todo.filter(function(k){return !have[k];});
+      (function next(){
+        if(!todo.length){ say('✓ Terminé : '+saved+' textes partagés en '+NAMES[l]+'.'); b.disabled=false; return; }
+        var batch=[],c=0; while(todo.length&&batch.length<45&&c<3200){ var k=todo.shift(); batch.push(k); c+=k.length; }
+        translateBatch(batch,l).then(function(arr){
+          var o={}; batch.forEach(function(k,i){ o[k]=arr[i]; });
+          return sb.rpc('founder_save_translations',{p_lang:l,p_items:o}).then(function(r2){ if(r2.error) throw new Error(r2.error.message); saved+=batch.length; done++; say('Traduction en cours… '+saved+' / '+(saved+todo.length)); setTimeout(next,2200); });
+        }).catch(function(e){ say('Arrêt : '+(e&&e.message?e.message:e)+' ('+saved+' textes enregistrés)'); b.disabled=false; });
+      })();
+    });
+  });
+  var _fs=window.renderFndSettings;
+  window.renderFndSettings=function(){ var r=_fs.apply(this,arguments); try{ var m=document.getElementById('mainContent'); var d=document.createElement('div'); d.innerHTML=founderPanel(); m.appendChild(d); }catch(e){} return r; };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+/*CDX-I18N-END*/</script>
 </body>
 </html>

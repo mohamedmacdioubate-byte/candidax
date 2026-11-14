@@ -592,7 +592,16 @@ setLang(savedLang==='en'?'en':'fr');
 // ============================================================
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('/sw.js').catch(function(e){console.log('SW:', e);});
+    navigator.serviceWorker.register('/sw.js').then(function(reg){
+      try{ reg.update(); }catch(e){}
+      // Nouvelle version détectée : un seul rechargement automatique pour que mobile et PC soient identiques
+      var had=!!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(!had) return;
+        try{ if(sessionStorage.getItem('cdx_reloaded')) return; sessionStorage.setItem('cdx_reloaded','1'); }catch(e){}
+        location.reload();
+      });
+    }).catch(function(e){console.log('SW:', e);});
   });
 }
 var deferredInstallPrompt = null;
