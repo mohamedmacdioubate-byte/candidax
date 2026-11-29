@@ -1,4 +1,4 @@
-const CACHE_NAME = 'candidax-v7';
+const CACHE_NAME = 'candidax-v33';
 const ASSETS = [
   '/',
   '/index.html',
@@ -56,6 +56,9 @@ self.addEventListener('fetch', function(e) {
 
   // Requête vers un autre domaine que le nôtre : on laisse passer tel quel.
   if (url.origin !== self.location.origin) return;
+
+  // Application Founder (/founder ou founder.*) : jamais de cache ni de mode hors ligne — réseau uniquement.
+  if (url.pathname.indexOf('/founder') === 0 || /^founder\./i.test(url.hostname)) return;
 
   // Notre propre API serverless (/api/ai.js) : réseau uniquement.
   if (url.pathname.indexOf('/api/') === 0) {

@@ -1,0 +1,13 @@
+process.env.SUPABASE_URL='https://x.supabase.co';process.env.SUPABASE_SERVICE_ROLE_KEY='srv';process.env.SUPABASE_ANON_KEY='anon';
+const calls=[];
+globalThis.fetch=async(u,o)=>{u=String(u);const b=o&&o.body?JSON.parse(o.body):{};calls.push([u.replace('https://',''),b]);
+ if(u.includes('notif_digest_claim'))return new Response(JSON.stringify([{org:'a@x.com',total:3,items:[{title:'<img src=x onerror=1> Dev',count:3}],to:['a@x.com','r@x.com']},{org:'z@x.com',total:1,items:[{title:'Ops',count:1}],to:['z@x.com']}]),{status:200,headers:{'content-type':'application/json'}});
+ if(u.includes('resend.com'))return b.to.includes('z@x.com')?new Response('{}',{status:500}):new Response('{"id":"1"}',{status:200});
+ return new Response('null',{status:200,headers:{'content-type':'application/json'}});};
+const {sendDigests,buildDigest}=await import('/home/claude/candidax/api/_mail.js');
+console.log('sans cle:',JSON.stringify(await sendDigests()));
+process.env.RESEND_API_KEY='re_x';
+console.log('avec cle:',JSON.stringify(await sendDigests()));
+const mails=calls.filter(c=>c[0].startsWith('api.resend.com'));
+console.log('mails:',mails.length,'| html echappe:',!mails[0][1].html.includes('<img'),'| aucune donnee candidat:',!/email|phone/i.test(mails[0][1].text.replace(/a@x\.com/g,'')));
+console.log('done appele seulement pour le succes:',calls.filter(c=>c[0].includes('notif_digest_done')).map(c=>c[1].p_org));

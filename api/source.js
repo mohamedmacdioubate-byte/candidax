@@ -5,6 +5,8 @@
 // Body JSON : { keywords: 'développeur react', location: 'Conakry', site: 'linkedin' | 'github' | 'behance' | 'malt' | 'web' }
 // Réponse   : { results: [{ title, link, snippet, source }] }
 
+import { isFounderSession } from './_founder.js';
+
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://pgepwkurvzptmcoxvpma.supabase.co';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnZXB3a3VydnpwdG1jb3h2cG1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NDUxMzUsImV4cCI6MjEwMzMyMTEzNX0.raTuycDw5XkjF7tW991tATH_at-kX8De7onFKyFcFuI';
 
@@ -54,8 +56,21 @@ export default async function handler(req, res) {
   let prof = null;
   try { prof = await sb('/rest/v1/profiles?select=role,is_founder&id=eq.' + encodeURIComponent(user.id), token); } catch (e) {}
   const p = Array.isArray(prof) && prof[0];
-  if (!p || (p.role !== 'entreprise' && !p.is_founder)) {
+  const isF = !!(p && p.is_founder) && (await isFounderSession(token));
+  if (!p || (p.role !== 'entreprise' && !isF)) {
     return res.status(403).json({ error: { message: 'Réservé aux comptes entreprise' } });
+  }
+  // Droit du forfait vérifié côté serveur (le fondateur est exempté) : évite de consommer la clé SerpAPI sans abonnement
+  if (!isF) {
+    let ok = false;
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/has_feature', {
+        method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key: 'talentPool' })
+      });
+      ok = r.ok && (await r.json()) === true;
+    } catch (e) {}
+    if (!ok) return res.status(403).json({ error: { message: 'Le sourcing n\'est pas inclus dans votre forfait ou votre abonnement est inactif.' } });
   }
   if (limited(user.id)) return res.status(429).json({ error: { message: 'Trop de recherches, réessayez dans une minute.' } });
 

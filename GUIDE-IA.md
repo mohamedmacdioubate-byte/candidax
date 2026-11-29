@@ -1,104 +1,30 @@
-# 🤖 GUIDE — Configurer l'IA sur CANDIDAX
+# 🧠 GUIDE — Configurer l'IA gratuite de CANDIDAX (AI Hub)
 
-## Pourquoi cette étape ?
-L'IA (chatbot, suggestions de mots-clés) nécessite une clé API d'un fournisseur IA
-pour fonctionner. Vous pouvez désormais choisir **le fournisseur que vous voulez**
-(Anthropic, OpenAI, ou un autre à l'avenir) directement depuis l'application —
-plus besoin de toucher au code.
+Toute l'IA de CANDIDAX passe par l'**AI Hub** (Fondateur → 🧠 AI Hub). Objectif : fonctionner avec les offres **gratuites**, sans aucune dépense automatique.
 
----
+## 1. Préparer le serveur (une fois)
+1. Supabase → SQL Editor : exécuter `supabase-schema-23-ai-hub.sql` (puis 25).
+2. Vercel → Settings → Environment Variables : ajouter `AI_HUB_SECRET` = une phrase aléatoire de 16 caractères ou plus (ne la changez plus ensuite : elle chiffre vos clés). Redéployer.
 
-## ÉTAPE 1 — Ouvrir la Configuration IA
+## 2. Obtenir des clés gratuites (sans carte bancaire)
+| Fournisseur | Rôle conseillé | Où |
+|---|---|---|
+| Google Gemini | Principal | aistudio.google.com → Get API key |
+| Groq | Secondaire | console.groq.com → API Keys |
+| Mistral | Secours | console.mistral.ai → plan « Experiment » |
+| OpenRouter | Secours | openrouter.ai → clé ; uniquement les modèles « :free » |
+| Ollama | Optionnel | votre serveur, joignable en https depuis Internet |
 
-1. Connectez-vous en tant que **Fondateur**
-2. Allez dans **⚙️ Paramètres**
-3. Dans le bloc **🤖 Configuration IA**, choisissez votre fournisseur dans le menu déroulant :
-   - **Anthropic (Claude)**
-   - **OpenAI (GPT)**
+**Règle d'or : n'enregistrez aucune carte bancaire et désactivez toute recharge automatique chez ces fournisseurs.** CANDIDAX ne déclenche jamais de paiement, mais ne peut pas contrôler leur facturation.
 
----
+## 3. Saisir les clés
+Fondateur → 🧠 AI Hub → collez chaque clé → **Enregistrer** → **🧪 Tester**. Les clés sont chiffrées sur le serveur et ne sont plus jamais affichées.
 
-## ÉTAPE 2 — Obtenir une clé API
+## 4. Fonctionnement
+- Ordre d'essai : Principal → Secondaire → Secours. Bascule automatique si panne, quota épuisé ou clé refusée.
+- Plafonds jour / mois / minute modifiables ; un fournisseur à son plafond est sauté, puis bloqué automatiquement s'il refuse.
+- Mode « Payant autorisé » : jamais par défaut ; il faut taper « JE CONFIRME ».
+- Alertes : l'agent quotidien vous prévient (blocage, 80 % du plafond, plus aucune IA disponible).
+- Les clés Anthropic/OpenAI directes ne servent plus que pour vos propres tests (Paramètres → fournisseur payant direct).
 
-### Option A — Anthropic (Claude)
-1. Allez sur **https://console.anthropic.com**
-2. Créez un compte (gratuit)
-3. **API Keys** → **Create Key**
-4. Copiez la clé (format : `sk-ant-api03-xxxxx...`)
-
-### Option B — OpenAI (GPT)
-1. Allez sur **https://platform.openai.com/api-keys**
-2. Créez un compte (gratuit)
-3. **Create new secret key**
-4. Copiez la clé (format : `sk-proj-xxxxx...` ou `sk-xxxxx...`)
-
-⚠️ Gardez votre clé secrète — ne la partagez jamais.
-
-> **Coût** : chaque fournisseur facture à l'usage. Le coût reste très faible
-> pour l'utilisation de CANDIDAX (quelques centimes par conversation).
-
----
-
-## ÉTAPE 3 — Enregistrer la clé dans l'application
-
-1. Collez votre clé dans le champ **Clé API**
-2. Vérifiez/ajustez le champ **Modèle** (un modèle par défaut est déjà proposé,
-   mais vous pouvez taper n'importe quel identifiant de modèle proposé par
-   votre fournisseur — par exemple `claude-sonnet-5` ou `gpt-4o`)
-3. Cliquez **🧪 Tester la connexion** pour vérifier que tout fonctionne
-4. Une fois validé, cliquez **💾 Enregistrer**
-
-C'est tout — pas besoin de redéployer le site ni de toucher à Vercel.
-
----
-
-## ✅ Tester que l'IA fonctionne
-
-1. Créez une nouvelle offre → le bouton **"✦ Générer des suggestions IA"** doit fonctionner
-2. Ouvrez le chatbot (forfait Premium) → posez une question
-
----
-
-## FONCTIONNALITÉS IA disponibles
-
-Depuis la mise à jour **Forfaits & Fonctionnalités**, ce n'est plus figé dans le
-code : c'est vous, le fondateur, qui décidez quelles fonctionnalités (Suggestions IA,
-Analyse CV IA, Chatbot IA, multi-pays, statistiques avancées) sont incluses dans
-chaque forfait — Starter, Pro ou Premium.
-
-1. Connectez-vous en tant que **Fondateur**
-2. Allez dans **🧩 Forfaits & Fonctionnalités**
-3. Cochez/décochez librement chaque fonctionnalité pour chaque forfait, et ajustez
-   les prix et les limites (offres actives, CV/mois)
-4. Cliquez **Enregistrer les forfaits**
-
-Les changements s'appliquent immédiatement à la page de paiement de l'application
-et à la page publique (candidax.com).
-
----
-
-## Méthode alternative — variables d'environnement Vercel (avancé)
-
-Si vous préférez ne pas stocker la clé dans l'application (par exemple pour une
-équipe technique qui gère le déploiement), vous pouvez toujours définir une
-variable d'environnement côté Vercel : `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`.
-Si aucune clé n'est configurée dans l'application, la fonction IA utilisera
-automatiquement celle définie dans Vercel.
-
-1. Vercel → votre projet → **Settings → Environment Variables**
-2. Ajoutez : Key : `ANTHROPIC_API_KEY` (ou `OPENAI_API_KEY`) → Value : votre clé → **Save**
-3. Onglet **Deployments** → menu **⋯** du dernier déploiement → **Redeploy**
-
----
-
-## En cas de problème
-
-Si l'IA répond "Erreur" :
-1. Vérifiez que la clé API est correcte dans ⚙️ Paramètres → Configuration IA
-2. Vérifiez que vous avez des crédits chez votre fournisseur IA
-3. Cliquez **🧪 Tester la connexion** pour un diagnostic précis
-
----
-
-*Ce guide concerne uniquement la configuration technique. Pour toute autre aide,
-utilisez le bouton Support dans l'application.*
+Détails techniques : voir README (section AI Hub) et SECURITY-AUDIT.md.

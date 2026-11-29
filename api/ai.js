@@ -1,9 +1,10 @@
 // Vercel Serverless Function — Relais sécurisé vers l'API du fournisseur IA choisi
 // Emplacement : /api/ai.js → accessible automatiquement à l'URL /api/ai (zéro config Vercel)
 //
-// Supporte plusieurs fournisseurs : Anthropic (Claude) et OpenAI (GPT).
-// Le fondateur choisit le fournisseur + la clé + le modèle depuis
-// ⚙️ Paramètres → Configuration IA dans l'application.
+// Par défaut (provider « hub ») : AI Hub gratuit — Gemini, Groq, Mistral, OpenRouter (:free), Ollama — avec bascule
+// automatique et plafonds gratuits (voir _hub.js, administré par le fondateur dans « 🧠 AI Hub »).
+// Fournisseurs payants directs (anthropic, openai) : réservés au fondateur, avec SA clé fournie explicitement
+// dans la requête ; jamais de clé d'environnement, donc aucune dépense automatique.
 //
 // Body attendu (JSON) :
 // {
@@ -67,13 +68,16 @@ async function callOpenAI({ apiKey, model, system, messages, max_tokens }) {
     ? json.choices[0].message.content
     : '';
   // Normalisation au format Anthropic pour que le front-end reste identique
-  return { content: [{ type: 'text', text: text }] };
+  return { content: [{ type: 'text', text: text }], usage: json.usage, model: json.model };
 }
 
 const PROVIDERS = {
   anthropic: { call: callAnthropic, envKey: 'ANTHROPIC_API_KEY' },
   openai: { call: callOpenAI, envKey: 'OPENAI_API_KEY' }
 };
+
+import { complete as hubComplete } from './_hub.js';
+import { isFounderSession } from './_founder.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://pgepwkurvzptmcoxvpma.supabase.co';
 // La clé anon est publique par conception (déjà dans app.html) ; elle sert uniquement à interroger Supabase.
@@ -95,6 +99,13 @@ function allowedOrigin(req) {
   return extra.indexOf(o) >= 0 ? o : null;
 }
 
+const cvRate = new Map();
+function cvRateLimited(uid) {   // 20 extractions de CV / heure / utilisateur (par instance)
+  const now = Date.now(), arr = (cvRate.get(uid) || []).filter(t => now - t < 3600000);
+  if (arr.length >= 20) { cvRate.set(uid, arr); return true; }
+  arr.push(now); cvRate.set(uid, arr); return false;
+}
+
 function rateLimited(uid) {
   const now = Date.now();
   const arr = (rate.get(uid) || []).filter(t => now - t < 60000);
@@ -113,14 +124,48 @@ async function verifyUser(token) {
   return u && u.id ? u : null;
 }
 
-async function isFounder(token, uid) {
+async function getProfile(token, uid) {
   try {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/profiles?select=role&id=eq.' + encodeURIComponent(uid), {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/profiles?select=role,is_founder&id=eq.' + encodeURIComponent(uid), {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
     });
     const j = await r.json();
-    return Array.isArray(j) && j[0] && j[0].role === 'founder';
-  } catch (e) { return false; }
+    return Array.isArray(j) && j[0] ? j[0] : null;
+  } catch (e) { return null; }
+}
+const isFounderProfile = p => !!p && (p.is_founder === true || p.role === 'founder');
+
+// Fonctionnalités IA reconnues. cvParsing = extraction du CV à la candidature (hors forfait, réglage global).
+const AI_FEATURES = ['aiSuggestions', 'aiAnalysis', 'aiChatbot', 'askCandidax', 'aiInterviewQuestions'];
+
+// Droits et quota IA vérifiés par la base (Supabase) avec le jeton de l'utilisateur : impossible à contourner côté navigateur
+async function checkEntitlement(token, feature) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/use_ai', {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_feature: feature })
+  });
+  if (r.ok) return { ok: true };
+  const t = await r.text();
+  if (/feature_locked/.test(t)) return { ok: false, status: 403, message: 'Cette fonctionnalité n\'est pas incluse dans votre forfait.' };
+  if (/quota_exceeded/.test(t)) return { ok: false, status: 429, message: 'Votre quota mensuel d\'utilisation de l\'IA est atteint. Passez à un forfait supérieur ou contactez-nous.' };
+  return { ok: false, status: 500, message: 'Vérification des droits impossible. Réessayez.' };
+}
+
+// Journal de consommation (jetons uniquement, jamais le contenu) — nécessite SUPABASE_SERVICE_ROLE_KEY
+async function logUsage(userId, feature, providerKey, model, result) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return;
+  const u = (result && result.usage) || {};
+  const inTok = u.input_tokens != null ? u.input_tokens : (u.prompt_tokens || 0);
+  const outTok = u.output_tokens != null ? u.output_tokens : (u.completion_tokens || 0);
+  try {
+    await fetch(SUPABASE_URL + '/rest/v1/rpc/log_ai_usage', {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_user: userId, p_feature: feature || 'unknown', p_provider: providerKey, p_model: (result && result.model) || model || '', p_in: inTok, p_out: outTok })
+    });
+  } catch (e) {}
 }
 
 export default async function handler(req, res) {
@@ -160,9 +205,10 @@ export default async function handler(req, res) {
   }
   body = body && typeof body === 'object' ? body : {};
 
-  const providerKey = String(body.provider || 'anthropic').toLowerCase();
-  const provider = Object.prototype.hasOwnProperty.call(PROVIDERS, providerKey) ? PROVIDERS[providerKey] : null;
-  if (!provider) {
+  const providerKey = String(body.provider || 'hub').toLowerCase();
+  const useHub = providerKey === 'hub' || providerKey === 'auto';
+  const provider = !useHub && Object.prototype.hasOwnProperty.call(PROVIDERS, providerKey) ? PROVIDERS[providerKey] : null;
+  if (!useHub && !provider) {
     return res.status(400).json({ error: { message: 'Fournisseur IA inconnu' } });
   }
 
@@ -188,22 +234,51 @@ export default async function handler(req, res) {
     return res.status(413).json({ error: { message: 'Requête trop volumineuse' } });
   }
   const system = typeof body.system === 'string' ? body.system : '';
-  const max_tokens = Math.min(Math.max(parseInt(body.max_tokens, 10) || 1500, 1), MAX_TOKENS);
+  const cvOnly = body.feature === 'cvParsing';
+  const max_tokens = Math.min(Math.max(parseInt(body.max_tokens, 10) || 1500, 1), cvOnly ? 800 : MAX_TOKENS);
 
   // Clé : celle de l'environnement Vercel ; une clé fournie dans la requête
   // n'est acceptée que du fondateur (test de connexion depuis ses paramètres).
-  let apiKey = process.env[provider.envKey];
-  if (body.apiKey && typeof body.apiKey === 'string' && body.apiKey.length < 300) {
-    if (await isFounder(token, user.id)) apiKey = body.apiKey;
-  }
-  if (!apiKey) {
-    return res.status(500).json({
-      error: { message: 'Clé API ' + providerKey + ' non configurée (variable Vercel ' + provider.envKey + ' ou clé du fondateur dans Paramètres).' }
-    });
+  const profile = await getProfile(token, user.id);
+  const founder = isFounderProfile(profile) && (await isFounderSession(token));   // exemption réservée à une vraie session fondateur (MFA incluse)
+  let apiKey = '';
+  if (!useHub) {
+    // Fournisseur payant direct : fondateur seulement, avec sa clé explicite (jamais la variable d'environnement)
+    if (!founder) return res.status(403).json({ error: { message: 'Fournisseur payant non autorisé : l\'IA passe par le Hub gratuit.' } });
+    if (typeof body.apiKey !== 'string' || !body.apiKey || body.apiKey.length > 300) return res.status(400).json({ error: { message: 'Clé du fondateur requise pour ce fournisseur payant.' } });
+    apiKey = body.apiKey;
   }
 
+  // Contrôle d'accès côté serveur (forfait + quota). Le fondateur est exempté.
+  const feature = typeof body.feature === 'string' ? body.feature : '';
+  if (!founder) {
+    if (feature === 'cvParsing') {
+      // Extraction du CV (hors forfait) : volontairement bridée pour ne pas servir d'IA gratuite
+      if (total > 9000 || cvRateLimited(user.id)) return res.status(429).json({ error: { message: 'Limite d\'extraction de CV atteinte, réessayez plus tard.' } });
+    }
+    else if (profile && profile.role === 'entreprise' && AI_FEATURES.indexOf(feature) >= 0) {
+      const c = await checkEntitlement(token, feature);
+      if (!c.ok) return res.status(c.status).json({ error: { message: c.message } });
+    } else {
+      return res.status(403).json({ error: { message: 'Utilisation de l\'IA non autorisée pour ce compte ou cette fonction.' } });
+    }
+  }
+
+  if (useHub) {
+    try {
+      const r = await hubComplete({ system, messages: clean, max_tokens });
+      const out = { content: [{ type: 'text', text: r.text }], usage: { input_tokens: r.tin, output_tokens: r.tout }, model: r.model };
+      await logUsage(user.id, feature || (founder ? 'founder' : ''), r.provider, r.model, out);
+      if (founder) out.provider = r.provider;
+      return res.status(200).json(out);
+    } catch (e) {
+      const msg = 'Les assistants IA gratuits sont momentanément indisponibles (quota atteint ou panne). Réessayez plus tard.';
+      return res.status(503).json({ error: { message: founder && e.details && e.details.length ? msg + ' — ' + e.details.join(' · ') : msg } });
+    }
+  }
   try {
     const result = await provider.call({ apiKey, model, system, messages: clean, max_tokens });
+    if (!result || !result.error) await logUsage(user.id, feature || (founder ? 'founder' : ''), providerKey, model, result);
     return res.status(200).json(result);
   } catch (err) {
     return res.status(502).json({ error: { message: 'Erreur du fournisseur IA' } });
