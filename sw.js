@@ -1,4 +1,4 @@
-const CACHE_NAME = 'candidax-v34';
+const CACHE_NAME = 'candidax-v35';
 const ASSETS = [
   '/',
   '/index.html',

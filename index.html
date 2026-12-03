@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CANDIDAX — Plateforme intelligente de recrutement</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#5b4fe0">
+<meta name="theme-color" content="#070a1c">
 <meta name="description" content="Triez vos CV à la vitesse de l'IA. CANDIDAX classe automatiquement vos candidats par points.">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0b0d14;--paper:#f5f4f9;--amber:#5b4fe0;--amberD:#4638b8;--gold:#d4af37;--green:#0f9d63;--muted:#5b6472;--line:#dcdbe8;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -191,7 +191,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
 
 <!-- NAV -->
 <nav>
-  <a class="logo" href="/"><span class="logo-sq"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><line x1="22" y1="22" x2="78" y2="78" stroke="#5b4fe0" stroke-width="16" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#d4af37" stroke-width="16" stroke-linecap="round"/></svg></span> CANDIDA<em>X</em></a>
+  <a class="logo" href="/"><span class="logo-sq"><svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="cdxAuI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4df2ff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs><path d="M112 40 A48 48 0 1 0 112 110" fill="none" stroke="url(#cdxAuI)" stroke-width="16" stroke-linecap="round"/><circle cx="78" cy="75" r="13" fill="#fff"/></svg></span> CANDIDA<em>X</em></a>
   <div class="nav-links">
     <a href="#features">Fonctionnalités</a>
     <a href="#pricing">Tarifs</a>
@@ -756,5 +756,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 /*CDX-UIJS-END*/
 </script>
+<style id="cdxAurora">
+:root{--ink:#070a1c;--paper:#070a1c;--amber:#4df2ff;--amberD:#9b6bff;--gold:#9b6bff;--muted:#9fb0ff;--line:rgba(127,231,255,.22)}
+body{font-family:'Space Grotesk','Inter',sans-serif;background:radial-gradient(900px 500px at 15% 8%,#1b2a6b 0%,transparent 60%),radial-gradient(700px 500px at 95% 92%,#4a1d8f 0%,transparent 60%),#070a1c fixed}
+.logo,.hero h1,h1,h2{font-family:'Orbitron','Space Grotesk',sans-serif;letter-spacing:.03em}
+.logo em,.hero h1 em{font-style:normal;background:linear-gradient(135deg,#4df2ff,#9b6bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sq{background:linear-gradient(145deg,#12184a,#070a1c);border-radius:26%;box-shadow:0 0 0 1px #2f3b8f,0 8px 24px rgba(77,242,255,.28)}
+.btn-primary,.install-btn{background:linear-gradient(135deg,#4df2ff,#9b6bff);color:#04112b;border-radius:12px;box-shadow:0 8px 28px -8px rgba(77,242,255,.7)}
+.plan,.feat,.card{border-radius:20px}
+nav{border-bottom-color:rgba(127,231,255,.18)}
+</style>
 </body>
 </html>
