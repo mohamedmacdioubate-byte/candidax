@@ -4009,6 +4009,7 @@ function addMsg(text,role){var el=document.createElement('div');el.className='ms
   var action = params.get('action');
   var role = params.get('role') || 'entreprise';
   var plan = params.get('plan');
+  var refc = params.get('ref'); if(refc && /^[a-f0-9]{10}$/.test(refc)){ try{ localStorage.setItem('cdx_ref',JSON.stringify({c:refc,t:Date.now()})); }catch(e){} }
   if(action === 'signup'){
     setTimeout(function(){
       selectRole(role);
@@ -7652,7 +7653,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   });
 })();
 /*CDX-ADMIN-END*/</script>
-<script>window.CDX_VERSION = '2026-11-29.1';</script>
+<script>window.CDX_VERSION = '2026-12-02.1';</script>
 <script>/*CDX-SETTINGS-START*/
 (function(){
   function curTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
@@ -8487,5 +8488,136 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   var _rd=window.renderEntDashboard; if(typeof _rd==='function'){ window.renderEntDashboard=function(){ var r=_rd.apply(this,arguments); try{ [300,1000,2000].forEach(function(t){ setTimeout(companyPanel,t); }); }catch(e){} return r; }; }
 })();
 /*CDX-CAREERS-END*/</script>
+
+<script>/*CDX-BOOST-START*/
+(function(){
+  // Croissance : jauge de quota, fonctions verrouillées (exemples fictifs), badge public, bilan avant expiration, parrainage, radar fondateur. Droits toujours vérifiés côté serveur.
+  var E=function(x){ return (typeof esc==='function')?esc(x):String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  var TX={
+    fr:{left:'Il vous reste',of:'sur',limit:'Limite atteinte',limitMsg:'vous avez atteint la limite de votre forfait.',see:'Voir les formules',lockT:'Fonctions disponibles avec un forfait supérieur',example:'Exemple',unlock:'Découvrir',
+      expT:'Votre abonnement se termine dans',days:'jour(s)',expSub:'Voici ce que vous avez fait avec CANDIDAX :',apps:'candidatures reçues',offs:'offres actives',stop:'Ces fonctions s\'arrêteront à la fin de l\'abonnement :',safe:'Rien n\'est supprimé : vos données restent disponibles.',keep:'Garder mes fonctions',later:'Plus tard',
+      refT:'Parrainez une entreprise, gagnez 1 mois',refSub:'Partagez ce lien. Vous recevez 1 mois offert lorsque l\'entreprise parrainée effectue un premier paiement (accordé par CANDIDAX).',copy:'Copier le lien',copied:'Lien copié ✓',none:'Aucun filleul pour l\'instant.',signed_up:'Inscrite',paid:'A payé',granted:'Mois offert',
+      badge:'Propulsé par CANDIDAX',
+      q:{offersLimit:'offres',cvLimit:'CV',aiRequests:'requêtes IA'}},
+    en:{left:'You have',of:'of',limit:'Limit reached',limitMsg:'you have reached your plan limit.',see:'See plans',lockT:'Available with a higher plan',example:'Example',unlock:'Discover',
+      expT:'Your subscription ends in',days:'day(s)',expSub:'Here is what you did with CANDIDAX:',apps:'applications received',offs:'active offers',stop:'These features will stop at the end of the subscription:',safe:'Nothing is deleted: your data stays available.',keep:'Keep my features',later:'Later',
+      refT:'Refer a company, earn 1 month',refSub:'Share this link. You get 1 free month when the referred company makes a first payment (granted by CANDIDAX).',copy:'Copy link',copied:'Link copied ✓',none:'No referral yet.',signed_up:'Signed up',paid:'Paid',granted:'Month granted',
+      badge:'Powered by CANDIDAX',
+      q:{offersLimit:'offers',cvLimit:'CVs',aiRequests:'AI requests'}}
+  };
+  function T(){ var l=(typeof currentLang!=='undefined'&&TX[currentLang])?currentLang:'fr'; return TX[l]; }
+  function mc(){ return document.getElementById('mainContent'); }
+  function isEnt(){ return typeof currentUser!=='undefined'&&currentUser&&currentUser.role==='entreprise'; }
+  (function css(){ var st=document.createElement('style'); st.textContent=
+    '.bx-card{border-radius:16px;background:var(--paper,#fff);border:1px solid rgba(128,128,128,.25);box-shadow:0 6px 22px rgba(60,40,140,.10);padding:14px 16px;margin-bottom:12px}'+
+    '.bx-bar{height:10px;border-radius:99px;background:rgba(128,128,128,.22);overflow:hidden;margin:8px 0}'+
+    '.bx-fill{height:100%;border-radius:99px;background:linear-gradient(135deg,#f59e0b,#fb923c);position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}.bx-fill.red{background:linear-gradient(135deg,#ef4444,#dc2626)}'+
+    '@media(prefers-reduced-motion:no-preference){.bx-fill{transition:width .8s cubic-bezier(.22,1,.36,1)}}'+
+    '.bx-lock{position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(128,128,128,.25);background:var(--paper,#fff);box-shadow:0 6px 22px rgba(60,40,140,.10)}'+
+    '.bx-prev{filter:blur(4px);opacity:.75;padding:14px;pointer-events:none;user-select:none}'+
+    '.bx-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(127,127,127,.18))}'+
+    '.bx-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(124,92,240,.18);color:#7c5cf0}'+
+    '.bx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:12px}'+
+    '.bx-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5b4fe0,#7c5cf0 55%,#a77bf5);box-shadow:0 4px 14px rgba(91,79,224,.35)}'+
+    '.bx-btn{border:0;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;color:#fff;background:linear-gradient(135deg,#5b4fe0,#7c5cf0 55%,#a77bf5)}.bx-btn.ghost{background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4)}';
+    document.head.appendChild(st); })();
+
+  // ---------- 1) Jauge de quota (max 3) ----------
+  function quotaBanners(f){
+    var X=T(), out=[];
+    ['offersLimit','cvLimit','aiRequests'].forEach(function(k){ var q=f[k]; if(!q||!q.enabled&&!(q.quota>0)) return; var quota=Number(q.quota), used=Number(q.used); if(!(quota>0)||!isFinite(used)) return;
+      var pct=Math.min(100,Math.round(used/quota*100)); if(pct<80) return;
+      var full=used>=quota, left=Math.max(0,quota-used), name=E(X.q[k]||q.label||k);
+      out.push('<div class="bx-card" data-q="'+E(k)+'"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b>'+(full?'🚫 '+X.limit:'⚠️ '+X.left+' '+left+' '+name)+'</b><div class="hint">'+(full?name+' : '+E(X.limitMsg):used+' '+X.of+' '+quota)+'</div></div><button class="bx-btn" onclick="entView(\'abos\')">'+X.see+'</button></div><div class="bx-bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><div class="bx-fill'+(full?' red':'')+'" style="width:'+pct+'%"></div></div></div>'); });
+    return out.slice(0,3).join('');
+  }
+  // ---------- 2) Fonctions verrouillées (exemples fictifs) ----------
+  var LOCK={
+    advancedStats:{fr:'Statistiques avancées',en:'Advanced statistics',p:'<div style="display:flex;gap:6px;align-items:flex-end;height:48px">'+[30,45,38,60,52,75].map(function(h){return '<span style="flex:1;background:#7c5cf0;border-radius:4px;height:'+h+'%"></span>';}).join('')+'</div>'},
+    cvScreening:{fr:'Scoring des CV',en:'CV scoring',p:'<div>Candidat exemple A — <b>86/100</b></div><div>Candidat exemple B — <b>71/100</b></div>'},
+    talentPool:{fr:'Vivier de talents',en:'Talent pool',p:'<div>👤 Profil exemple · Comptable</div><div>👤 Profil exemple · Développeur</div>'},
+    automations:{fr:'Automatisations',en:'Automations',p:'<div>Si score &gt; 80 → étape « Entretien »</div><div>Si refusé → e-mail automatique</div>'},
+    videoInterviews:{fr:'Entretiens vidéo',en:'Video interviews',p:'<div>📹 Entretien exemple — 14h00</div><div>📹 Entretien exemple — 16h30</div>'},
+    anonymousHiring:{fr:'Recrutement anonyme',en:'Anonymous hiring',p:'<div>Candidat #1042 · 5 ans d\'expérience</div><div>Candidat #1043 · 3 ans d\'expérience</div>'},
+    aiAnalysis:{fr:'Analyse IA',en:'AI analysis',p:'<div>Points forts : exemple</div><div>Points à vérifier : exemple</div>'},
+    removeBranding:{fr:'Retrait du badge CANDIDAX',en:'Remove CANDIDAX badge',p:'<span class="bx-badge" style="opacity:.8">'+'Propulsé par CANDIDAX'+'</span>'}
+  };
+  function lockedCards(f){
+    var X=T(), l=(typeof currentLang!=='undefined'&&currentLang==='en')?'en':'fr', n=0, h='';
+    Object.keys(LOCK).forEach(function(k){ if(n>=4) return; var x=f[k]; if(!x||x.enabled) return; n++;
+      h+='<div class="bx-lock"><div class="bx-prev"><div style="font-weight:700;margin-bottom:6px">'+E(LOCK[k][l])+'</div><div style="font-size:13px">'+LOCK[k].p+'</div></div><div class="bx-over"><span class="bx-tag">'+X.example+'</span><div style="font-size:22px">🔒</div><b style="font-size:13px">'+E(LOCK[k][l])+'</b><button class="bx-btn" onclick="entView(\'abos\')">'+X.unlock+'</button></div></div>'; });
+    return n?'<div class="hint" style="margin:4px 0 8px">'+X.lockT+'</div><div class="bx-grid">'+h+'</div>':'';
+  }
+  // ---------- 4) Bilan avant expiration ----------
+  function expiryCard(x){
+    var X=T(); var fl=(x.features||[]).map(function(f){ return '<li>'+E(f.label)+'</li>'; }).join('');
+    return '<div class="bx-card" id="bxExp" style="border-color:rgba(124,92,240,.5)"><b>⏳ '+X.expT+' '+Number(x.days_left)+' '+X.days+'</b><div class="hint" style="margin-top:4px">'+X.expSub+'</div>'+
+      '<div style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0"><div><b style="font-size:22px">'+Number(x.applications)+'</b><div class="hint">'+X.apps+'</div></div><div><b style="font-size:22px">'+Number(x.active_offers)+'</b><div class="hint">'+X.offs+'</div></div></div>'+
+      (fl?'<div class="hint">'+X.stop+'</div><ul style="margin:4px 0 8px 18px;font-size:13px;columns:2;column-gap:20px">'+fl+'</ul>':'')+'<div class="hint" style="margin-bottom:8px">'+X.safe+'</div>'+
+      '<button class="bx-btn" onclick="entView(\'abos\')">'+X.keep+'</button> <button class="bx-btn ghost" id="bxLater">'+X.later+'</button></div>';
+  }
+  function dash(){
+    if(!isEnt()||!mc()||document.getElementById('bxWrap')) return;
+    var w=document.createElement('div'); w.id='bxWrap'; mc().insertBefore(w,mc().firstChild);
+    sb.rpc('my_entitlements').then(function(r){ var d=r&&r.data; if(!d||!d.features||!document.getElementById('bxWrap')) return; w.insertAdjacentHTML('beforeend',quotaBanners(d.features)+lockedCards(d.features)); },function(){});
+    var later=false; try{ later=sessionStorage.getItem('cdx_exp_later')==='1'; }catch(e){}
+    if(!later) sb.rpc('my_expiry_summary').then(function(r){ var x=r&&r.data; if(!x||!x.applicable||!document.getElementById('bxWrap')) return; w.insertAdjacentHTML('afterbegin',expiryCard(x)); var b=document.getElementById('bxLater'); if(b) b.onclick=function(){ try{ sessionStorage.setItem('cdx_exp_later','1'); }catch(e){} var c=document.getElementById('bxExp'); if(c) c.remove(); }; },function(){});
+    // rattachement d'un parrainage (une seule tentative, silencieuse)
+    try{ var j=JSON.parse(localStorage.getItem('cdx_ref')||'null'); if(j&&/^[a-f0-9]{10}$/.test(j.c)){ localStorage.removeItem('cdx_ref'); if(Date.now()-j.t<7*864e5) sb.rpc('referral_attach',{p_code:j.c}).then(function(){},function(){}); } }catch(e){}
+  }
+  var _rd=window.renderEntDashboard; if(typeof _rd==='function'){ window.renderEntDashboard=function(){ var r=_rd.apply(this,arguments); try{ dash(); }catch(e){} return r; }; }
+
+  // ---------- 6) Parrainage (page Abonnement) ----------
+  function refPanel(){
+    if(!isEnt()||!mc()||document.getElementById('bxRef')) return;
+    var box=document.createElement('div'); box.id='bxRef'; box.className='bx-card'; box.style.marginTop='18px'; box.style.maxWidth='860px'; mc().appendChild(box);
+    sb.rpc('my_referral').then(function(r){ var d=r&&r.data; if(!d||!d.applicable){ box.remove(); return; } var X=T();
+      var url=location.origin+'/app.html?action=signup&role=entreprise&ref='+encodeURIComponent(d.code);
+      var rows=(d.items||[]).map(function(i){ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(128,128,128,.18)"><span>'+E(i.label)+'</span><span class="bx-tag">'+E(X[i.status]||i.status)+'</span></div>'; }).join('');
+      box.innerHTML='<b>🎁 '+X.refT+'</b><div class="hint" style="margin:4px 0 8px">'+X.refSub+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="bxRefUrl" readonly value="'+E(url)+'" style="flex:1;min-width:200px"><button class="bx-btn" id="bxRefCopy">'+X.copy+'</button></div><div style="margin-top:8px;font-size:13px">'+(rows||'<span class="hint">'+X.none+'</span>')+'</div>';
+      document.getElementById('bxRefCopy').onclick=function(){ var u=document.getElementById('bxRefUrl'); try{ navigator.clipboard.writeText(u.value); }catch(e){ u.select(); try{document.execCommand('copy');}catch(_){} } this.textContent=X.copied; };
+    },function(){ box.remove(); });
+  }
+  var _ra=window.renderAbos; if(typeof _ra==='function'){ window.renderAbos=function(){ var r=_ra.apply(this,arguments); try{ refPanel(); }catch(e){} return r; }; }
+
+  // ---------- 3) Badge public ----------
+  function badgeEl(){ var a=document.createElement('a'); a.className='bx-badge'; a.href=location.origin+'/'; a.target='_blank'; a.rel='noopener';
+    a.innerHTML='<svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true"><line x1="22" y1="22" x2="78" y2="78" stroke="#fff" stroke-width="14" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#fff" stroke-width="14" stroke-linecap="round"/></svg><span>'+E(T().badge)+'</span>'; return a; }
+  function addBadge(container,args){
+    if(!container||container.querySelector('.bx-badge')) return;
+    var wrap=document.createElement('div'); wrap.className='bx-badgewrap'; wrap.style.cssText='text-align:center;margin:22px 0 4px'; wrap.appendChild(badgeEl()); container.appendChild(wrap);
+    try{ sb.rpc('public_badge',args).then(function(r){ if(r&&!r.error&&r.data===false) wrap.remove(); },function(){}); }catch(e){}   // serveur injoignable : le badge reste
+  }
+  var _pm=window.pubMsg; if(typeof _pm==='function'){ window.pubMsg=function(html){ var r=_pm.apply(this,arguments); try{ var o=(typeof pubOffer!=='undefined')?pubOffer:null; if(o&&o.uid) addBadge(document.getElementById('pubApplyBody'),{p_offer:o.uid,p_slug:null}); }catch(e){} return r; }; }
+  var cq=new URLSearchParams(location.search).get('c');
+  if(cq&&/^[a-z0-9]{10,16}$/.test(cq)){ var mo=new MutationObserver(function(){ var pg=document.getElementById('pageCareers'); if(pg&&pg.querySelector('h1')&&!pg.querySelector('.bx-badge')) addBadge(pg,{p_offer:null,p_slug:cq}); }); mo.observe(document.body,{childList:true,subtree:true}); }
+
+  // ---------- 5) Radar fondateur ----------
+  var RF='all';
+  var M={card_exp:{}};
+  function dt(x){ return x?new Date(x).toLocaleDateString():'—'; }
+  function radar(){
+    var m=mc(); if(!m) return; m.innerHTML='<h1 class="page-title">Radar &amp; parrainage</h1><div id="bxRadar" class="bx-card"><div class="hint">Chargement…</div></div><div id="bxRefs" class="bx-card"><div class="hint">Chargement…</div></div>';
+    sb.rpc('founder_radar').then(function(r){ var d=r&&r.data, el=document.getElementById('bxRadar'); if(!el) return; if(r.error||!d){ el.innerHTML='<b>Radar</b><div class="hint">Indisponible : exécutez le script 41 dans Supabase.</div>'; return; }
+      function draw(){ var rows=(d.rows||[]).filter(function(x){ return RF==='all'||(RF==='quota'&&x.quota_alerts.length)||(RF==='inactive'&&x.inactive); });
+        var f=[['all','Toutes'],['quota','Limite proche'],['inactive','Inactives']].map(function(a){ return '<button class="bx-btn'+(RF===a[0]?'':' ghost')+'" data-bxf="'+a[0]+'" style="margin-right:6px">'+a[1]+'</button>'; }).join('');
+        el.innerHTML='<b>Radar</b><div style="margin:8px 0">'+f+'</div>'+(d.inactive_available?'':'<div class="hint">« Inactive » s\'activera quand la mesure d\'usage existera depuis '+Number(d.days)+' jours'+(d.tracking_since?' (depuis le '+E(dt(d.tracking_since))+')':'')+'.</div>')+
+          (rows.length?'<div style="overflow:auto"><table class="dtbl"><thead><tr><th>Entreprise</th><th>Forfait</th><th>Quotas ≥ 80 %</th><th>Dernière connexion</th></tr></thead><tbody>'+rows.map(function(x){ return '<tr><td>'+E(x.name)+'<div class="hint">'+E(x.org)+'</div></td><td>'+E(x.plan||'—')+(x.status?' · '+E(x.status):'')+'</td><td>'+(x.quota_alerts.map(function(q){ return E(q.label)+' '+Number(q.used)+'/'+Number(q.quota)+' ('+Number(q.pct)+' %)'; }).join('<br>')||'—')+'</td><td>'+E(dt(x.last_seen))+(x.inactive?' <span class="bx-tag">Inactive</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>':'<div class="hint">Aucune entreprise dans ce filtre.</div>');
+        Array.prototype.forEach.call(el.querySelectorAll('[data-bxf]'),function(b){ b.onclick=function(){ RF=b.getAttribute('data-bxf'); draw(); }; }); }
+      draw(); },function(){});
+    sb.rpc('founder_referrals').then(function(r){ var d=r&&r.data, el=document.getElementById('bxRefs'); if(!el) return; if(r.error||!d){ el.innerHTML='<b>Parrainage</b><div class="hint">Indisponible.</div>'; return; }
+      el.innerHTML='<b>Parrainage</b><div class="hint" style="margin:4px 0 8px">Récompense : +1 mois pour le parrain, uniquement après un vrai paiement du filleul (Stripe, PayPal, Orange Money confirmé).</div>'+(d.length?'<div style="overflow:auto"><table class="dtbl"><thead><tr><th>Filleul</th><th>Parrain</th><th>Statut</th><th></th></tr></thead><tbody>'+d.map(function(x,i){ var st=x.reward==='granted'?'Mois offert ('+E(x.grant_mode==='external_credit'?'avoir externe':'date prolongée')+')':(x.paid_at?'A payé ('+E(x.paid_method)+') le '+E(dt(x.paid_at)):'Inscrite');
+        return '<tr><td>'+E(x.referred_name)+'<div class="hint">'+E(x.referred)+'</div></td><td>'+E(x.referrer_name)+'<div class="hint">'+E(x.referrer)+'</div></td><td>'+st+'</td><td>'+((x.paid_at&&x.reward!=='granted')?'<button class="bx-btn" data-bxg="'+i+'">Accorder 1 mois</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>':'<div class="hint">Aucun parrainage.</div>');
+      Array.prototype.forEach.call(el.querySelectorAll('[data-bxg]'),function(b){ b.onclick=function(){ var x=d[parseInt(b.getAttribute('data-bxg'),10)], ok=false;
+        if(x.referrer_auto_renew){ ok=confirm('Le parrain a un renouvellement automatique : la date ne sera PAS modifiée.\nAvez-vous appliqué 1 mois d\'avoir dans Stripe/PayPal pour ce parrain ?'); if(!ok) return; }
+        else if(!confirm('Prolonger l\'abonnement du parrain de 1 mois ?')) return;
+        sb.rpc('founder_referral_grant',{p_referred:x.referred,p_credit_applied:ok}).then(function(r){ if(r.error) alert(r.error.message); radar(); }); }; }); },function(){});
+  }
+  function nav(){ try{ var n=document.getElementById('sbNav'); if(n&&!document.getElementById('snFRadar')){ var d=document.createElement('div'); d.className='sb-nav'; d.id='snFRadar'; d.textContent='📡 Radar & parrainage'; d.onclick=function(){ fndView('radar'); }; n.appendChild(d); } }catch(e){} }
+  var _rl=window.renderFndLayout; if(typeof _rl==='function'){ window.renderFndLayout=function(){ var r=_rl.apply(this,arguments); nav(); return r; }; }
+  var _fv=window.fndView; if(typeof _fv==='function'){ window.fndView=function(v){ if(v==='radar'){ Array.prototype.forEach.call(document.querySelectorAll('#sbNav .sb-nav'),function(e){ e.classList.remove('active'); }); var a=document.getElementById('snFRadar'); if(a) a.classList.add('active'); return radar(); } return _fv.apply(this,arguments); }; }
+  window.cdxRadar=radar;
+})();
+/*CDX-BOOST-END*/</script>
 </body>
 </html>

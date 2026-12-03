@@ -11,7 +11,7 @@ globalThis.fetch=async(u,o={})=>{u=String(u);const tok=((o.headers||{}).Authoriz
 const mk=()=>({s:0,b:null,setHeader(){},status(c){this.s=c;return this},json(j){this.b=j;return this},end(){return this}});
 const run=async(h,req)=>{const r=mk();await h(req,r);return r;};
 const hdr=(tok,extra={})=>({authorization:'Bearer '+tok,host:'h',...extra});
-const health=(await import('../api/health.js')).default, hub=(await import('../api/ai-hub.js')).default, weekly=(await import('../api/weekly-report.js')).default;
+const health=(await import('../api/_h/health.js')).default, hub=(await import('../api/ai-hub.js')).default, weekly=(await import('../api/weekly-report.js')).default;
 let fails=0; const check=(label,got,want)=>{const ok=got===want;if(!ok)fails++;console.log((ok?'PASS':'FAIL').padEnd(5),label.padEnd(62),got,ok?'':'(attendu '+want+')');};
 for(const [name,h,method,body] of [['health',health,'GET',undefined],['ai-hub',hub,'POST',{action:'status'}],['weekly-report',weekly,'POST',{}]]){
   check(name+' : sans jeton',(await run(h,{method,headers:{host:'h'},body})).s,name==='weekly-report'?401:(name==='health'?401:403));

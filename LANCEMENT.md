@@ -50,6 +50,7 @@ Ordre obligatoire. Un script déjà exécuté peut être relancé sans danger.
 | 38 | `supabase-schema-38-billing-comms.sql` (rappels d'échéance, identité de facturation, reçus Orange Money) |
 | 39 | `supabase-schema-39-careers.sql` (espace de recrutement public + candidats qui rejoignent l'entreprise) |
 | 40 | `supabase-schema-40-offer-link-expiry.sql` (expiration du lien de chaque offre, choisie par l'entreprise) — **à exécuter AVANT de déployer** |
+| 41 | `supabase-schema-41-growth.sql` (badge « Propulsé par CANDIDAX », bilan avant expiration, radar fondateur, parrainage) — **à exécuter AVANT de déployer** |
 
 **Si vous avez déjà exécuté 1 à 22 : faites seulement 23 à 33.**
 
@@ -243,3 +244,13 @@ Statistiques avancées, exports, comparaison de profils, rapport par offre, dét
 - Une fois l'échéance passée, la base refuse toute nouvelle candidature (pas seulement l'écran), la page du lien affiche « Ce lien a expiré » et l'offre disparaît de l'espace de recrutement public. Les candidatures déjà reçues restent.
 - La liste des offres indique pour chacune : sans expiration / expire le … (dans …) / expiré le ….
 - Si vous déployez avant d'exécuter le script 40, l'application continue de fonctionner mais l'échéance n'est pas enregistrée.
+
+## 🚀 Croissance et revenus (script 41)
+- **Jauge de quota** : bandeau dès 80 % (offres, CV, requêtes IA), rouge à 100 %. **Fonctions verrouillées** : aperçus flous avec données d'EXEMPLE fictives (jamais vos candidats).
+- **Badge « Propulsé par CANDIDAX »** sur les pages publiques. Nouvelle fonctionnalité `removeBranding` dans Forfaits & Fonctionnalités (Pro et Premium par défaut). Retiré seulement avec un abonnement payant actif (pas en essai, sauf exception accordée depuis la page des exceptions). Serveur injoignable : le badge reste.
+- **Bilan avant expiration** : 7 derniers jours, jamais si le renouvellement automatique Stripe/PayPal est actif.
+- **Radar & parrainage** (menu fondateur) : entreprises à 80 % d'un quota, entreprises inactives (14 jours ; ne s'active que lorsque la mesure d'usage a 14 jours d'existence).
+- **Parrainage** : récompense +1 mois accordée par VOUS, une seule fois, après un vrai paiement du filleul. Si le parrain est en renouvellement automatique, la date n'est pas modifiée : appliquez l'avoir dans Stripe/PayPal puis confirmez.
+
+## ⚠️ Déploiement Vercel : limite de 12 fonctions
+L'offre gratuite (Hobby) limite à 12 fonctions serveur. Les petits services (`ice`, `health`, `payment-test`, `stripe-portal`, `paypal-cancel`, `webhook-dispatch`, `source`, `v1/*`) sont regroupés dans `api/util.js` et `api/v1.js` ; les adresses `/api/...` restent identiques (réécritures dans `vercel.json`). Les fichiers dans `api/_h/` ne sont pas des fonctions. Total : 11 fonctions. Ne créez pas de nouveau fichier directement dans `api/` sans en regrouper un autre.
