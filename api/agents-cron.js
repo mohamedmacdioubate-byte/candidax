@@ -3,7 +3,7 @@
 import { sbService } from './_stripe.js';
 import { dispatchDue } from './_integ.js';
 import { sendDigests, sendBillingReminders } from './_mail.js';
-import { runChecks, recordSamples } from './_h/health.js';
+import { runChecks, recordSamples } from '../lib/h/health.js';
 import { tracked, logAgent } from './_agentlog.js';
 
 export default async function handler(req, res) {

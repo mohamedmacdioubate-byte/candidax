@@ -16,9 +16,9 @@ const srv=http.createServer((q,r)=>{let b='';q.on('data',c=>b+=c);q.on('end',()=
 await new Promise(r=>srv.listen(0,r));
 Object.assign(process.env,{SUPABASE_URL:'http://127.0.0.1:'+srv.address().port,SUPABASE_SERVICE_ROLE_KEY:'svc',CRON_SECRET:'cr'});
 const I=await import('../api/_integ.js');
-const off=(await import('../api/_h/v1-offers.js')).default;
-const app=(await import('../api/_h/v1-applications.js')).default;
-const disp=(await import('../api/_h/webhook-dispatch.js')).default;
+const off=(await import('../lib/h/v1-offers.js')).default;
+const app=(await import('../lib/h/v1-applications.js')).default;
+const disp=(await import('../lib/h/webhook-dispatch.js')).default;
 const mk=()=>({code:0,body:null,hd:{},setHeader(k,v){this.hd[k]=v},status(c){this.code=c;return this},json(b){this.body=b;return this}});
 async function run(f,req){const r=mk();await f(Object.assign({method:'GET',headers:{},query:{}},req),r);return r;}
 console.log('sans cle',(await run(off,{})).code,'| POST',(await run(off,{method:'POST'})).code,'| cle mal formee',(await run(off,{headers:{authorization:'Bearer abc'}})).code,'| mauvaise cle',(await run(off,{headers:{authorization:'Bearer cdx_live_'+'b'.repeat(64)}})).code);
