@@ -254,3 +254,5 @@ Statistiques avancées, exports, comparaison de profils, rapport par offre, dét
 
 ## ⚠️ Déploiement Vercel : limite de 12 fonctions
 L'offre gratuite (Hobby) limite à 12 fonctions serveur. Les petits services (`ice`, `health`, `payment-test`, `stripe-portal`, `paypal-cancel`, `webhook-dispatch`, `source`, `v1/*`) sont regroupés dans `api/util.js` et `api/v1.js` ; les adresses `/api/...` restent identiques (réécritures dans `vercel.json`). Les fichiers dans `lib/h/` (hors du dossier api) ne sont pas des fonctions. Total : 11 fonctions. Ne créez pas de nouveau fichier directement dans `api/` sans en regrouper un autre.
+
+**Important quand vous remplacez les fichiers du dossier** : supprimez d'abord l'ancien dossier `api` (ou videz-le) AVANT de copier le nouveau contenu du zip. Sinon les anciens fichiers (`api/ice.js`, `api/health.js`, `api/v1/…`) restent à côté des nouveaux et Vercel recompte plus de 12 fonctions. Le dossier `api` ne doit contenir que 11 fichiers sans `_` au début du nom (+ les fichiers `_...`).

@@ -1,0 +1,10 @@
+# Anciennes fonctions regroupées dans api/util.js et api/v1.js (au cas où d'anciens fichiers resteraient dans le dossier)
+api/ice.js
+api/health.js
+api/payment-test.js
+api/stripe-portal.js
+api/paypal-cancel.js
+api/webhook-dispatch.js
+api/source.js
+api/v1/
+api/_h/
