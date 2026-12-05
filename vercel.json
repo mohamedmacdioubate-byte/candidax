@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/(app.html|index.html|sw.js|manifest.json)",
+      "source": "/(app.html|index.html|sw.js|manifest.json|whatsnew.json)",
       "headers": [
         {
           "key": "Cache-Control",

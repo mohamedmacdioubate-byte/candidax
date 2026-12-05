@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Sora:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>/* Mode d'application : « founder » (privé, MFA) ou « business » (entreprises et candidats). Décidé par l'adresse. */
 window.CDX_MODE=(/^\/founder(\.html)?\/?$/i.test(location.pathname)||/^founder\./i.test(location.hostname))?'founder':'business';
 document.documentElement.setAttribute('data-mode',window.CDX_MODE);
@@ -836,7 +836,7 @@ html[data-mode=founder] #cdxNotif > div{background:rgba(10,18,40,.92) !important
   <div class="auth-stage">
     <div class="brand-center">
       <a href="/index.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:8px;font-size:12.5px;color:var(--muted);">← Retour à l'accueil</a>
-      <h1><span class="logo-sq lg"><svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="cdxAu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4df2ff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs><path d="M112 40 A48 48 0 1 0 112 110" fill="none" stroke="url(#cdxAu1)" stroke-width="16" stroke-linecap="round"/><circle cx="78" cy="75" r="13" fill="#fff"/></svg></span> CANDIDA<em>X</em></h1>
+      <h1><span class="logo-sq lg"><svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="cdxAu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4df2ff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs><path d="M112 40 A48 48 0 1 0 112 110" fill="none" stroke="url(#cdxAu1)" stroke-width="16" stroke-linecap="round"/><circle cx="78" cy="75" r="13" fill="#fff"/></svg></span> <span class="logo-name">CANDIDAX</span></h1>
       <p>La plateforme intelligente de tri et classement de CV par points.</p>
     </div>
     <div class="auth-card">
@@ -4031,16 +4031,28 @@ function addMsg(text,role){var el=document.createElement('div');el.className='ms
 
 <script>
 if('serviceWorker' in navigator){
+  // Mise à jour de l'application : on prévient l'utilisateur, il choisit le moment ; aucune réinstallation nécessaire.
   window.addEventListener('load', function(){
     navigator.serviceWorker.register('/sw.js').then(function(reg){
-      try{ reg.update(); }catch(e){}
-      // Nouvelle version détectée : un seul rechargement automatique pour que mobile et PC soient identiques
-      var had=!!navigator.serviceWorker.controller;
-      navigator.serviceWorker.addEventListener('controllerchange',function(){
-        if(!had) return;
-        try{ if(sessionStorage.getItem('cdx_reloaded')) return; sessionStorage.setItem('cdx_reloaded','1'); }catch(e){}
-        location.reload();
-      });
+      var shown=false, asked=false;
+      function css(){ if(document.getElementById('cdxUpdCss')) return; var s=document.createElement('style'); s.id='cdxUpdCss'; s.textContent='#cdxUpd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100000;width:min(440px,calc(100vw - 24px));box-sizing:border-box;padding:16px 18px;border-radius:18px;color:#e8ecff;background:linear-gradient(145deg,#12184a,#070a1c);border:1px solid rgba(127,231,255,.4);box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 40px rgba(77,242,255,.22);font:14px/1.45 Sora,Inter,system-ui,sans-serif}#cdxUpd b{display:block;font-size:15px;margin-bottom:4px}#cdxUpd ul{margin:6px 0 0 18px;padding:0;font-size:13px;color:#b7c0ee}#cdxUpd .r{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}#cdxUpd button{font:inherit;font-weight:700;border-radius:12px;padding:10px 16px;cursor:pointer;min-height:44px;border:1px solid rgba(127,231,255,.4);background:transparent;color:#e8ecff}#cdxUpd button.go{background:linear-gradient(135deg,#4df2ff,#9b6bff);color:#04112b;border:0}@media(prefers-reduced-motion:no-preference){#cdxUpd{animation:cdxUpdIn .5s cubic-bezier(.22,1,.36,1)}@keyframes cdxUpdIn{from{opacity:0;transform:translate(-50%,24px)}}}'; document.head.appendChild(s); }
+      function banner(worker){
+        if(shown) return; shown=true; css();
+        var d=document.createElement('div'); d.id='cdxUpd'; d.setAttribute('role','alertdialog'); d.setAttribute('aria-live','polite');
+        d.innerHTML='<b>🚀 Une nouvelle version de CANDIDAX est disponible</b><div id="cdxUpdTxt">De nouvelles fonctionnalités vous attendent. La mise à jour prend quelques secondes ; pensez à enregistrer votre travail en cours.</div><div class="r"><button class="go" id="cdxUpdGo" type="button">Mettre à jour</button><button id="cdxUpdLater" type="button">Plus tard</button></div>';
+        document.body.appendChild(d);
+        try{ fetch('/whatsnew.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(!j||!j.items||!j.items.length) return; var t=document.getElementById('cdxUpdTxt'); if(!t) return; var ul=document.createElement('ul'); j.items.slice(0,4).forEach(function(x){ var li=document.createElement('li'); li.textContent=String(x); ul.appendChild(li); }); t.appendChild(ul); }).catch(function(){}); }catch(e){}
+        document.getElementById('cdxUpdLater').onclick=function(){ d.remove(); };
+        document.getElementById('cdxUpdGo').onclick=function(){ this.disabled=true; this.textContent='Mise à jour…'; asked=true; try{ worker.postMessage({type:'SKIP_WAITING'}); }catch(e){ location.reload(); } setTimeout(function(){ if(asked) location.reload(); },6000); };
+      }
+      navigator.serviceWorker.addEventListener('controllerchange',function(){ if(asked){ asked=false; location.reload(); } });
+      function watch(w){ if(!w) return; w.addEventListener('statechange',function(){ if(w.state==='installed'&&navigator.serviceWorker.controller) banner(w); }); }
+      if(reg.waiting&&navigator.serviceWorker.controller) banner(reg.waiting);
+      reg.addEventListener('updatefound',function(){ watch(reg.installing); });
+      function check(){ try{ reg.update(); }catch(e){} }
+      check(); setInterval(check,30*60*1000);
+      document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
+      window.addEventListener('online',check);
     }).catch(function(e){console.log('SW:', e);});
   });
 }
@@ -7653,7 +7665,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   });
 })();
 /*CDX-ADMIN-END*/</script>
-<script>window.CDX_VERSION = '2026-12-03.1';</script>
+<script>window.CDX_VERSION = '2026-12-05.2';</script>
 <script>/*CDX-SETTINGS-START*/
 (function(){
   function curTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
@@ -8625,11 +8637,11 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   --amber:#4df2ff;--amberD:#9b6bff;--gold:#9b6bff;--violet:#9b6bff;--green:#2fe9a8;--red:#ff5a7a;--fb:#4df2ff;--fb2:#9b6bff;
   --grad:linear-gradient(135deg,#4df2ff 0%,#7c8bff 52%,#9b6bff 100%);--grad-gold:linear-gradient(100deg,#4df2ff 10%,#9b6bff 90%);
   --sh-1:0 1px 2px rgba(0,0,0,.5);--sh-2:0 8px 28px rgba(0,0,0,.5),0 0 0 1px rgba(127,231,255,.12);--sh-3:0 14px 44px rgba(0,0,0,.55),0 0 40px rgba(77,242,255,.14);}
-:is(html[data-theme=dark],html[data-mode=founder]) body{font-family:'Space Grotesk','Inter',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 15% 8%,#1b2a6b 0%,transparent 60%),radial-gradient(700px 500px at 95% 92%,#4a1d8f 0%,transparent 60%),#070a1c fixed;}
+:is(html[data-theme=dark],html[data-mode=founder]) body{font-family:'Sora','Inter',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 15% 8%,#1b2a6b 0%,transparent 60%),radial-gradient(700px 500px at 95% 92%,#4a1d8f 0%,transparent 60%),#070a1c fixed;}
 :is(html[data-theme=dark],html[data-mode=founder]) :is(button,input,select,textarea){font-family:inherit;}
-:is(html[data-theme=dark],html[data-mode=founder]) :is(.page-title,.brand-center h1,.sb-brand,.dash-val,.stat-card .val){font-family:'Orbitron','Space Grotesk',sans-serif;letter-spacing:.04em;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);}
+:is(html[data-theme=dark],html[data-mode=founder]) :is(.page-title,.brand-center h1,.sb-brand,.dash-val,.stat-card .val){font-family:'Orbitron','Sora',sans-serif;letter-spacing:.04em;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);}
 :is(html[data-theme=dark],html[data-mode=founder]) .brand-center h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-:is(html[data-theme=dark],html[data-mode=founder]) [style*="Fraunces"]{font-family:'Space Grotesk',sans-serif !important;}
+:is(html[data-theme=dark],html[data-mode=founder]) [style*="Fraunces"]{font-family:'Sora',sans-serif !important;}
 :is(html[data-theme=dark],html[data-mode=founder]) :is(.panel,.auth-card,.pay-box,.pay-card,.offer-card,.rank-card,.dash-card,.stat-card,.panel-collapse,.modal-box,.pl-card,.kb-card,.app-card,.feat-plan){background:rgba(255,255,255,.045);border:1px solid rgba(127,231,255,.22);border-radius:20px;box-shadow:0 10px 36px rgba(0,0,0,.35),0 0 40px rgba(77,242,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);}
 :is(html[data-theme=dark],html[data-mode=founder]) :is(.stat-card.dark,.trial-dash,.pay-card.dark){background:linear-gradient(135deg,rgba(77,242,255,.14),rgba(155,107,255,.22));border-color:rgba(155,107,255,.45);color:#fff;}
 :is(html[data-theme=dark],html[data-mode=founder]) .sidebar{background:radial-gradient(420px 260px at 0% 0%,rgba(77,242,255,.16),transparent 70%),linear-gradient(180deg,#060919 0%,#0b1030 100%);border-right:1px solid rgba(127,231,255,.18);}
@@ -8655,8 +8667,53 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
 :is(html[data-theme=dark],html[data-mode=founder]) .bx-btn{background:var(--grad);color:#04112b;}
 :is(html[data-theme=dark],html[data-mode=founder]) .bx-card,:is(html[data-theme=dark],html[data-mode=founder]) .bx-lock{background:rgba(255,255,255,.045);border-color:rgba(127,231,255,.25);}
 :is(html[data-theme=dark],html[data-mode=founder]) .bx-badge{background:linear-gradient(135deg,#12184a,#2a1d6b);border:1px solid rgba(127,231,255,.4);box-shadow:0 0 22px rgba(77,242,255,.3);}
-:is(html[data-theme=dark],html[data-mode=founder]) :is(h2,h3,h4,.role-card h3,.sb-plan-name,.plan-name,.ptag){font-family:'Space Grotesk',sans-serif;}
+:is(html[data-theme=dark],html[data-mode=founder]) :is(h2,h3,h4,.role-card h3,.sb-plan-name,.plan-name,.ptag){font-family:'Sora',sans-serif;}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(127,231,255,.25);border-radius:99px}
 </style>
+<style id="cdxFx">
+/* ===== Police Sora, logo 3D avec lumière orbitale, nom animé ===== */
+body,button,input,select,textarea{font-family:'Sora','Inter',system-ui,sans-serif}
+:is(html[data-theme=dark],html[data-mode=founder]) body,:is(html[data-theme=dark],html[data-mode=founder]) :is(button,input,select,textarea){font-family:'Sora','Inter',system-ui,sans-serif}
+:is(html[data-theme=dark],html[data-mode=founder]) :is(h2,h3,h4,.role-card h3,.sb-plan-name,.plan-name,.ptag){font-family:'Sora',sans-serif}
+.page-title,h1,h2,.hero h1{font-family:'Sora','Inter',sans-serif;font-weight:700;letter-spacing:-.01em}
+:is(html[data-theme=dark],html[data-mode=founder]) .page-title{font-family:'Sora',sans-serif;letter-spacing:-.01em}
+.logo-sq{position:relative;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.logo-sq::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(from 0deg,transparent 0 62%,rgba(77,242,255,.0) 64%,#4df2ff 90%,#fff 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  filter:drop-shadow(0 0 6px #4df2ff);transform:translateZ(12px)}
+.logo-sq.orbit::after{opacity:1;animation:cdxOrbit 1.6s linear infinite}
+.logo-sq.spin2::after{animation:cdxOrbit2 2.6s cubic-bezier(.45,.05,.35,1) 1 forwards}
+@keyframes cdxOrbit{to{transform:translateZ(12px) rotate(360deg)}}
+@keyframes cdxOrbit2{0%{opacity:0;transform:translateZ(12px) rotate(0)}8%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateZ(12px) rotate(720deg)}}
+.logo-sq svg{transform:translateZ(6px)}
+.logo-name,.brand-center h1 .logo-name{background:linear-gradient(90deg,#e8ecff 0%,#4df2ff 28%,#9b6bff 52%,#e8ecff 78%,#4df2ff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:cdxShine 7s linear infinite;transition:letter-spacing .35s ease,filter .35s ease}
+.logo:hover .logo-name,.brand-center h1:hover .logo-name{letter-spacing:.14em;filter:drop-shadow(0 0 10px rgba(77,242,255,.55))}
+@keyframes cdxShine{to{background-position:-220% 0}}
+@media (prefers-reduced-motion:reduce){.logo-name{animation:none}.logo-sq.orbit::after{animation-duration:6s}}
+</style>
+<script>/*CDX-FX*/(function(){
+ // Logo : inclinaison 3D + lumière orbitale (souris : tourne au survol ; tactile : 2 tours puis disparaît)
+ function bind(el){ if(el._fx) return; el._fx=1;
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  el.addEventListener('pointermove',function(e){ if(e.pointerType==='touch'||reduce) return; var r=el.getBoundingClientRect(); var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; el.style.transform='perspective(300px) rotateY('+(x*40)+'deg) rotateX('+(-y*40)+'deg) scale(1.08)'; });
+  el.addEventListener('pointerenter',function(e){ if(e.pointerType==='touch') return; el.classList.remove('spin2'); el.classList.add('orbit'); });
+  el.addEventListener('pointerleave',function(e){ if(e.pointerType==='touch') return; el.classList.remove('orbit'); el.style.transform=''; });
+  el.addEventListener('pointerdown',function(e){ if(e.pointerType!=='touch') return; el._touch=1; setTimeout(function(){ el._touch=0; },900); el.classList.remove('spin2'); void el.offsetWidth; el.classList.add('spin2'); el.style.transform='perspective(300px) rotateY(18deg) rotateX(-10deg) scale(1.08)'; setTimeout(function(){ el.style.transform=''; },500); });
+  el.addEventListener('click',function(e){ if(el._touch) e.preventDefault(); });
+  el.addEventListener('animationend',function(e){ if(e.animationName==='cdxOrbit2') el.classList.remove('spin2'); });
+ }
+ function scan(){ document.querySelectorAll('.logo-sq').forEach(bind); }
+ scan(); new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+ // Erreurs : la page défile jusqu'au message d'erreur dès qu'il apparaît
+ var SEL='.err-msg,.omerr,.gerr,.field-error,[role=alert],[id$="Err"],[id$="Error"],[id$="err"]'; var seen=new WeakMap(), q=false;
+ function vis(e){ var r=e.getClientRects(); if(!r.length) return false; var cs=getComputedStyle(e); return cs.visibility!=='hidden'&&cs.display!=='none'; }
+ function check(){ q=false; var first=null; document.querySelectorAll(SEL).forEach(function(e){ var t=(e.textContent||'').trim(); if(!t||!vis(e)){ seen.delete(e); return; } if(seen.get(e)===t) return; seen.set(e,t); if(!first) first=e; });
+  if(first){ try{ first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'}); first.setAttribute('tabindex','-1'); first.focus({preventScroll:true}); }catch(e){} } }
+ new MutationObserver(function(){ if(!q){ q=true; requestAnimationFrame(check); } }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class','hidden']});
+ // champ invalide à l'envoi : défiler jusqu'au premier champ en erreur
+ document.addEventListener('invalid',function(e){ try{ e.target.scrollIntoView({behavior:'smooth',block:'center'}); }catch(x){} },true);
+})();
+</script>
 </body>
 </html>

@@ -256,3 +256,10 @@ Statistiques avancées, exports, comparaison de profils, rapport par offre, dét
 L'offre gratuite (Hobby) limite à 12 fonctions serveur. Les petits services (`ice`, `health`, `payment-test`, `stripe-portal`, `paypal-cancel`, `webhook-dispatch`, `source`, `v1/*`) sont regroupés dans `api/util.js` et `api/v1.js` ; les adresses `/api/...` restent identiques (réécritures dans `vercel.json`). Les fichiers dans `lib/h/` (hors du dossier api) ne sont pas des fonctions. Total : 11 fonctions. Ne créez pas de nouveau fichier directement dans `api/` sans en regrouper un autre.
 
 **Important quand vous remplacez les fichiers du dossier** : supprimez d'abord l'ancien dossier `api` (ou videz-le) AVANT de copier le nouveau contenu du zip. Sinon les anciens fichiers (`api/ice.js`, `api/health.js`, `api/v1/…`) restent à côté des nouveaux et Vercel recompte plus de 12 fonctions. Le dossier `api` ne doit contenir que 11 fichiers sans `_` au début du nom (+ les fichiers `_...`).
+
+## 🔄 Mises à jour de l'application (sans réinstaller)
+- À chaque nouveau déploiement, les utilisateurs qui ont déjà installé l'application voient un bandeau « Une nouvelle version de CANDIDAX est disponible » avec la liste des nouveautés, et les boutons **Mettre à jour** / **Plus tard**. Aucune suppression ni réinstallation.
+- La vérification se fait au lancement, au retour sur l'application, à la reconnexion et toutes les 30 minutes.
+- **Pour que le bandeau apparaisse, `sw.js` doit changer à chaque version** (le numéro `CACHE_NAME`, ex. `candidax-v38`). C'est fait dans chaque zip livré. Si vous modifiez l'application vous-même, changez ce numéro.
+- Les nouveautés affichées viennent du fichier `whatsnew.json` (4 lignes maximum). Modifiez-le à chaque version.
+- Les utilisateurs qui ont une très ancienne version recevront la mise à jour automatiquement une fois, puis le bandeau dès la suivante.

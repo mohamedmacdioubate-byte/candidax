@@ -1,4 +1,4 @@
-const CACHE_NAME = 'candidax-v35';
+const CACHE_NAME = 'candidax-v37';
 const ASSETS = [
   '/',
   '/index.html',
@@ -24,7 +24,8 @@ self.addEventListener('install', function(e) {
       }));
     })
   );
-  self.skipWaiting();
+  // Première installation : activation immédiate. Mise à jour : on attend que l'utilisateur accepte (message SKIP_WAITING).
+  if (!self.registration.active) self.skipWaiting();
 });
 
 // Activation — suppression des anciens caches
