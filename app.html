@@ -6327,7 +6327,8 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
       return; }
     if(t.id==='agRun'){ t.disabled=true; var m=document.getElementById('agRunMsg'); m.textContent='Exécution…';
       sb.rpc('founder_run_agents').then(function(r){ t.disabled=false; if(r.error){ m.textContent='⚠️ '+r.error.message; return; }
-        var d=r.data||{}; m.textContent='Terminé : '+((d.billing&&d.billing.notifications)||0)+' rappel(s) envoyé(s), '+((d.moderation&&d.moderation.flagged)||0)+' offre(s) signalée(s).'; billing(); moderation(); }); return; }
+        var d=r.data||{}; m.textContent='Terminé : '+((d.billing&&d.billing.notifications)||0)+' rappel(s) envoyé(s), '+((d.moderation&&d.moderation.flagged)||0)+' offre(s) signalée(s). Agents serveur (webhooks, e-mails, santé)…'; billing(); moderation();
+        cdxAuthHeaders().then(function(h){ return fetch('/api/run-agents',{method:'POST',headers:h,body:'{}'}); }).then(function(x){ return x.json().then(function(j){ return {ok:x.ok,j:j}; }); }).then(function(x){ m.textContent=m.textContent.replace(' Agents serveur (webhooks, e-mails, santé)…',x.ok?' Agents serveur : exécutés ✅':' ⚠️ Agents serveur : '+((x.j.error&&x.j.error.message)||'échec')); var e=document.getElementById('agStatus'); if(e) e.remove(); try{ if(typeof window.cdxAgStatus==='function') window.cdxAgStatus(); }catch(_){} },function(){ m.textContent=m.textContent.replace(' Agents serveur (webhooks, e-mails, santé)…',' ⚠️ Agents serveur : connexion impossible.'); }); }); return; }
     if(t.dataset.agnotify){ var msg=prompt('Message à envoyer à cette entreprise :','Bonjour, votre abonnement arrive bientôt à échéance. Pensez à le renouveler pour garder l\'accès à CANDIDAX.'); if(!msg) return;
       sb.rpc('founder_notify_org',{p_org:t.dataset.agnotify,p_msg:msg}).then(function(r){ alert(r.error?r.error.message:'Rappel envoyé.'); }); return; }
     if(t.dataset.agflag){ var a=t.dataset.agflag.split(':'); sb.rpc('founder_resolve_flag',{p_id:parseInt(a[0],10),p_action:a[1]}).then(function(r){ if(r.error) alert(r.error.message); moderation(); }); }
@@ -6957,6 +6958,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
       b.innerHTML='<div style="font-size:13px;margin-bottom:4px;color:'+(bad?'#d97706':'#16a34a')+';font-weight:600;">'+(bad?bad+' agent(s) à vérifier':'Tous les agents ont tourné normalement')+'</div>'+html+'<p class="hint" style="margin-top:6px;">Cet état vient des exécutions réellement enregistrées par le serveur, pas d\'une simple vérification de configuration.</p>';
     });
   }
+  window.cdxAgStatus=statusPanel;
   var _fv=window.fndView;
   window.fndView=function(v){ var r=_fv.apply(this,arguments); if(v==='agents'){ setTimeout(statusPanel,0); setTimeout(statusPanel,800); setTimeout(perfPanel,1500); } return r; };
   document.addEventListener('click',function(ev){ var t=ev.target; if(t&&t.closest&&t.closest('#agRun')) setTimeout(function(){ var e=document.getElementById('agStatus'); if(e) e.remove(); statusPanel(); },1500); });
@@ -7665,7 +7667,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   });
 })();
 /*CDX-ADMIN-END*/</script>
-<script>window.CDX_VERSION = '2026-12-05.2';</script>
+<script>window.CDX_VERSION = '2026-12-05.3';</script>
 <script>/*CDX-SETTINGS-START*/
 (function(){
   function curTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }

@@ -124,6 +124,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/run-agents",
+      "destination": "/api/util?fn=run-agents"
+    },
+    {
       "source": "/api/ice",
       "destination": "/api/util?fn=ice"
     },
