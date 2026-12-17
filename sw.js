@@ -1,4 +1,4 @@
-const CACHE_NAME = 'candidax-v40';
+const CACHE_NAME = 'candidax-v41';
 const ASSETS = [
   '/',
   '/index.html',
@@ -62,14 +62,11 @@ self.addEventListener('fetch', function(e) {
     var STATIC_HOSTS = ['cdn.jsdelivr.net','unpkg.com','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
     if (req.method === 'GET' && STATIC_HOSTS.indexOf(url.hostname) !== -1) {
       e.respondWith(
-        caches.open(CACHE_NAME).then(function(cache) {
-          return cache.match(req).then(function(cached) {
-            var net = fetch(req).then(function(resp) {
-              if (resp && (resp.status === 200 || resp.type === 'opaque')) cache.put(req, resp.clone());
-              return resp;
-            }).catch(function() { return cached; });
-            return cached || net;
-          });
+        fetch(req).then(function(resp) {
+          if (resp && (resp.status === 200 || resp.type === 'opaque')) { var c = resp.clone(); caches.open(CACHE_NAME).then(function(cache) { cache.put(req, c); }); }
+          return resp;
+        }).catch(function() {
+          return caches.match(req).then(function(cached) { return cached || Response.error(); });
         })
       );
     }
