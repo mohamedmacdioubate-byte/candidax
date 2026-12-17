@@ -71,7 +71,9 @@ async def main():
     # --- entreprise
     pg3=await mk('http://127.0.0.1:%d/app.html'%PORT); await pg3.evaluate(STUB)
     await pg3.evaluate("currentUser={id:'u1',role:'entreprise',email:'e@x.com',name:'E'};document.getElementById('pageApp').classList.remove('hidden');renderEntLayout();renderEntDashboard();")
-    await pg3.wait_for_timeout(2500)
+    await pg3.wait_for_timeout(1500)
+    check('entreprise : tableau de bord : tuile « Espace de recrutement public » (pas de gros bloc)',(await pg3.evaluate("document.getElementById('cdxCareers')"),await pg3.evaluate("!document.getElementById('dtCar').hidden")),(None,True))
+    await pg3.evaluate("entView('careers')"); await pg3.wait_for_timeout(1200)
     check('entreprise : lien public affiché',await pg3.evaluate("document.getElementById('cpUrl')&&document.getElementById('cpUrl').value"),'http://127.0.0.1:%d/app.html?c=%s'%(PORT,SL))
     await pg3.evaluate("document.getElementById('cpMore').click()"); await pg3.wait_for_timeout(600)
     check('entreprise : candidats venus par le lien',await pg3.evaluate("document.getElementById('cpList').textContent.indexOf('Cand Un')>=0"),True)

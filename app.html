@@ -1139,7 +1139,8 @@ var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 // reste du script (Kanban, feature flags, etc. seraient alors indéfinis).
 var sb;
 try{
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(_e){}
 }catch(e){
   console.error('Supabase indisponible :', e);
   var offlineErr={error:{message:'Service indisponible, réessayez.'}};
@@ -1788,6 +1789,7 @@ function switchAccountRole(){
 // continuer avant de router vers le bon espace. Le choix est mémorisé
 // (par email, sur cet appareil) pour ne pas redemander à chaque visite.
 function showRoleChooser(p,forceRole){
+  try{cdxCacheProfile(p);}catch(e){}
   if(forceRole){localStorage.setItem('cdx_active_role_'+p.email,forceRole);loginAs(profileToAcc(p,forceRole));return;}
   if(!p.secondary_role){loginAs(profileToAcc(p,p.role));return;}
   var remembered=localStorage.getItem('cdx_active_role_'+p.email);
@@ -1827,37 +1829,127 @@ function loginAs(acc){
   setTimeout(function(){if(typeof cdxSyncOnLogin==='function')cdxSyncOnLogin();},300);
 }
 function logoutUser(){
-  sb.auth.signOut();
+  try{sb.auth.signOut();}catch(e){}
+  try{cdxClearProfiles();}catch(e){}
   currentUser=null;authRole=null;
+  try{document.documentElement.classList.remove('cdx-offline');}catch(e){}
   hide('pageApp');hide('pagePayment');show('pageAuth');
   hide('authFormStep');show('authRoleStep');
 }
 
-// Reconnexion automatique si une session Supabase valide existe déjà
-// (permet de rester connecté après un rechargement de page, et même
-// de se reconnecter automatiquement depuis un autre appareil si la
-// session y a été ouverte).
-function restoreSession(){
-  sb.auth.getSession().then(function(res){
-    var session=res.data&&res.data.session;
-    if(!session)return;
-    sb.from('profiles').select('*').eq('id',session.user.id).single().then(function(profRes){
-      if(profRes.error||!profRes.data)return;
-      var p=profRes.data;
-      if(window.CDX_MODE==='founder'){
-        // Application Founder : accès seulement après contrôle du niveau MFA (écran dédié)
-        (function wait(){ if(typeof cdxFounderGate==='function') cdxFounderGate(p); else setTimeout(wait,50); })();
-        return;
+/* ---------- Session permanente + mode hors ligne (comptes entreprise et candidat ; le Founder reste réseau uniquement) ---------- */
+function cdxStoredSession(){
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(/^sb-.*-auth-token$/.test(k)){
+        var v=JSON.parse(localStorage.getItem(k)||'null');
+        if(v&&v.user&&v.user.id&&v.refresh_token)return v;
       }
-      if(p.is_founder){
-        // Un compte Founder n'ouvre jamais l'application Business
-        sb.auth.signOut(); (function w(){ if(typeof cdxBusinessRefuse==='function') cdxBusinessRefuse(); else setTimeout(w,50); })();
-        return;
-      }
-      showRoleChooser(p);
-    });
-  });
+    }
+  }catch(e){}
+  return null;
 }
+function cdxCacheProfile(p){
+  if(!p||!p.id||p.is_founder||window.CDX_MODE==='founder')return;
+  try{localStorage.setItem('cdx_prof_'+p.id,JSON.stringify(p));}catch(e){}
+}
+function cdxCachedProfile(uid){
+  try{var p=JSON.parse(localStorage.getItem('cdx_prof_'+uid)||'null');return p&&p.id===uid&&!p.is_founder?p:null;}catch(e){return null;}
+}
+function cdxClearProfiles(){
+  try{
+    var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('cdx_prof_')===0)ks.push(k);}
+    ks.forEach(function(k){localStorage.removeItem(k);});
+  }catch(e){}
+}
+function cdxIsNetErr(e){
+  if(!navigator.onLine)return true;
+  if(!e)return false;
+  var m=String(e.message||e.error_description||e||'');
+  return /fetch|network|load failed|timeout|timed out|AuthRetryableFetchError|failed to/i.test(m)||e.status===0||e.name==='AuthRetryableFetchError';
+}
+function cdxSetOffline(v){
+  window.CDX_OFFLINE=!!v;
+  try{document.documentElement.classList.toggle('cdx-offline',!!v);}catch(e){}
+  try{if(typeof cdxOfflineBanner==='function')cdxOfflineBanner();}catch(e){}
+}
+
+// Reconnexion automatique : une session existante n'est jamais fermée par une simple coupure réseau.
+function restoreSession(){
+  var founderApp=window.CDX_MODE==='founder';
+  var stored=founderApp?null:cdxStoredSession();
+  var cached=stored?cdxCachedProfile(stored.user.id):null;
+  var opened=false;
+  // Ouverture immédiate depuis le cache (même hors ligne) ; vérification en arrière-plan
+  if(cached&&!currentUser){
+    opened=true;
+    if(!navigator.onLine)cdxSetOffline(true);
+    try{showRoleChooser(cached);}catch(e){opened=false;}
+  }
+  function handleProfile(p){
+    if(founderApp){
+      (function wait(){ if(typeof cdxFounderGate==='function') cdxFounderGate(p); else setTimeout(wait,50); })();
+      return;
+    }
+    if(p.is_founder){
+      try{sb.auth.signOut();}catch(e){}
+      cdxClearProfiles();
+      if(opened){currentUser=null;hide('pageApp');hide('pagePayment');show('pageAuth');}
+      (function w(){ if(typeof cdxBusinessRefuse==='function') cdxBusinessRefuse(); else setTimeout(w,50); })();
+      return;
+    }
+    cdxCacheProfile(p);
+    if(opened&&currentUser&&currentUser.email===p.email)return; // déjà ouvert : rien à refaire
+    showRoleChooser(p);
+  }
+  function guard(e){ // erreur réseau : on reste connecté
+    if(cdxIsNetErr(e)){cdxSetOffline(true);return true;}
+    return false;
+  }
+  var gs;
+  try{gs=sb.auth.getSession();}catch(e){return;}
+  gs.then(function(res){
+    var session=res&&res.data&&res.data.session;
+    if(!session){
+      if(res&&res.error&&guard(res.error))return;
+      // Pas de session valide : on n'écrase pas une ouverture depuis le cache si le réseau est absent
+      if(opened&&!navigator.onLine)return;
+      if(opened){cdxClearProfiles();logoutUser();}
+      return;
+    }
+    cdxSetOffline(!navigator.onLine);
+    sb.from('profiles').select('*').eq('id',session.user.id).single().then(function(profRes){
+      if(profRes.error){
+        if(guard(profRes.error))return;
+        // Profil réellement supprimé : on referme
+        if(opened&&profRes.error.code==='PGRST116'){cdxClearProfiles();logoutUser();}
+        return;
+      }
+      if(!profRes.data)return;
+      cdxSetOffline(false);
+      handleProfile(profRes.data);
+    }).catch(function(e){guard(e);});
+  }).catch(function(e){guard(e);});
+}
+// Rafraîchit la session au retour du réseau ou de l'application
+(function(){
+  var busy=false;
+  function refresh(){
+    if(busy||window.CDX_MODE==='founder'||!currentUser||typeof sb==='undefined'||!sb.auth)return;
+    busy=true;
+    Promise.resolve(sb.auth.getSession()).then(function(r){
+      busy=false;
+      if(navigator.onLine&&r&&r.data&&r.data.session){
+        var was=window.CDX_OFFLINE;cdxSetOffline(false);
+        if(was){try{if(typeof cdxToastMsg==='function')cdxToastMsg('Connexion rétablie.');}catch(e){}try{if(typeof cdxSyncOnLogin==='function')cdxSyncOnLogin();}catch(e){}}
+      }
+    }).catch(function(){busy=false;});
+  }
+  window.addEventListener('online',function(){cdxSetOffline(false);refresh();});
+  window.addEventListener('offline',function(){if(currentUser)cdxSetOffline(true);});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refresh();});
+})();
 
 // ============================================================
 // PAIEMENT & ESSAI
@@ -2284,38 +2376,36 @@ function renderEntDashboard(){
   html+=dashCard(nbEmbauches,'Embauchés');
   html+='</div>';
 
-  // Centre d'actions — recommandations honnêtes basées sur des données réelles
+  // Centre d'actions — chaque ligne mène directement à la page concernée
+  function dashRow(icon,text,go,onclick){
+    return '<div class="dash-row" role="button" tabindex="0" onclick="'+onclick+'" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();'+onclick+'}"><span class="dr-tx">'+(icon?icon+' ':'')+text+'</span><span class="dr-go">'+go+' ›</span></div>';
+  }
   var actions=[];
   var highScoreNotReviewed=allCands.filter(function(c){return c.stage==='nouveau'&&c.score>=Math.max(1,Math.round(maxScoreForOffer(c.offer)*0.7));});
-  if(highScoreNotReviewed.length) actions.push({icon:'🟢',text:highScoreNotReviewed.length+' candidat'+(highScoreNotReviewed.length>1?'s':'')+' avec un score élevé n\''+(highScoreNotReviewed.length>1?'ont':'a')+' pas encore été examiné'+(highScoreNotReviewed.length>1?'s':''),cta:'Voir',action:highScoreNotReviewed[0]?"openOffer("+highScoreNotReviewed[0].offer.id+")":null});
-  if(nbAAnalyser>0) actions.push({icon:'🔴',text:nbAAnalyser+' candidature'+(nbAAnalyser>1?'s':'')+' en attente d\'analyse',cta:null});
+  if(highScoreNotReviewed.length) actions.push({icon:'🟢',text:highScoreNotReviewed.length+' candidat'+(highScoreNotReviewed.length>1?'s':'')+' avec un score élevé n\''+(highScoreNotReviewed.length>1?'ont':'a')+' pas encore été examiné'+(highScoreNotReviewed.length>1?'s':''),cta:'Voir',action:"openOffer("+highScoreNotReviewed[0].offer.id+")"});
+  if(nbAAnalyser>0){
+    var newByOffer={}; allCands.forEach(function(c){ if(c.stage==='nouveau') newByOffer[c.offer.id]=(newByOffer[c.offer.id]||0)+1; });
+    var ids=Object.keys(newByOffer);
+    actions.push({icon:'🔴',text:nbAAnalyser+' candidature'+(nbAAnalyser>1?'s':'')+' en attente d\'analyse',cta:'Analyser',action:ids.length===1?"openOffer("+ids[0]+")":"entView('offers')"});
+  }
   if(!activeOffers.length) actions.push({icon:'🟡',text:'Aucune offre active en ce moment',cta:'Créer une offre',action:"entView('new-offer')"});
+  else if(!nbCandidatures) actions.push({icon:'📣',text:'Aucune candidature pour l\'instant : partagez le lien de vos offres',cta:'Mes offres',action:"entView('offers')"});
   if(hasFeature('talentPool')){
     var poolSize=myTalentPool().length;
     if(poolSize>0) actions.push({icon:'🧲',text:poolSize+' candidat'+(poolSize>1?'s':'')+' dans votre vivier de talents',cta:'Voir le vivier',action:"entView('pool')"});
   }
   if(actions.length){
-    html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin:24px 0 12px;">Actions recommandées</h3>';
-    html+='<div class="panel" style="padding:6px 18px;">';
-    actions.forEach(function(a,i){
-      html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;'+(i<actions.length-1?'border-bottom:1px solid #f0f0f2;':'')+'">';
-      html+='<span style="font-size:13.5px;">'+a.icon+' '+a.text+'</span>';
-      if(a.cta&&a.action) html+='<button class="btn ghost small" onclick="'+a.action+'">'+a.cta+'</button>';
-      html+='</div>';
-    });
+    html+='<h3 class="dash-h">Actions recommandées</h3><div class="panel dash-list">';
+    actions.forEach(function(a){ html+=dashRow(a.icon,a.text,a.cta,a.action); });
     html+='</div>';
   }
 
   // Top candidats tous postes actifs confondus
   var topCands=allCands.filter(function(c){return c.score>0;}).sort(function(a,b){return b.score-a.score;}).slice(0,5);
   if(topCands.length){
-    html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin:24px 0 12px;">Top candidats</h3>';
-    html+='<div class="panel" style="padding:6px 18px;">';
-    topCands.forEach(function(c,i){
-      html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;'+(i<topCands.length-1?'border-bottom:1px solid #f0f0f2;':'')+'">';
-      html+='<div><b style="font-size:13.5px;">'+esc(c.name)+'</b> <span style="font-size:11.5px;color:var(--muted);">— '+esc(c.offer.title)+'</span></div>';
-      html+='<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:700;color:var(--amberD);">'+c.score+' pts</span>';
-      html+='</div>';
+    html+='<h3 class="dash-h">Top candidats</h3><div class="panel dash-list">';
+    topCands.forEach(function(c){
+      html+=dashRow('','<b>'+esc(c.name)+'</b> <span class="dr-sub">— '+esc(c.offer.title)+'</span>',c.score+' pts',"openOffer("+c.offer.id+")");
     });
     html+='</div>';
   }
@@ -2323,16 +2413,19 @@ function renderEntDashboard(){
   // Entretiens à venir
   var interviews=allUpcomingInterviews();
   if(interviews.length){
-    html+='<h3 style="font-family:\'Fraunces\',serif;font-size:16px;margin:24px 0 12px;">📅 Entretiens à venir</h3>';
-    html+='<div class="panel" style="padding:6px 18px;">';
-    interviews.slice(0,6).forEach(function(iv,i){
-      html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;'+(i<Math.min(interviews.length,6)-1?'border-bottom:1px solid #f0f0f2;':'')+'">';
-      html+='<div><b style="font-size:13.5px;">'+esc(iv.candName)+'</b> <span style="font-size:11.5px;color:var(--muted);">— '+esc(iv.offerTitle)+'</span></div>';
-      html+='<span style="font-size:12px;color:var(--amberD);font-weight:600;">'+esc(iv.date)+' à '+esc(iv.time)+'</span>';
-      html+='</div>';
+    html+='<h3 class="dash-h">📅 Entretiens à venir</h3><div class="panel dash-list">';
+    interviews.slice(0,6).forEach(function(iv){
+      html+=dashRow('','<b>'+esc(iv.candName)+'</b> <span class="dr-sub">— '+esc(iv.offerTitle)+'</span>',esc(iv.date)+' à '+esc(iv.time),"openOffer("+iv.offerId+")");
     });
     html+='</div>';
   }
+
+  // Petites tuiles : chaque tuile ouvre sa propre page (guide, espace public, forfait)
+  html+='<h3 class="dash-h">Pour aller plus loin</h3><div class="dash-tools" id="dashTools">'+
+    '<button type="button" class="dt-tile" id="dtOnb" onclick="entView(\'guide\')" hidden><span class="dt-ic">🚀</span><span class="dt-tx"></span><span class="dt-go">›</span></button>'+
+    '<button type="button" class="dt-tile" id="dtCar" onclick="entView(\'careers\')" hidden><span class="dt-ic">🔗</span><span class="dt-tx"></span><span class="dt-go">›</span></button>'+
+    '<button type="button" class="dt-tile" id="dtPlan" onclick="entView(\'plan\')"><span class="dt-ic">💳</span><span class="dt-tx"><b>Mon forfait</b><small>Abonnement, limites et options</small></span><span class="dt-go">›</span></button>'+
+    '</div>';
   G('mainContent').innerHTML=html;
 }
 function dashCard(val,label){
@@ -2530,31 +2623,37 @@ function renderOfferDetail(){
 function renderTestEditor(){
   var offer=offersDB.find(function(o){return o.id===currentOfferId;});
   if(!offer.test) offer.test={questions:[]};
-  var html='<p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Dès qu\'une question est ajoutée, le test devient disponible pour tous les candidats de cette offre depuis leur page "Mes candidatures". Noté automatiquement.</p>';
+  var html='<p class="qe-help">Dès qu\'une question est ajoutée, le test devient disponible pour tous les candidats de cette offre depuis leur page "Mes candidatures". Noté automatiquement.</p>';
   offer.test.questions.forEach(function(q,qi){
-    html+='<div class="test-edit-row"><div style="flex:1;"><b style="font-size:12.5px;">'+(qi+1)+'. '+esc(q.question)+'</b>';
-    html+='<div style="font-size:11px;color:var(--muted);margin-top:3px;">Bonne réponse : '+esc(q.options[q.correct]||'—')+'</div></div>';
-    html+='<button class="act-btn danger" onclick="deleteTestQuestion('+qi+')">Supprimer</button></div>';
+    html+='<div class="qe-item"><div class="qe-item-hd"><b>'+(qi+1)+'. '+esc(q.question)+'</b><button class="act-btn danger" onclick="deleteTestQuestion('+qi+')">Supprimer</button></div><ul class="qe-opts">';
+    q.options.forEach(function(o,oi){ html+='<li'+(oi===q.correct?' class="ok"':'')+'>'+(oi===q.correct?'✓ ':'')+esc(o)+'</li>'; });
+    html+='</ul></div>';
   });
-  html+='<div class="inline-form" style="margin-top:12px;">';
-  html+='<label>Question</label><input type="text" id="newQText" placeholder="Ex: Quel est le framework Python le plus utilisé pour le web ?">';
-  html+='<label>Options (une bonne réponse à cocher)</label>';
-  for(var i=0;i<4;i++){
-    html+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><input type="radio" name="newQCorrect" value="'+i+'" '+(i===0?'checked':'')+'><input type="text" id="newQOpt'+i+'" placeholder="Option '+(i+1)+'" style="flex:1;"></div>';
-  }
-  html+='<button class="btn small" style="margin-top:8px;" onclick="addTestQuestion()">+ Ajouter la question</button>';
-  html+='</div>';
+  html+='<div class="qe-form"><label class="qe-lbl" for="newQText">Question</label>';
+  html+='<textarea id="newQText" class="qe-ta" rows="1" placeholder="Ex : Quel est le framework Python le plus utilisé pour le web ?"></textarea>';
+  html+='<div class="qe-lbl">Réponses proposées <span>· cochez la bonne réponse</span></div><div id="qeOpts"></div>';
+  html+='<div class="qe-actions"><button type="button" class="btn ghost small" onclick="qeAddOpt()">+ Ajouter une réponse</button><button type="button" class="btn small" onclick="addTestQuestion()">Enregistrer la question</button></div></div>';
   G('testEditorBox').innerHTML=html;
+  for(var i=0;i<4;i++) qeAddOpt();
+}
+function qeAddOpt(){
+  var box=G('qeOpts'); if(!box||box.children.length>=8) return;
+  var n=box.children.length, d=document.createElement('div'); d.className='qe-opt';
+  d.innerHTML='<label class="qe-pick" title="Bonne réponse"><input type="radio" name="newQCorrect" value="'+n+'"'+(n===0?' checked':'')+'><span>Bonne</span></label><textarea class="qe-ta" rows="1" placeholder="Réponse '+(n+1)+'"></textarea>';
+  box.appendChild(d);
 }
 function addTestQuestion(){
   var offer=offersDB.find(function(o){return o.id===currentOfferId;});
   var qText=G('newQText').value.trim();
-  var options=[];
-  for(var i=0;i<4;i++){var v=G('newQOpt'+i).value.trim();if(v)options.push(v);}
-  if(!qText||options.length<2){alert('Entrez une question et au moins 2 options.');return;}
-  var correctChecked=document.querySelector('input[name="newQCorrect"]:checked');
-  var correctIdx=correctChecked?parseInt(correctChecked.value):0;
-  if(correctIdx>=options.length)correctIdx=0;
+  var rows=G('qeOpts').querySelectorAll('.qe-opt'), options=[], correctIdx=-1;
+  for(var i=0;i<rows.length;i++){
+    var v=rows[i].querySelector('textarea').value.replace(/\s*\n+\s*/g,' ').trim();
+    if(!v) continue;
+    if(rows[i].querySelector('input').checked) correctIdx=options.length;
+    options.push(v);
+  }
+  if(!qText||options.length<2){alert('Entrez une question et au moins 2 réponses.');return;}
+  if(correctIdx<0){alert('Cochez la bonne réponse (elle ne doit pas être vide).');return;}
   offer.test.questions.push({question:qText,options:options,correct:correctIdx});
   saveAll();renderTestEditor();
   G('testSummary').textContent='📝 Test de sélection (QCM) — '+offer.test.questions.length+' question(s)';
@@ -2807,7 +2906,7 @@ function allUpcomingInterviews(){
   myOfferIds.forEach(function(o){
     o.candidates.forEach(function(c){
       if(c.interview&&c.interview.date_iso){
-        list.push({offerTitle:o.title,candName:c.name,date_iso:c.interview.date_iso,date:c.interview.date,time:c.interview.time});
+        list.push({offerId:o.id,offerTitle:o.title,candName:c.name,date_iso:c.interview.date_iso,date:c.interview.date,time:c.interview.time});
       }
     });
   });
@@ -5584,7 +5683,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   function drawQuestions(){
     var mc=document.getElementById('mainContent'); if(!mc) return;
     var h='<h1 class="page-title">Questions d\'entretien</h1><p class="page-sub">Votre bibliothèque partagée : questions réutilisables par catégorie. Le candidat est évalué sur des critères liés au poste, jamais sur des caractéristiques personnelles.</p>';
-    h+='<div class="panel"><b>Ajouter une question</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end;"><label style="font-size:12px;display:flex;flex-direction:column;">Catégorie<select id="qCatNew">'+Object.keys(CATS).map(function(k){return '<option value="'+k+'">'+E(CATS[k])+'</option>';}).join('')+'</select></label><label style="font-size:12px;display:flex;flex-direction:column;flex:1;min-width:240px;">Question<input id="qText" maxlength="500"></label><label style="font-size:12px;display:flex;flex-direction:column;">Poste (facultatif)<input id="qPos" maxlength="120" style="width:150px;"></label><button class="btn amber small" data-hr="addq">Ajouter</button></div></div>';
+    h+='<div class="panel"><b>Ajouter une question</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end;"><label style="font-size:12px;display:flex;flex-direction:column;">Catégorie<select id="qCatNew">'+Object.keys(CATS).map(function(k){return '<option value="'+k+'">'+E(CATS[k])+'</option>';}).join('')+'</select></label><label style="font-size:12px;display:flex;flex-direction:column;flex:1;min-width:240px;">Question<textarea id="qText" class="qe-ta" rows="1" maxlength="500"></textarea></label><label style="font-size:12px;display:flex;flex-direction:column;">Poste (facultatif)<input id="qPos" maxlength="120" style="width:150px;"></label><button class="btn amber small" data-hr="addq">Ajouter</button></div></div>';
     if(hasFeature('aiInterviewQuestions')){
       h+='<div class="panel" style="margin-top:12px;border:1.5px dashed var(--amber);"><b>✦ Générer avec l\'IA</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end;"><label style="font-size:12px;display:flex;flex-direction:column;">Poste<input id="aiqPos" maxlength="120" style="width:180px;"></label><label style="font-size:12px;display:flex;flex-direction:column;flex:1;min-width:220px;">Compétences ou contexte (facultatif)<input id="aiqCtx" maxlength="300"></label><button class="btn small" id="aiqBtn" data-hr="aiq">Générer 8 questions</button></div><div id="aiqOut" style="margin-top:10px;"></div></div>';
     } else h+='<div class="panel hint" style="margin-top:12px;">✦ La génération de questions par IA n\'est pas incluse dans votre forfait.</div>';
@@ -6632,9 +6731,11 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
     if(T.locked) h+='<div class="hint" style="color:#d97706;margin:6px 0;">🔒 Des candidats ont déjà passé ce test : il n\'est plus modifiable.</div>';
     h+='<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:8px 0;"><label style="font-size:12px;">Titre<input id="skT" class="inp" maxlength="120" value="'+E(T.title)+'"'+(T.locked?' disabled':'')+'></label><label style="font-size:12px;">Seuil de réussite (%)<input id="skP" class="inp" type="number" min="0" max="100" value="'+E(T.pass)+'"'+(T.locked?' disabled':'')+'></label><label style="font-size:12px;">Durée (min, 0 = illimitée)<input id="skL" class="inp" type="number" min="0" max="240" value="'+E(T.limit)+'"'+(T.locked?' disabled':'')+'></label></div>';
     T.questions.forEach(function(q,i){
-      h+='<div class="panel" style="margin:8px 0;padding:10px;"><label style="font-size:12px;">Question '+(i+1)+'<input class="inp skQ" maxlength="400" data-i="'+i+'" value="'+E(q.question)+'"'+(T.locked?' disabled':'')+'></label>';
-      h+='<label style="font-size:12px;display:block;margin-top:6px;">Réponses (une par ligne, 2 à 6)<textarea class="inp skO" data-i="'+i+'" rows="3"'+(T.locked?' disabled':'')+'>'+E((q.options||[]).join('\n'))+'</textarea></label>';
-      h+='<div style="display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap;"><label style="font-size:12px;">Bonne réponse n°<input class="inp skC" data-i="'+i+'" type="number" min="1" max="6" value="'+(Number(q.correct)+1)+'" style="width:70px;"'+(T.locked?' disabled':'')+'></label><label style="font-size:12px;">Points<input class="inp skPt" data-i="'+i+'" type="number" min="1" max="10" value="'+E(q.points)+'" style="width:70px;"'+(T.locked?' disabled':'')+'></label>'+(T.locked?'':'<button class="btn ghost small" data-sk="delq:'+i+'">Retirer</button>')+'</div></div>';
+      var opts=(q.options&&q.options.length?q.options:['','']).slice(0,6); while(opts.length<2) opts.push('');
+      h+='<div class="panel qe-card" data-qi="'+i+'"><label class="qe-lbl">Question '+(i+1)+'</label><textarea class="skQ qe-ta" maxlength="400" rows="1" data-i="'+i+'" placeholder="Écrivez la question ici"'+(T.locked?' disabled':'')+'>'+E(q.question)+'</textarea>';
+      h+='<div class="qe-lbl">Réponses proposées <span>· cochez la bonne réponse</span></div>';
+      opts.forEach(function(ot,j){ h+='<div class="qe-opt" data-i="'+i+'"><label class="qe-pick" title="Bonne réponse"><input type="radio" name="skR'+i+'" value="'+j+'"'+(Number(q.correct)===j?' checked':'')+(T.locked?' disabled':'')+'><span>Bonne</span></label><textarea class="skOpt qe-ta" rows="1" maxlength="200" placeholder="Réponse '+(j+1)+'"'+(T.locked?' disabled':'')+'>'+E(ot)+'</textarea></div>'; });
+      h+='<div class="qe-actions">'+(T.locked?'':(opts.length<6?'<button class="btn ghost small" data-sk="addo:'+i+'">+ Ajouter une réponse</button>':'')+'<button class="btn ghost small" data-sk="delq:'+i+'">Retirer la question</button>')+'<label class="qe-pts">Points <input class="inp skPt" data-i="'+i+'" type="number" min="1" max="10" value="'+E(q.points)+'"'+(T.locked?' disabled':'')+'></label></div></div>';
     });
     if(!T.locked) h+='<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn ghost small" data-sk="addq">+ Question</button><button class="btn small amber" data-sk="save">Enregistrer le test</button>'+(T.id?'<button class="btn ghost small" data-sk="toggle">'+(T.active?'Désactiver':'Réactiver')+'</button>':'')+'</div>';
     else h+='<div style="display:flex;gap:8px;"><button class="btn ghost small" data-sk="toggle">'+(T.active?'Désactiver':'Réactiver')+'</button></div>';
@@ -6651,8 +6752,10 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   }
   function readTest(){
     var qs=[]; document.querySelectorAll('.skQ').forEach(function(el){ var i=Number(el.dataset.i); qs[i]=qs[i]||{}; qs[i].question=el.value; });
-    document.querySelectorAll('.skO').forEach(function(el){ var i=Number(el.dataset.i); qs[i].options=el.value.split('\n').map(function(s){return s.trim();}).filter(Boolean); });
-    document.querySelectorAll('.skC').forEach(function(el){ var i=Number(el.dataset.i); qs[i].correct=Math.max(0,(parseInt(el.value,10)||1)-1); });
+    document.querySelectorAll('.qe-opt[data-i]').forEach(function(row){ var i=Number(row.dataset.i); var q=qs[i]=qs[i]||{}; q.options=q.options||[]; if(q.correct===undefined) q.correct=-1;
+      var v=row.querySelector('textarea').value.replace(/\s*\n+\s*/g,' ').trim(); if(!v) return;
+      if(row.querySelector('input').checked) q.correct=q.options.length; q.options.push(v); });
+    qs.forEach(function(q){ if(q&&q.correct<0) q.correct=0; });
     document.querySelectorAll('.skPt').forEach(function(el){ var i=Number(el.dataset.i); qs[i].points=Math.min(10,Math.max(1,parseInt(el.value,10)||1)); });
     var t=document.getElementById('skT'); if(t){ T.title=t.value; T.pass=parseInt(document.getElementById('skP').value,10); T.limit=parseInt(document.getElementById('skL').value,10); }
     if(qs.length&&!T.locked) T.questions=qs;
@@ -6837,6 +6940,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
     if((c=t.closest('[data-sk]'))&&T){
       var k=c.dataset.sk.split(':'), op=k[0]; readTest();
       if(op==='addq'){ if(T.questions.length<30) T.questions.push(emptyQ()); drawTest(); return; }
+      if(op==='addo'){ var qi=Number(k[1]); var qq=T.questions[qi]; if(qq&&(qq.options||[]).length<6){ qq.options=(qq.options||[]).concat(['']); } drawTest(); return; }
       if(op==='delq'){ T.questions.splice(Number(k[1]),1); if(!T.questions.length) T.questions=[emptyQ()]; drawTest(); return; }
       if(op==='save'){
         var o=T.offer; T.msg='';
@@ -8306,7 +8410,8 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   function T(){ var l=(typeof currentLang!=='undefined'&&TXT[currentLang])?currentLang:'fr'; return TXT[l]; }
   var tracked=false;
   function track(n){ try{ if(typeof sb!=='undefined'&&sb.rpc) sb.rpc('track_event',{p_name:n}).then(function(){},function(){}); }catch(e){} }
-  window.cdxGoStep=function(t){ try{ entView(t==='abos'?'abos':(t==='settings'?'settings':'offers')); }catch(e){} };
+  var GO={profile:'settings',offer:'new-offer',share:'offers',candidate:'offers',team:'team',plan:'abos'};
+  window.cdxGoStep=function(k){ try{ entView(GO[k]||'offers'); }catch(e){} };
   function card(o){
     var X=T(), h='<div id="cdxOnb" class="panel" style="margin-bottom:16px;border:1px solid rgba(37,99,235,.35);">'+
       '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;"><div><b style="font-size:15px;">'+(o.done>=o.total?X.all:X.title)+'</b><div class="hint">'+X.sub+'</div></div>'+
@@ -8315,19 +8420,29 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
       '<div class="hint" style="margin-bottom:6px;">'+o.done+' / '+o.total+' '+X.done+'</div>';
     o.steps.forEach(function(st){ var tx=X.steps[st.key]||[st.key,'']; 
       h+='<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(128,128,128,.18);flex-wrap:wrap;"><span style="font-size:18px;">'+(st.done?'✅':'⬜')+'</span><span style="flex:1;min-width:180px;"><b'+(st.done?' style="opacity:.6;text-decoration:line-through;"':'')+'>'+E(tx[0])+'</b><br><span class="hint">'+E(tx[1])+'</span></span>'+
-        (st.done?'':'<button class="btn small" onclick="cdxGoStep(\''+E(st.target)+'\')">'+X.go+'</button>')+'</div>'; });
+        (st.done?'':'<button class="btn small" onclick="cdxGoStep(\''+E(st.key)+'\')">'+X.go+'</button>')+'</div>'; });
     return h+'</div>';
+  }
+  function loadOnb(cb){
+    try{ sb.rpc('my_onboarding').then(function(r){ var o=r&&r.data; cb((o&&o.applicable&&!o.dismissed&&o.steps)?o:null); },function(){ cb(null); }); }catch(e){ cb(null); }
   }
   function showOnboarding(){
     if(typeof currentUser==='undefined'||!currentUser||currentUser.role!=='entreprise') return;
     if(!tracked){ tracked=true; track('app_open'); }
-    sb.rpc('my_onboarding').then(function(r){
-      var o=r&&r.data; if(!o||!o.applicable||o.dismissed||!o.steps) return;
-      var mc=document.getElementById('mainContent'); if(!mc||document.getElementById('cdxOnb')) return;
-      var d=document.createElement('div'); d.innerHTML=card(o); mc.insertBefore(d.firstChild,mc.firstChild);
-      var b=document.getElementById('cdxOnbHide'); if(b) b.onclick=function(){ track(o.done>=o.total?'onboarding_done':'onboarding_dismissed'); var c=document.getElementById('cdxOnb'); if(c) c.remove(); };
-    },function(){});
+    loadOnb(function(o){
+      var t=document.getElementById('dtOnb'); if(!t) return; if(!o){ t.hidden=true; return; }
+      var X=T(), pc=Math.round(o.done/o.total*100);
+      t.querySelector('.dt-tx').innerHTML='<b>'+(o.done>=o.total?X.all:X.title)+'</b><small>'+o.done+' / '+o.total+' '+X.done+'</small><i class="dt-bar"><i style="width:'+pc+'%"></i></i>';
+      t.hidden=false;
+    });
   }
+  window.cdxOnbPage=function(box){
+    loadOnb(function(o){
+      if(!o){ box.innerHTML='<div class="empty-state">Le guide est terminé ou masqué.</div>'; return; }
+      box.innerHTML=card(o);
+      var b=document.getElementById('cdxOnbHide'); if(b) b.onclick=function(){ track(o.done>=o.total?'onboarding_done':'onboarding_dismissed'); entView('dash'); };
+    });
+  };
   var _rd=window.renderEntDashboard;
   if(typeof _rd==='function'){ window.renderEntDashboard=function(){ var r=_rd.apply(this,arguments); try{ showOnboarding(); }catch(e){} return r; }; }
   var _oa=window.openApplyLink;
@@ -8474,9 +8589,17 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   var _rp=window.renderCandProfile; if(typeof _rp==='function'){ window.renderCandProfile=function(){ var r=_rp.apply(this,arguments); try{ [0,800,1800].forEach(function(t){ setTimeout(joinedPanel,t); }); }catch(e){} return r; }; }
 
   // ---------- 4) Entreprise : mon lien (tableau de bord) ----------
-  function companyPanel(){
+  function careersTile(){
     if(typeof currentUser==='undefined'||!currentUser||currentUser.role!=='entreprise') return;
-    var mc=document.getElementById('mainContent'); if(!mc||document.getElementById('cdxCareers')) return;
+    var t=document.getElementById('dtCar'); if(!t) return;
+    var ent=window.__cdxEnt&&window.__cdxEnt.features&&window.__cdxEnt.features.applyLink; if(ent&&ent.enabled===false) return;
+    sb.rpc('my_careers').then(function(r){ var c=r&&r.data; if(!c||!c.slug||!document.getElementById('dtCar')) return;
+      t.querySelector('.dt-tx').innerHTML='<b>Espace de recrutement public</b><small>'+(c.enabled?'Actif':'Désactivé')+' · '+Number(c.joined)+' candidat(s) ont rejoint</small>'; t.hidden=false; },function(){});
+  }
+  window.cdxCareersPage=function(box){ companyPanel(box); setTimeout(function(){ if(!document.getElementById('cdxCareers')&&box) box.innerHTML='<div class="empty-state">Votre espace de recrutement public n\'est pas disponible pour le moment.</div>'; },2500); };
+  function companyPanel(target){
+    if(typeof currentUser==='undefined'||!currentUser||currentUser.role!=='entreprise') return;
+    var mc=target||document.getElementById('mainContent'); if(!mc||document.getElementById('cdxCareers')) return;
     var ent=window.__cdxEnt&&window.__cdxEnt.features&&window.__cdxEnt.features.applyLink; if(ent&&ent.enabled===false) return;
     sb.rpc('my_careers').then(function(r){
       var c=r&&r.data; if(!c||!c.slug||document.getElementById('cdxCareers')) return;
@@ -8491,7 +8614,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
         '<div id="cpList" style="margin-top:12px;"></div></div>';
       mc.insertBefore(b,mc.firstChild);
       document.getElementById('cpCopy').onclick=function(){ var i=document.getElementById('cpUrl'); i.select(); try{ navigator.clipboard.writeText(url); }catch(e){ document.execCommand('copy'); } this.textContent='Copié ✓'; };
-      var save=function(rot){ var m=document.getElementById('cpMsg'); m.textContent='…'; sb.rpc('careers_save',{p_enabled:document.getElementById('cpOn').checked,p_welcome:document.getElementById('cpWel').value,p_rotate:!!rot}).then(function(x){ if(x&&x.error){ m.textContent='⚠️ '+x.error.message; return; } if(rot){ b.remove(); companyPanel(); } else m.textContent='✅ Enregistré'; }); };
+      var save=function(rot){ var m=document.getElementById('cpMsg'); m.textContent='…'; sb.rpc('careers_save',{p_enabled:document.getElementById('cpOn').checked,p_welcome:document.getElementById('cpWel').value,p_rotate:!!rot}).then(function(x){ if(x&&x.error){ m.textContent='⚠️ '+x.error.message; return; } if(rot){ b.remove(); companyPanel(target); } else m.textContent='✅ Enregistré'; }); };
       document.getElementById('cpSave').onclick=function(){ save(false); };
       document.getElementById('cpRot').onclick=function(){ if(confirm('Générer un nouveau lien ? Les liens déjà partagés cesseront de fonctionner.')) save(true); };
       document.getElementById('cpMore').onclick=function(){ var bx=document.getElementById('cpBox'); bx.classList.toggle('hidden');
@@ -8499,7 +8622,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
           sb.rpc('my_careers_candidates').then(function(x){ var rows=(x&&x.data)||[]; document.getElementById('cpList').innerHTML='<b style="font-size:13px;">Candidats venus par ce lien</b>'+(rows.length?rows.map(function(k){ return '<div style="padding:6px 0;border-top:1px solid rgba(128,128,128,.2);font-size:13px;"><b>'+E(k.name)+'</b> — '+E(k.email)+'<br><span class="hint">'+E([k.headline,k.skills,[k.city,k.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))+'</span></div>'; }).join(''):'<div class="hint">Personne pour le moment.</div>'); }); } };
     },function(){});
   }
-  var _rd=window.renderEntDashboard; if(typeof _rd==='function'){ window.renderEntDashboard=function(){ var r=_rd.apply(this,arguments); try{ [300,1000,2000].forEach(function(t){ setTimeout(companyPanel,t); }); }catch(e){} return r; }; }
+  var _rd=window.renderEntDashboard; if(typeof _rd==='function'){ window.renderEntDashboard=function(){ var r=_rd.apply(this,arguments); try{ setTimeout(careersTile,200); }catch(e){} return r; }; }
 })();
 /*CDX-CAREERS-END*/</script>
 
@@ -8570,12 +8693,41 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
       (fl?'<div class="hint">'+X.stop+'</div><ul style="margin:4px 0 8px 18px;font-size:13px;columns:2;column-gap:20px">'+fl+'</ul>':'')+'<div class="hint" style="margin-bottom:8px">'+X.safe+'</div>'+
       '<button class="bx-btn" onclick="entView(\'abos\')">'+X.keep+'</button> <button class="bx-btn ghost" id="bxLater">'+X.later+'</button></div>';
   }
+  function loadPlan(cb){
+    var out={f:null,x:null}, n=2; function done(){ if(--n===0) cb(out); }
+    try{ sb.rpc('my_entitlements').then(function(r){ var d=r&&r.data; out.f=(d&&d.features)||null; done(); },function(){ done(); }); }catch(e){ done(); }
+    try{ sb.rpc('my_expiry_summary').then(function(r){ var x=r&&r.data; out.x=(x&&x.applicable)?x:null; done(); },function(){ done(); }); }catch(e){ done(); }
+  }
+  function quotaNames(f){
+    var X=T(), a=[]; ['offersLimit','cvLimit','aiRequests'].forEach(function(k){ var q=f&&f[k]; if(!q||!q.enabled&&!(q.quota>0)) return; var quota=Number(q.quota), used=Number(q.used); if(!(quota>0)||!isFinite(used)) return; if(Math.min(100,Math.round(used/quota*100))>=80) a.push(X.q[k]||q.label||k); });
+    return a;
+  }
+  function planTile(){
+    var t=document.getElementById('dtPlan'); if(!t) return;
+    loadPlan(function(o){
+      if(!document.getElementById('dtPlan')) return;
+      var X=T(), sub='Abonnement, limites et options', warn=false;
+      if(o.x){ sub='⏳ '+X.expT+' '+Number(o.x.days_left)+' '+X.days; warn=true; }
+      else { var qn=o.f?quotaNames(o.f):[]; if(qn.length){ sub='⚠️ Limite proche : '+qn.join(', '); warn=true; }
+        else if(o.f){ var l=0; Object.keys(LOCK).forEach(function(k){ var x=o.f[k]; if(x&&!x.enabled) l++; }); if(l) sub='🔒 '+l+' fonction'+(l>1?'s':'')+' à découvrir'; } }
+      t.querySelector('.dt-tx').innerHTML='<b>Mon forfait</b><small>'+E(sub)+'</small>'; t.classList.toggle('dt-warn',warn);
+    });
+  }
+  window.cdxPlanPage=function(box){
+    box.innerHTML='<div class="hint">Chargement…</div>';
+    loadPlan(function(o){
+      var h='';
+      if(o.x) h+=expiryCard(o.x);
+      if(o.f) h+=quotaBanners(o.f)+lockedCards(o.f);
+      if(!o.x&&(!o.f||!quotaNames(o.f).length)) h='<div class="bx-card"><b>✅ Tout est en ordre</b><div class="hint" style="margin-top:4px">Aucune limite proche et aucun abonnement qui arrive à terme.</div></div>'+h;
+      h+='<div style="margin-top:12px"><button class="bx-btn" onclick="entView(\'abos\')">Voir les formules et mon abonnement</button></div>';
+      box.innerHTML=h;
+      var b=document.getElementById('bxLater'); if(b) b.onclick=function(){ entView('dash'); };
+    });
+  }
   function dash(){
-    if(!isEnt()||!mc()||document.getElementById('bxWrap')) return;
-    var w=document.createElement('div'); w.id='bxWrap'; mc().insertBefore(w,mc().firstChild);
-    sb.rpc('my_entitlements').then(function(r){ var d=r&&r.data; if(!d||!d.features||!document.getElementById('bxWrap')) return; w.insertAdjacentHTML('beforeend',quotaBanners(d.features)+lockedCards(d.features)); },function(){});
-    var later=false; try{ later=sessionStorage.getItem('cdx_exp_later')==='1'; }catch(e){}
-    if(!later) sb.rpc('my_expiry_summary').then(function(r){ var x=r&&r.data; if(!x||!x.applicable||!document.getElementById('bxWrap')) return; w.insertAdjacentHTML('afterbegin',expiryCard(x)); var b=document.getElementById('bxLater'); if(b) b.onclick=function(){ try{ sessionStorage.setItem('cdx_exp_later','1'); }catch(e){} var c=document.getElementById('bxExp'); if(c) c.remove(); }; },function(){});
+    if(!isEnt()||!mc()) return;
+    planTile();
     // rattachement d'un parrainage (une seule tentative, silencieuse)
     try{ var j=JSON.parse(localStorage.getItem('cdx_ref')||'null'); if(j&&/^[a-f0-9]{10}$/.test(j.c)){ localStorage.removeItem('cdx_ref'); if(Date.now()-j.t<7*864e5) sb.rpc('referral_attach',{p_code:j.c}).then(function(){},function(){}); } }catch(e){}
   }
@@ -8715,6 +8867,115 @@ body,button,input,select,textarea{font-family:'Sora','Inter',system-ui,sans-seri
  new MutationObserver(function(){ if(!q){ q=true; requestAnimationFrame(check); } }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class','hidden']});
  // champ invalide à l'envoi : défiler jusqu'au premier champ en erreur
  document.addEventListener('invalid',function(e){ try{ e.target.scrollIntoView({behavior:'smooth',block:'center'}); }catch(x){} },true);
+})();
+</script>
+<style id="cdxUxFix">
+/* Champs de saisie extensibles (QCM, questions) : ils démarrent sur une ligne et grandissent au fil de la frappe */
+.qe-ta{display:block;width:100%;box-sizing:border-box;min-height:46px;resize:none;overflow:hidden;font:inherit;font-size:15px !important;line-height:1.45;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);transition:border-color .15s,box-shadow .15s;}
+.qe-ta:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(91,79,224,.18);}
+.qe-ta::placeholder{color:var(--muted);opacity:.85;}
+.qe-help{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5;}
+.qe-lbl{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:12px 0 6px;}
+.qe-lbl span{font-weight:400;color:var(--muted);}
+.qe-form,.qe-card{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;}
+.qe-opt{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.qe-opt .qe-ta{flex:1;min-width:0;}
+.qe-pick{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:54px;min-height:46px;padding:4px 6px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);font-size:11px;font-weight:600;cursor:pointer;}
+.qe-pick input{width:22px;height:22px;margin:0;accent-color:var(--green);cursor:pointer;}
+.qe-pick:has(input:checked){border-color:var(--green);background:rgba(15,157,99,.12);color:#0a6b42;}
+.qe-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+.qe-pts{margin-left:auto;font-size:12.5px;display:flex;align-items:center;gap:6px;color:var(--ink);}
+.qe-pts input{width:72px !important;}
+.qe-item{padding:10px 0;border-bottom:1px solid var(--line);}
+.qe-item-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.qe-opts{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--muted);}
+.qe-opts li.ok{color:var(--green);font-weight:600;list-style:none;margin-left:-16px;}
+/* Lisibilité en thème sombre : aucun fond clair avec du texte clair */
+html[data-theme=dark] .inline-form{background:var(--paper2);}
+html[data-theme=dark] .pp-opt.active{background:rgba(124,92,240,.22);color:var(--ink);}
+html[data-theme=dark] .ptag.premium{background:#14122e;color:var(--amber);border:1px solid var(--line);}
+html[data-theme=dark] .qe-ta,html[data-theme=dark] .qe-pick{background:rgba(255,255,255,.05);}
+html[data-theme=dark] .qe-pick:has(input:checked){color:#5fe0a8;background:rgba(15,157,99,.2);}
+</style>
+<script id="cdxUxFixJs">
+(function(){
+ function grow(t){ try{ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight+2,700)+'px'; }catch(e){} }
+ window.cdxGrow=grow;
+ document.addEventListener('input',function(e){ var t=e.target; if(t&&t.tagName==='TEXTAREA'&&!t.hasAttribute('data-nogrow')) grow(t); },true);
+ document.addEventListener('focusin',function(e){ var t=e.target; if(t&&t.tagName==='TEXTAREA'&&!t.hasAttribute('data-nogrow')) grow(t); },true);
+ var q=false;
+ function all(){ q=false; var a=document.querySelectorAll('textarea.qe-ta'); for(var i=0;i<a.length;i++) if(a[i].offsetParent!==null) grow(a[i]); }
+ new MutationObserver(function(){ if(!q){ q=true; requestAnimationFrame(all); } }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style id="cdxDashFix">
+/* Tableau de bord entreprise : compact, rangé, lignes cliquables */
+.dash-cards{grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px;margin-bottom:4px;}
+.dash-card{padding:10px 14px;border-radius:12px;}
+.dash-val{font-size:22px;line-height:1.15;}
+.dash-lbl{font-size:11px;line-height:1.25;}
+@media(max-width:700px){.dash-cards{grid-template-columns:repeat(3,1fr) !important;gap:8px;}.dash-card{padding:9px 10px;}.dash-val{font-size:20px;}.dash-lbl{font-size:10.5px;}}
+.dash-h{font-family:'Fraunces',serif;font-size:15px;margin:18px 0 8px;}
+.dash-list{padding:2px 14px !important;}
+.dash-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px;}
+.dash-row:last-child{border-bottom:0;}
+.dash-row:hover,.dash-row:focus-visible{background:rgba(91,79,224,.07);outline:none;}
+.dr-tx{font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere;}
+.dr-sub{font-size:11.5px;color:var(--muted);}
+.dr-go{flex:none;font-size:12px;font-weight:700;color:var(--amberD);white-space:nowrap;}
+.dash-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;}
+.dt-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--ink);cursor:pointer;font:inherit;min-height:56px;}
+.dt-tile[hidden]{display:none;}
+.dt-tile:hover,.dt-tile:focus-visible{border-color:var(--amber);box-shadow:0 0 0 3px rgba(91,79,224,.14);outline:none;}
+.dt-tile.dt-warn{border-color:#e0a21b;}
+.dt-ic{font-size:22px;flex:none;}
+.dt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.dt-tx b{font-size:13.5px;}
+.dt-tx small{font-size:12px;color:var(--muted);line-height:1.35;}
+.dt-go{font-size:20px;color:var(--amberD);flex:none;}
+.dt-bar{display:block;height:5px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:4px;}
+.dt-bar i{display:block;height:100%;background:var(--amber);border-radius:99px;}
+.sub-back{margin-bottom:6px;}
+html[data-theme=dark] .dt-tile{background:rgba(255,255,255,.04);}
+/* Tableaux en cartes sur mobile : la couleur --card n'existait pas en sombre (fond blanc + texte clair) */
+html[data-theme=dark],html[data-mode=founder]{--card:var(--surface,#151729);}
+html[data-theme=dark] table.dtbl.rcards tr{background:var(--surface,#151729);}
+html[data-theme=dark] .dr-go,html[data-theme=dark] .dt-go{color:#a99bff;}
+</style>
+<script id="cdxDashFixJs">
+(function(){
+  var SUB={
+    guide:['🚀 Démarrer en 6 étapes',function(b){ if(window.cdxOnbPage) window.cdxOnbPage(b); }],
+    careers:['🔗 Espace de recrutement public',function(b){ if(window.cdxCareersPage) window.cdxCareersPage(b); }],
+    plan:['💳 Mon forfait et alertes',function(b){ if(window.cdxPlanPage) window.cdxPlanPage(b); }]
+  };
+  var _ev=window.entView;
+  window.entView=function(v){
+    if(SUB[v]){
+      try{ navActive('snEDash'); }catch(e){}
+      var m=document.getElementById('mainContent'); if(!m) return;
+      m.innerHTML='<button type="button" class="btn ghost small sub-back" onclick="entView(\'dash\')">← Tableau de bord</button><h1 class="page-title" style="margin-top:10px;">'+SUB[v][0]+'</h1><div id="subBody" style="max-width:860px;"></div>';
+      return SUB[v][1](document.getElementById('subBody'));
+    }
+    return _ev.apply(this,arguments);
+  };
+})();
+</script>
+<style id="cdxOffCss">
+#cdxOff{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:9998;max-width:min(94vw,520px);background:#1f2937;color:#fff;border:1px solid #374151;border-radius:999px;padding:8px 16px;font:600 13px/1.35 Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);text-align:center}
+html.cdx-offline #cdxOff{display:block}
+@media(min-width:900px){#cdxOff{bottom:18px}}
+</style>
+<script id="cdxOffJs">
+window.cdxOfflineBanner=function(){
+  var d=document.getElementById('cdxOff');
+  if(!d){d=document.createElement('div');d.id='cdxOff';d.setAttribute('role','status');d.setAttribute('aria-live','polite');
+    d.textContent='📴 Hors ligne — vous consultez vos données enregistrées ; l\u2019analyse des CV et les envois reprendront avec la connexion.';
+    document.body.appendChild(d);}
+};
+(function(){
+  function init(){window.cdxOfflineBanner();if(!navigator.onLine&&typeof currentUser!=='undefined'&&currentUser&&window.CDX_MODE!=='founder')cdxSetOffline(true);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>

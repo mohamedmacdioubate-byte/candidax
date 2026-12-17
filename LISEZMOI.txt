@@ -1,0 +1,16 @@
+CANDIDAX - mise a jour du 17 decembre (cumulative : inclut les mises a jour precedentes)
+
+NOUVEAUTES
+- Connexion permanente : les comptes entreprise et candidat restent connectes, meme apres fermeture de l'application. Le Founder garde la deconnexion apres 30 minutes d'inactivite.
+- Mode hors ligne : l'application s'ouvre sans reseau, avec les donnees deja enregistrees. Un bandeau "Hors ligne" s'affiche ; l'analyse des CV et les envois reprennent au retour de la connexion.
+- L'application installee s'ouvre directement sur l'espace connecte (plus sur la page d'accueil).
+
+INSTALLATION
+1. Copiez tous les fichiers de ce dossier dans votre depot Candidax (en remplacant les existants).
+2. Dans GitHub Desktop : Commit puis Push.
+3. Rien a executer dans Supabase.
+4. Ouvrez l'application une fois EN LIGNE apres le deploiement (acceptez la mise a jour) : c'est ce qui enregistre l'application pour le hors ligne.
+
+A SAVOIR
+- Pour rester connecte 24h/24 cote serveur, dans Supabase > Authentication > Sessions : ne mettez ni "Time-box user sessions" ni "Inactivity timeout" (reglage a verifier de votre cote).
+- Une personne qui se deconnecte volontairement (bouton Deconnexion) est bien deconnectee.

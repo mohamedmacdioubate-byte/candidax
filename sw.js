@@ -1,4 +1,4 @@
-const CACHE_NAME = 'candidax-v38';
+const CACHE_NAME = 'candidax-v40';
 const ASSETS = [
   '/',
   '/index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap'
 ];
 
@@ -56,7 +57,24 @@ self.addEventListener('fetch', function(e) {
   var url = new URL(req.url);
 
   // Requête vers un autre domaine que le nôtre : on laisse passer tel quel.
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    // Seules les bibliothèques et polices statiques sont mises en cache (jamais Supabase ni aucune API).
+    var STATIC_HOSTS = ['cdn.jsdelivr.net','unpkg.com','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
+    if (req.method === 'GET' && STATIC_HOSTS.indexOf(url.hostname) !== -1) {
+      e.respondWith(
+        caches.open(CACHE_NAME).then(function(cache) {
+          return cache.match(req).then(function(cached) {
+            var net = fetch(req).then(function(resp) {
+              if (resp && (resp.status === 200 || resp.type === 'opaque')) cache.put(req, resp.clone());
+              return resp;
+            }).catch(function() { return cached; });
+            return cached || net;
+          });
+        })
+      );
+    }
+    return;
+  }
 
   // Application Founder (/founder ou founder.*) : jamais de cache ni de mode hors ligne — réseau uniquement.
   if (url.pathname.indexOf('/founder') === 0 || /^founder\./i.test(url.hostname)) return;
@@ -70,17 +88,30 @@ self.addEventListener('fetch', function(e) {
   }
 
   if (req.mode === 'navigate') {
+    var isApp = url.pathname.indexOf('app.html') !== -1;
+    var key = isApp ? '/app.html' : (url.pathname === '/' ? '/index.html' : req);
     e.respondWith(
-      fetch(req).then(function(response) {
-        var clone = response.clone();
-        caches.open(CACHE_NAME).then(function(cache) { cache.put(req, clone); });
-        return response;
-      }).catch(function() {
-        return caches.match(req).then(function(cached) {
-          if (cached) return cached;
-          // Page jamais visitée en ligne : on propose l'app si dispo, sinon l'accueil
-          if (url.pathname.indexOf('app.html') !== -1) return caches.match('/app.html');
-          return caches.match('/index.html');
+      new Promise(function(resolve, reject) {
+        var done = false;
+        var fromCache = function() {
+          return caches.match(key, { ignoreSearch: true }).then(function(c) {
+            return c || caches.match(isApp ? '/app.html' : '/index.html', { ignoreSearch: true });
+          });
+        };
+        // Réseau lent ou absent : après 3,5 s on ouvre la version enregistrée
+        var t = setTimeout(function() {
+          fromCache().then(function(c) { if (c && !done) { done = true; resolve(c); } });
+        }, 3500);
+        fetch(req).then(function(response) {
+          clearTimeout(t);
+          if (response && response.status === 200 && response.type === 'basic') {
+            var clone = response.clone();
+            caches.open(CACHE_NAME).then(function(cache) { cache.put(isApp ? '/app.html' : (url.pathname === '/' ? '/index.html' : req), clone); });
+          }
+          if (!done) { done = true; resolve(response); }
+        }).catch(function() {
+          clearTimeout(t);
+          fromCache().then(function(c) { if (!done) { done = true; c ? resolve(c) : reject(new Error('offline')); } });
         });
       })
     );

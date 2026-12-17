@@ -39,6 +39,9 @@ async def main():
       if scheme=='light':
         check('ref capturé depuis l\'URL', await pg.evaluate("JSON.parse(localStorage.getItem('cdx_ref')).c"),'abcdef0123')
       await pg.evaluate("currentUser={id:'u1',role:'entreprise',email:'e@x.com',name:'E'};document.getElementById('pageApp').classList.remove('hidden');renderEntLayout();renderEntDashboard();"); await pg.wait_for_timeout(700)
+      check(scheme+' : tableau de bord : aucune jauge ni carte verrouillée (tuile « Mon forfait » à la place)', (await pg.locator('[data-q],.bx-lock,#bxExp').count(), 'Mon forfait' in await pg.locator('#dtPlan').inner_text()),(0,True))
+      check(scheme+' : tuile forfait : bilan avant expiration', 'jour' in await pg.locator('#dtPlan').inner_text(),True)
+      await pg.evaluate("entView('plan')"); await pg.wait_for_timeout(700)
       check(scheme+' : 2 bandeaux quota (offres 80 %, CV 100 %)', await pg.locator('[data-q]').count(),2)
       check(scheme+' : barre rouge à 100 %', await pg.locator('[data-q=cvLimit] .bx-fill.red').count(),1)
       check(scheme+' : message limite atteinte', 'Limite atteinte' in await pg.locator('[data-q=cvLimit]').inner_text(),True)
@@ -49,17 +52,15 @@ async def main():
       check(scheme+' : aucune injection HTML', await pg.evaluate("window.__xss===undefined"),True)
       check(scheme+' : pas de défilement horizontal 375 px', await pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"),True)
       check(scheme+' : parrainage tenté une fois puis effacé', await pg.evaluate("localStorage.getItem('cdx_ref')"),None) if scheme=='light' else None
-      await pg.click('#bxLater'); check(scheme+' : « Plus tard » retire le bilan', await pg.locator('#bxExp').count(),0)
-      await pg.evaluate("renderEntDashboard()"); await pg.wait_for_timeout(500)
-      check(scheme+' : « Plus tard » mémorisé pour la session', await pg.locator('#bxExp').count(),0)
+      await pg.click('#bxLater'); await pg.wait_for_timeout(400); check(scheme+' : « Plus tard » ramène au tableau de bord', await pg.locator('#dashTools').count(),1)
       await pg.evaluate("entView('abos')"); await pg.wait_for_timeout(600)
       check(scheme+' : panneau parrainage + 3 statuts', await pg.locator('#bxRef .bx-tag').count(),3)
       check(scheme+' : lien de parrainage correct', '&ref=abcdef0123' in await pg.input_value('#bxRefUrl'),True)
       # quota <80 % : aucun bandeau
-      await pg.evaluate("window.__feat.offersLimit.used=3;window.__feat.cvLimit.used=3;document.getElementById('bxWrap')&&document.getElementById('bxWrap').remove();entView('dash');"); await pg.wait_for_timeout(600)
+      await pg.evaluate("window.__feat.offersLimit.used=3;window.__feat.cvLimit.used=3;entView('plan');"); await pg.wait_for_timeout(600)
       check(scheme+' : sous 80 % → aucun bandeau', await pg.locator('[data-q]').count(),0)
       # fonctions incluses → pas de carte
-      await pg.evaluate("Object.keys(window.__feat).forEach(function(k){window.__feat[k].enabled=true});document.getElementById('bxWrap')&&document.getElementById('bxWrap').remove();entView('dash');"); await pg.wait_for_timeout(600)
+      await pg.evaluate("Object.keys(window.__feat).forEach(function(k){window.__feat[k].enabled=true});entView('plan');"); await pg.wait_for_timeout(600)
       check(scheme+' : fonctions incluses → aucune carte verrouillée', await pg.locator('.bx-lock').count(),0)
       # fondateur
       await pg.evaluate("currentUser={id:'f1',role:'fondateur',email:'f@x.com',name:'F'};renderFndLayout();fndView('radar');"); await pg.wait_for_timeout(700)
