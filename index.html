@@ -186,6 +186,14 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
 /*CDX-LAND-END*/
 
 </style>
+<style id="cdxUni">
+.hero{--uni:1}
+#uni{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:auto;touch-action:pan-y}
+#uniTip{position:absolute;z-index:3;pointer-events:none;padding:7px 11px;border-radius:10px;font:600 12px/1.3 Sora,system-ui,sans-serif;color:#eaf6ff;background:rgba(10,14,40,.82);border:1px solid rgba(77,242,255,.35);backdrop-filter:blur(8px);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;white-space:nowrap}
+#uniTip.on{opacity:1;transform:none}
+#uniTip small{display:block;font-weight:500;color:#9fb3d9}
+@media(prefers-reduced-motion:reduce){#uniTip{transition:none}}
+</style>
 </head>
 <body>
 
@@ -823,5 +831,69 @@ body,button,input,select,textarea{font-family:'Sora','Inter',system-ui,sans-seri
  document.addEventListener('invalid',function(e){ try{ e.target.scrollIntoView({behavior:'smooth',block:'center'}); }catch(x){} },true);
 })();
 </script>
+<script>/*CDX-UNI-START*/(function(){
+var h=document.querySelector('.hero');if(!h)return;
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var cv=document.createElement('canvas');cv.id='uni';cv.setAttribute('aria-hidden','true');h.insertBefore(cv,h.firstChild);
+var tip=document.createElement('div');tip.id='uniTip';h.appendChild(tip);
+var c=cv.getContext('2d'),W=0,H=0,dpr=Math.min(devicePixelRatio||1,2),mx=0,my=0,tx=0,ty=0,vis=true,hov=null,t0=performance.now();
+var NODES=[['📄','Nouveau CV','analysé en 2 s'],['🏆','Candidat n°1','92 points'],['✅','Critère détecté','« React » +10'],['🎯','Tri par mots-clés','classement instantané'],['🛡️','Guardian','offre vérifiée'],['👥','Équipe','2 recruteurs en ligne'],['⭐','Profil vérifié','passeport CANDIDAX'],['🤖','IA CANDIDAX','assistant RH']];
+var P=[],N=[],R=[{a:.34,b:.12,r:.2,s:.05},{a:.46,b:.17,r:-.25,s:-.035},{a:.6,b:.23,r:.1,s:.025}];
+function rnd(a,b){return a+Math.random()*(b-a)}
+function build(){
+ P=[];N=[];
+ var n=W<640?160:320;
+ for(var i=0;i<n;i++){var o=R[i%3],cl=Math.random()<.45;
+  P.push({o:i%3,th:rnd(0,6.283),sp:rnd(.04,.12)*(o.s>0?1:-1),j:cl?rnd(-.05,.05):rnd(-.012,.012),sz:rnd(.5,1.6),hue:Math.random()<.5?0:1,tw:rnd(0,6.28)});}
+ for(var k=0;k<NODES.length;k++)N.push({o:k%3,th:k/NODES.length*6.283*1.7,sp:(k%2?1:-1)*rnd(.03,.07),d:NODES[k],x:0,y:0});
+}
+function size(){var r=h.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);build();}
+function cen(){return W<760?[W*.5,H*.5,Math.min(W*.6,340)]:[W*.74,H*.46,Math.min(W*.34,520)];}
+function proj(o,th,j,C,rot){var a=o.a*C[2]*2.2,b=o.b*C[2]*2.2,x=Math.cos(th)*a*(1+j),y=Math.sin(th)*b*(1+j);
+ var cr=Math.cos(o.r+rot),sr=Math.sin(o.r+rot);return [C[0]+x*cr-y*sr+tx*14,C[1]+x*sr+y*cr+ty*10,Math.sin(th)];}
+function ring(C,t){
+ var r=C[2]*.2,x=C[0]+tx*26,y=C[1]+ty*18;
+ c.save();c.globalAlpha=W<760?.3:1;c.translate(x,y);c.rotate(-.15+tx*.12);c.scale(1,1);
+ var g=c.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#4df2ff');g.addColorStop(.55,'#9b6bff');g.addColorStop(1,'#4df2ff');
+ c.shadowColor='rgba(77,242,255,.55)';c.shadowBlur=r*.9;
+ c.lineCap='round';c.lineWidth=r*.38;c.strokeStyle=g;c.beginPath();c.arc(0,0,r,.42,6.283-.45);c.stroke();
+ c.shadowBlur=0;
+ // reflet glacé qui tourne
+ var a=t*.6,gl=c.createLinearGradient(Math.cos(a)*r,Math.sin(a)*r,-Math.cos(a)*r,-Math.sin(a)*r);
+ gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.75)');gl.addColorStop(1,'rgba(255,255,255,0)');
+ c.lineWidth=r*.14;c.strokeStyle=gl;c.beginPath();c.arc(0,0,r*1.0,.5,6.283-.5);c.stroke();
+ c.fillStyle='#fff';c.shadowColor='#fff';c.shadowBlur=r*.5;c.beginPath();c.arc(0,0,r*.2+Math.sin(t*2)*r*.015,0,6.283);c.fill();
+ c.restore();
+}
+function frame(now){
+ if(!vis){requestAnimationFrame(frame);return;}
+ var t=(now-t0)/1000;tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
+ c.clearRect(0,0,W,H);var C=cen(),rot=reduce?0:t*.04;
+ var bg=c.createRadialGradient(C[0],C[1],0,C[0],C[1],C[2]*1.3);bg.addColorStop(0,'rgba(77,242,255,.14)');bg.addColorStop(.5,'rgba(155,107,255,.08)');bg.addColorStop(1,'rgba(0,0,0,0)');
+ c.fillStyle=bg;c.fillRect(0,0,W,H);
+ c.lineWidth=1;
+ for(var i=0;i<R.length;i++){c.strokeStyle='rgba(140,170,255,'+(.16-i*.03)+')';c.beginPath();
+  for(var k=0;k<=64;k++){var q=proj(R[i],k/64*6.283,0,C,rot);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();}
+ for(i=0;i<P.length;i++){var p=P[i],q=proj(R[p.o],p.th+(reduce?0:t*p.sp),p.j,C,rot),al=.35+.4*Math.abs(Math.sin(t*1.3+p.tw))+.15*q[2];
+  c.fillStyle=p.hue?'rgba(155,107,255,'+al+')':'rgba(77,242,255,'+al+')';c.beginPath();c.arc(q[0],q[1],p.sz*(1+q[2]*.25),0,6.283);c.fill();}
+ ring(C,t);
+ hov=null;var best=26;
+ for(i=0;i<N.length;i++){var n=N[i],q2=proj(R[n.o],n.th+(reduce?0:t*n.sp),0,C,rot);n.x=q2[0];n.y=q2[1];
+  var d=Math.hypot(n.x-lx,n.y-ly);if(d<best){best=d;hov=n;}}
+ for(i=0;i<N.length;i++){n=N[i];var on=n===hov,r=on?17:13;
+  c.fillStyle=on?'rgba(77,242,255,.28)':'rgba(15,20,50,.78)';c.strokeStyle=on?'#4df2ff':'rgba(120,160,255,.55)';c.lineWidth=on?2:1.2;
+  c.beginPath();c.arc(n.x,n.y,r,0,6.283);c.fill();c.stroke();
+  c.font=(on?17:13)+'px system-ui,"Segoe UI Emoji","Apple Color Emoji"';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(n.d[0],n.x,n.y+1);}
+ if(hov){tip.innerHTML=hov.d[1]+'<small>'+hov.d[2]+'</small>';tip.style.left=Math.min(Math.max(hov.x+22,8),W-170)+'px';tip.style.top=(hov.y-18)+'px';tip.classList.add('on');cv.style.cursor='pointer';}
+ else{tip.classList.remove('on');cv.style.cursor='default';}
+ if(!reduce)requestAnimationFrame(frame);
+}
+var lx=-999,ly=-999;
+h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;mx=lx/r.width-.5;my=ly/r.height-.5;if(reduce)frame(performance.now());},{passive:true});
+h.addEventListener('pointerleave',function(){lx=ly=-999;mx=my=0;});
+cv.addEventListener('pointerdown',function(e){var r=h.getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top;},{passive:true});
+if('IntersectionObserver' in window)new IntersectionObserver(function(a){vis=a[0].isIntersecting;},{threshold:0}).observe(h);
+addEventListener('resize',size);size();requestAnimationFrame(frame);
+})();/*CDX-UNI-END*/</script>
 </body>
 </html>
