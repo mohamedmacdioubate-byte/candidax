@@ -61,7 +61,7 @@ export async function sbService(fn, args) {
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY manquante');
   const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
     method: 'POST',
-    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: Object.assign({ apikey: key, 'Content-Type': 'application/json' }, key.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + key }),
     body: JSON.stringify(args)
   });
   const t = await r.text();

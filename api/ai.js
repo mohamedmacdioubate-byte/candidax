@@ -162,7 +162,7 @@ async function logUsage(userId, feature, providerKey, model, result) {
   try {
     await fetch(SUPABASE_URL + '/rest/v1/rpc/log_ai_usage', {
       method: 'POST',
-      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      headers: Object.assign({ apikey: key, 'Content-Type': 'application/json' }, key.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + key }),
       body: JSON.stringify({ p_user: userId, p_feature: feature || 'unknown', p_provider: providerKey, p_model: (result && result.model) || model || '', p_in: inTok, p_out: outTok })
     });
   } catch (e) {}

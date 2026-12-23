@@ -440,11 +440,6 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,13,20,.72);backdrop-filt
   </div>
 </div>
 
-<script>/*CDX-PWA-START*/(function(){try{
-var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||/[?&]source=pwa/.test(location.search);
-if(!sa)return;
-for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.user&&v.refresh_token){location.replace('/app.html?source=pwa');return;}}}
-}catch(e){}})();</script>
 <script>
 // Date CGU
 document.getElementById('cguDate').textContent = new Date().toLocaleDateString('fr-FR');

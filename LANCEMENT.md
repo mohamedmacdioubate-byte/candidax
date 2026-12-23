@@ -263,3 +263,8 @@ L'offre gratuite (Hobby) limite à 12 fonctions serveur. Les petits services (`i
 - **Pour que le bandeau apparaisse, `sw.js` doit changer à chaque version** (le numéro `CACHE_NAME`, ex. `candidax-v38`). C'est fait dans chaque zip livré. Si vous modifiez l'application vous-même, changez ce numéro.
 - Les nouveautés affichées viennent du fichier `whatsnew.json` (4 lignes maximum). Modifiez-le à chaque version.
 - Les utilisateurs qui ont une très ancienne version recevront la mise à jour automatiquement une fois, puis le bandeau dès la suivante.
+
+## 🔑 Clés Supabase : nouvelles (sb_publishable / sb_secret) ou anciennes (eyJ…)
+- Les deux formats fonctionnent côté serveur : une clé `sb_secret_…` est envoyée seulement dans l'en-tête `apikey`, une clé `eyJ…` (legacy service_role) aussi dans `Authorization`.
+- Où les trouver : Supabase → Project Settings → API Keys (onglet « Publishable and secret API keys » ou « Legacy »).
+- La clé secrète (`SUPABASE_SERVICE_ROLE_KEY`) ne va que dans Vercel, cochée « Secret ».

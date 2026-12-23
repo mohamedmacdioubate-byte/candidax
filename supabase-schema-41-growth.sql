@@ -80,7 +80,7 @@ begin
   select code into c from org_referral_codes where org = o;
   if c is null then
     loop
-      c := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+      c := substr(encode(gen_random_bytes(8), 'hex'), 1, 10);
       begin insert into org_referral_codes(org, code) values (o, c) on conflict (org) do nothing; exit; exception when unique_violation then null; end;
     end loop;
     select code into c from org_referral_codes where org = o;
@@ -206,7 +206,5 @@ revoke execute on function public.my_expiry_summary(), public.my_referral(), pub
   public.founder_referral_grant(text, boolean), public.founder_radar(int), public._org_ever_paid(text), public._referral_on_sub() from public, anon;
 grant execute on function public.my_expiry_summary(), public.my_referral(), public.referral_attach(text), public.founder_referrals(),
   public.founder_referral_grant(text, boolean), public.founder_radar(int) to authenticated;
--- Fonctions internes : jamais appelables directement par un utilisateur connecté
-revoke execute on function public._org_ever_paid(text), public._referral_on_sub() from authenticated;
 revoke execute on function public.public_badge(uuid, text) from public;
 grant execute on function public.public_badge(uuid, text) to anon, authenticated;
