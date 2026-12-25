@@ -51,6 +51,7 @@ Ordre obligatoire. Un script déjà exécuté peut être relancé sans danger.
 | 39 | `supabase-schema-39-careers.sql` (espace de recrutement public + candidats qui rejoignent l'entreprise) |
 | 40 | `supabase-schema-40-offer-link-expiry.sql` (expiration du lien de chaque offre, choisie par l'entreprise) — **à exécuter AVANT de déployer** |
 | 41 | `supabase-schema-41-growth.sql` (badge « Propulsé par CANDIDAX », bilan avant expiration, radar fondateur, parrainage) — **à exécuter AVANT de déployer** |
+| 42 | `supabase-schema-42-plan-version-fix.sql` (corrige l’erreur « duplicate key … plan_versions ») |
 
 **Si vous avez déjà exécuté 1 à 22 : faites seulement 23 à 33.**
 

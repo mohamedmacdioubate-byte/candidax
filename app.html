@@ -4355,8 +4355,13 @@ function joinCallRoom(roomId,withVideo,displayName){
     function flushIce(){ while(pendingIce.length&&peerConnection&&peerConnection.remoteDescription){ peerConnection.addIceCandidate(new RTCIceCandidate(pendingIce.shift())).catch(function(){}); } }
     stream.getTracks().forEach(function(tr){peerConnection.addTrack(tr,stream);});
     peerConnection.ontrack=function(e){
-      G('remoteVideo').srcObject=e.streams[0];
+      var rv=G('remoteVideo'); rv.srcObject=e.streams[0]; rv.muted=false; rv.volume=1;
+      try{ var pr=rv.play(); if(pr&&pr.catch) pr.catch(function(){ G('callStatus').textContent='Touchez l\u2019\u00e9cran pour activer le son'; var f=function(){ rv.play().catch(function(){}); document.removeEventListener('click',f,true); document.removeEventListener('touchend',f,true); }; document.addEventListener('click',f,true); document.addEventListener('touchend',f,true); }); }catch(x){}
       G('callStatus').textContent='Connecté';
+    };
+    peerConnection.oniceconnectionstatechange=function(){
+      var s=peerConnection&&peerConnection.iceConnectionState;
+      if(s==='failed'){ G('callStatus').textContent=(res.ice.length>1?'Connexion impossible entre vos deux r\u00e9seaux. R\u00e9essayez.':'Connexion impossible : les deux personnes sont sur des r\u00e9seaux diff\u00e9rents et le serveur relais (TURN) n\u2019est pas configur\u00e9.'); }
     };
     peerConnection.onconnectionstatechange=function(){
       var s=peerConnection&&peerConnection.connectionState;
@@ -7668,7 +7673,7 @@ window.CDX_CURRENCIES=['EUR','USD','GBP','CHF','CAD','AED','SAR','MAD','DZD','TN
   });
 })();
 /*CDX-ADMIN-END*/</script>
-<script>window.CDX_VERSION = '2026-12-23.2';</script>
+<script>window.CDX_VERSION = '2026-12-25.1';</script>
 <script>/*CDX-SETTINGS-START*/
 (function(){
   function curTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
